@@ -31,6 +31,8 @@ html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
 #loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink);font:600 20px/1.4 var(--f-body);text-align:center;padding:16px}
 #loadingScreen[hidden]{display:none}
+/* During a host's setup: only Sign out in the top bar (no Open Sheet, Refresh or Test mode) */
+body.setuponly #sheetLink,body.setuponly #testBtn,body.setuponly #refreshBtn{display:none!important}
 input[type=email]{padding-right:44px!important}
 #loadingScreen .spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(0,0,0,.12);border-top-color:currentColor;animation:psrspin 1s linear infinite}
 @keyframes psrspin{to{transform:rotate(360deg)}}
@@ -718,7 +720,7 @@ input[type=date]{cursor:pointer}
       <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. If you stop partway, it picks up where you left off.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo">Practice as a new host</button><button class="btn" type="button" id="practiceWipe">Start practice over</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to be the new host</h3>
-        <p style="margin:0 0 10px">The link expires in 10 days. Type their name and email, and we’ll email them a link to their own practice page. Once they turn on registration there, they can also invite someone to register for the reunion.</p>
+        <p style="margin:0 0 10px">The link lasts 30 days. Type their name and email, and we’ll email them a link to their own practice page. Once they turn on registration there, they can also invite someone to register for the reunion.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 200px">Their name<input id="tryName" autocomplete="off"></label><label class="f" style="flex:1 1 240px">Their email<input id="tryEmail" type="email" autocomplete="off"></label><button class="btn primary" type="button" id="tryGo">Send invite</button></div>
         <div id="tryList" style="margin-top:12px"></div></div>
     </div>
@@ -952,7 +954,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Nov 25, 2026 (h)</p>
+  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 2, 2026 (e)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1569,7 +1571,7 @@ function blankSettings(){const d=defaults(),b=JSON.parse(JSON.stringify(d)),keep
   b.groups=d.groups.map(g=>({...g,early:0,late:0}));b.addons=d.addons.map(a=>({...a,price:0,on:false}));
   return {...b,regOpen:false,setupDone:false,setupStep:0,showTest:true,askFood:false,earlyBanner:true}}
 function showTryEnded(){showLoading(false);[...document.body.children].forEach(el=>{if(el.tagName!=='SCRIPT'&&el.tagName!=='MAIN')el.hidden=true});const m=document.querySelector('main.wrap');if(m)m.innerHTML='<div class="panel confirm" style="margin-top:40px"><h2>This practice link has ended</h2><p>Thank you for trying the PSR reunion page! If you’d like to try it again, ask the person who sent you the link for a new one.</p></div>'}
-function prShow(){document.body.classList.toggle('practicing',practicing||PRPUB);$('prBar').hidden=!(practicing||PRPUB);if(PRPUB&&!practicing){$('prMsg').innerHTML='<b>Practice.</b> Nothing is real and nothing is charged.';$('prExit').hidden=true;return}$('prExit').hidden=false;$('prExit').textContent=isTrial()?'Sign out':'Exit practice';$('prMsg').innerHTML=isTrial()&&D.tryEnds?'<b>Your tryout.</b> This is practice only. Nothing is real.'+(D.tryEnds?' It ends '+niceDate(D.tryEnds)+'.':''):'<b>Practice as a new host.</b> Your real reunion isn’t touched.'}
+function prShow(){document.body.classList.toggle('practicing',practicing||PRPUB);$('prBar').hidden=!(practicing||PRPUB);if(PRPUB&&!practicing){$('prMsg').innerHTML='<b>Practice.</b> Nothing is real and nothing is charged.';$('prExit').hidden=true;return}$('prExit').hidden=false;$('prExit').textContent=isTrial()?'Sign out':'Exit practice';$('prMsg').innerHTML=isTrial()&&D.tryEnds?'<b>Your tryout.</b> This is practice only. Nothing is real.'+(D.tryEnds&&D.tryEnds!=='open'?' It ends '+niceDate(D.tryEnds)+'.':''):'<b>Practice as a new host.</b> Your real reunion isn’t touched.'}
 // Practice runs against its own practice sheet. It remembers where you were, even after signing out or closing the page.
 async function practiceStart(loaded){if(practicing)return;
   practicing=true;try{localStorage.setItem('psr-practicing','1')}catch(e){}showLoading(true,'Opening practice…');$('testStrip').hidden=true;$('testBtn').hidden=true;prShow();setDirty=false;wStep=1;
@@ -1603,7 +1605,7 @@ let wipeArm=0;$('practiceWipe').addEventListener('click',e=>{const b=e.target;
   wipeArm=0;busy(b,'Erasing…',async()=>{await api('clearPractice');prCacheDrop();clearDraft();toast('Practice erased. The next practice starts fresh.')}).then(()=>b.textContent='Start practice over').catch(()=>{b.textContent='Start practice over'})});
 $('prLink').addEventListener('click',e=>copy(location.origin+location.pathname+'#practice',e.target));
 function renderTryouts(){const box=$('tryList');if(!box)return;const l=(D.tryouts||[]).filter(t=>t.live);
-  box.innerHTML=l.length?'<div class="mini" style="margin-bottom:6px">Practice links sent</div>'+l.map(t=>`<div class="spread" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(t.name)}</b> · ${esc(t.email)} · works until ${esc(niceDate(t.expires))}</span><button class="btn sm" type="button" data-tryend="${esc(t.id)}">Stop early</button></div>`).join(''):''}
+  box.innerHTML=l.length?'<div class="mini" style="margin-bottom:6px">Practice links sent</div>'+l.map(t=>`<div class="spread" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(t.name)}</b> · ${esc(t.email)} · ${t.expires==='open'?'open until you click Stop early':'works until '+esc(niceDate(t.expires))}</span><button class="btn sm" type="button" data-tryend="${esc(t.id)}">Stop early</button></div>`).join(''):''}
 $('tryGo').addEventListener('click',()=>{const name=$('tryName').value.trim(),email=$('tryEmail').value.trim();
   if(name.length<2){toast('Please type their name.');$('tryName').focus();return}if(!okEmail(email)){toast('Please type their email address.');$('tryEmail').focus();return}
   busy($('tryGo'),'Sending…',async()=>{try{const j=await api('invite',{name,email});D.tryouts=j.tryouts;renderTryouts();$('tryName').value='';$('tryEmail').value='';toast(j.queued?'Invite saved. It will go out tomorrow (daily email limit).':'Invite sent to '+email+'.')}catch(x){toast(x.message)}})});
@@ -1677,7 +1679,7 @@ function wLabel(){const b=$('wNext');if(!b)return;b.textContent=isReadOnly()||(!
 function goStep(n){showStep(n);const t=$('tab-setup');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo({top:0})}
 $('wBack').addEventListener('click',()=>{$('reqWarn').hidden=true;goStep(wStep-1)});
 $('wNext').addEventListener('click',async()=>{if(!isReadOnly()&&!stepOK(wStep))return;
-  if(wStep===10&&!D.S.setupDone&&!isReadOnly()){D.S.setupDone=true;persistSettings()}
+  if(wStep===10&&!D.S.setupDone&&!isReadOnly()){D.S.setupDone=true;persistSettings();try{tabsGate()}catch(e){}}
   if(!D.S.setupDone&&!isReadOnly()&&wStep<10&&(+D.S.setupStep||0)<wStep+1){D.S.setupStep=wStep+1;persistSettings()}if(setDirty&&!isReadOnly())saveSettingsNow(false);goStep(wStep+1)});   // save in the background so the next step opens right away
 // Boxes that must be filled in before the host can move past a step (or open registration).
 const REQ={1:[['sTheme','theme','Theme'],['sStart','startDay','First day of the reunion'],['sLastDay','lastDay','Last day of the reunion'],['sHost','host','Hosting family']],
@@ -1926,7 +1928,7 @@ function payBlock(t){
       <ol class="paysteps" start="3">
         <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, paste your amount${t>0?` (<b>${money(t)}</b>)`:''}, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> to fix it.</li>
         <li><b>Who is this payment for?</b> Type the name on the registration.</li>
-        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” <span class="note-red">This removes Zeffy’s tip.</span></li>
+        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” Then type <b>0</b> in the small box that appears. <span class="note-red">This removes Zeffy’s tip. Don’t type your payment amount here.</span></li>
         <li>Check that the <b>Total</b> is right.</li>
         <li>Choose how to pay and fill in your information.</li>
         <li>Corporate/organization box: <span class="note-red">Leave it unchecked.</span></li>
@@ -2985,7 +2987,12 @@ function renderAll(settingsChanged){
 }
 // Host home "Start here" box: set up (or pick up) the steps; once setup is done, a nudge to open registration until it's open.
 function renderRegTry(){const b=$('regTryBox');if(!b)return;b.hidden=!(practicing&&LIVE&&isAdmin()&&prStage==='setup'&&D.S.regOpen&&D.prLink)}
-function renderStartBox(){try{renderRegTry()}catch(e){}const sb=$('startBox');if(!sb)return;const S=D.S,at=+S.setupStep||0,
+// While a host is still doing the setup steps, the tabs across the top stay hidden so nobody wanders off mid-setup.
+// They appear as soon as setup is finished. (The Tech view on the real side always keeps them.)
+function tabsGate(){const n=$('tabsNav');if(!n||!LIVE||!isAdmin())return;
+  const hide=!isCommittee()&&!D.S.setupDone&&(!isTech()||practicing)&&!(practicing&&prStage!=='setup');
+  n.hidden=hide;document.body.classList.toggle('setuponly',hide)}
+function renderStartBox(){try{renderRegTry();tabsGate()}catch(e){}const sb=$('startBox');if(!sb)return;const S=D.S,at=+S.setupStep||0,
   who=LIVE&&isAdmin()&&!isCommittee()&&!(D.handoff&&D.handoff.open)&&(!practicing||prStage==='setup')&&(!isTech()||practicing),
   done=!!S.setupDone,show=who&&(!done||!S.regOpen);sb.hidden=!show;if(!show)return;
   let title,text,btn,step;
@@ -2995,7 +3002,7 @@ function renderStartBox(){try{renderRegTry()}catch(e){}const sb=$('startBox');if
   $('startTitle').textContent=title;$('startText').textContent=text;$('startGo').textContent=btn;$('startGo').dataset.step=step}
 function applyMode(){const adm=isAdmin();
   $('demoStrip').hidden=LIVE;$('demoPayPanel').hidden=LIVE;$('demoCardPanel').hidden=LIVE;
-  $('tabsNav').hidden=LIVE&&!adm;$('adminBar').hidden=!(LIVE&&adm);$('foot').hidden=!LIVE||adm;
+  $('tabsNav').hidden=LIVE&&!adm;try{if(adm)tabsGate()}catch(e){}$('adminBar').hidden=!(LIVE&&adm);$('foot').hidden=!LIVE||adm;
   const sl=$('sheetLink');sl.hidden=!(LIVE&&adm&&D.sheetUrl);if(D.sheetUrl)sl.href=D.sheetUrl;
   const t=isTest(),tb=$('testBtn');$('testStrip').hidden=!t;$('testClear').hidden=!(t&&adm);
   tb.hidden=!LIVE||!isTech()||inPractice();tb.innerHTML='Test mode <span class="sw'+(t?' on':'')+'"><i></i></span> <b>'+(t?'On':'Off')+'</b>';tb.setAttribute('aria-pressed',String(t));tb.title=t?'Click to turn test mode off':'Click to turn test mode on';tb.classList.toggle('testing',t);
