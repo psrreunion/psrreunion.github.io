@@ -31,6 +31,7 @@ html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
 #loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink);font:600 20px/1.4 var(--f-body);text-align:center;padding:16px}
 #loadingScreen[hidden]{display:none}
+.fields .street{grid-column:span 2}.addr3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr)!important}@media (max-width:700px){.fields .street{grid-column:1/-1}.addr3{grid-template-columns:1fr 1fr!important}}
 .hl-made{font-size:17px;margin:0 0 6px;color:var(--ink)}.hl-made b{color:var(--green-2)}.hl-ways{margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.5}
 /* Check-in: the name lookup stands out */
 .lookup .lookup-l{display:block;font-size:19px;font-weight:700;color:var(--ink);margin-bottom:6px}.lookup input{font-size:18px;padding:14px 16px;border:2px solid var(--green-2)}
@@ -474,7 +475,7 @@ input[data-money]::-webkit-inner-spin-button,input[data-money]::-webkit-outer-sp
 .opt{display:inline-block;vertical-align:middle;margin-left:10px;font:700 12.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:var(--ok-bg);border:1px solid #b9dcc4;border-radius:999px;padding:3px 10px;position:relative;top:-2px}
 #tab-register .panel-head p{color:var(--note-ink)}
 /* Preview: a charcoal message bar (so it doesn't blend into the green banner) and the way back floating at the bottom right */
-.pvfloat{display:none;gap:12px;flex-wrap:wrap;justify-content:flex-start;margin:36px 0 48px;padding:20px 0;width:calc(100% - 360px)}body.pvlook .pvfloat{display:flex}#pvBack{order:-1}@media (max-width:860px){.pvfloat{width:100%}}.pvfloat .btn{font-size:17px;padding:14px 22px;min-width:280px;justify-content:center;text-align:center}
+.pvfloat{display:none;gap:12px;flex-wrap:wrap;justify-content:flex-start;margin:36px 0 48px;padding:20px 0;width:calc(100% - 360px)}body.pvlook .pvfloat{display:flex}#pvBack{order:-1}@media (max-width:860px){.pvfloat{width:100%}}.side-col .pvfloat{width:auto;margin:0;padding:0;flex-direction:column;gap:10px}.side-col .pvfloat .btn{min-width:0;width:100%;white-space:normal;line-height:1.3}.pvfloat .btn{font-size:17px;padding:14px 22px;min-width:280px;justify-content:center;text-align:center}
 @media(max-width:640px){.pvfloat .btn{flex:1 1 100%}}
 .pvbar{position:fixed;left:0;right:0;top:0;z-index:30;background:#2b2b2b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .pvbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;font-size:16px}
@@ -507,6 +508,7 @@ body.previewing :is(#adminBar,#tabsNav,#testStrip,#demoStrip){display:none!impor
 .backbar .btn{font-size:16px;min-height:44px;font-weight:700}
 body.practicing .backbar{top:66px}
 #peopleList select.pvopen{position:relative;z-index:5;height:auto;background:#fff;padding:4px 0;border:2px solid var(--gold)}#peopleList select.pvopen option{padding:6px 14px}
+.eb-banner.pvflash{outline:4px solid var(--gold);outline-offset:6px}
 #hEarly.pvflash{border-radius:10px;outline:4px solid var(--gold);outline-offset:6px;box-shadow:none!important}
 .kpi.go,.panel.go{cursor:pointer;transition:box-shadow .15s,transform .15s}.kpi.go:hover,.panel.go:hover{box-shadow:0 6px 18px rgba(0,0,0,.10);transform:translateY(-1px)}
 .gohint{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--green-2)}.kpi.hl .gohint{color:#f2d77c}
@@ -672,7 +674,7 @@ input[type=date]{cursor:pointer}
   <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:18px"><button class="btn primary big" type="button" id="omYes" disabled>Yes, open registration</button><button class="btn" type="button" id="omNo">Not yet</button></div>
 </div></div>
 <div class="pvbar prbar" id="prBar" hidden><div class="wrap"><span id="prMsg"><b>Practice as a new host.</b> Your real reunion isn’t touched.</span><span class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghostlite" type="button" id="prLink" hidden>Copy family sign-up link</button><button class="btn" type="button" id="prExit">Exit practice</button></span></div></div>
-<div class="pvfloat" id="pvFloat"><button class="btn" type="button" id="pvHome" hidden>Go to Host home</button><button class="btn gold" type="button" id="pvBack">← Back to Setup</button></div>
+<div class="pvfloat" id="pvFloat"><button class="btn" type="button" id="pvHome" hidden>All done — go to Host home to manage your reunion</button><button class="btn gold" type="button" id="pvBack">← Back to Setup</button></div>
 <div class="pvbar" id="pvBar" hidden><div class="wrap"><span id="pvMsg"><b>Preview.</b> This is what families will see. It’s only a look, so nothing can be typed or picked here.</span></div></div>
 <div class="teststrip" id="testStrip" hidden><div class="wrap">
   <span><b>TEST MODE IS ON.</b> Only you can see this. Everything you do saves to the separate test sheet, not the real one. Emails still go out, marked [TEST].</span>
@@ -715,7 +717,7 @@ input[type=date]{cursor:pointer}
     </div>
     <div class="practice" id="regTryBox" hidden style="margin-top:18px">
       <div><h3>Register for the reunion</h3><p>See it the way people registering will. This is practice only. Nothing is real or charged.</p>
-        <p class="tip" style="margin:10px 0 0!important"><b>Next, try registering for the reunion:</b> click <b>Open it myself</b> and register as if you were coming to the reunion. Then come back to this tab and click <b>Refresh</b> to see your registration show up under Overview, Payments and See who’s registered.</p>
+        <p class="tip" style="margin:10px 0 0!important"><b>Next, try registering for the reunion:</b> click <b>Open it myself</b> and register as if you were coming to the reunion. Then come back to this tab. Your registration shows up by itself (it may take a few seconds) under Overview, Payments and See who’s registered.</p>
         <p class="tip" style="margin:10px 0 0!important"><b>Then try check-in:</b> go to the <b>Check-in</b> tab and click <b>Copy the link</b>. Paste it into a new tab (or text it to your phone) and check yourself in, as if you just walked in the door.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="regTryOpen">Open it myself</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to register</h3>
@@ -727,7 +729,7 @@ input[type=date]{cursor:pointer}
       <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. If you stop partway, it picks up where you left off.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo">Practice as a new host</button><button class="btn" type="button" id="practiceWipe">Start practice over</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to be the new host</h3>
-        <p style="margin:0 0 10px">The link lasts 30 days. Type their name and email, and we’ll email them a link to their own practice page. Once they turn on registration there, they can also invite someone to register for the reunion.</p>
+        <p style="margin:0 0 10px">The link lasts 30 days. Type their name and email, and we’ll email them a link to their own practice page. Once they open registration there, they can also invite someone to register for the reunion.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 200px">Their name<input id="tryName" autocomplete="off"></label><label class="f" style="flex:1 1 240px">Their email<input id="tryEmail" type="email" autocomplete="off"></label><button class="btn primary" type="button" id="tryGo">Send invite</button></div>
         <div id="tryList" style="margin-top:12px"></div></div>
     </div>
@@ -744,19 +746,25 @@ input[type=date]{cursor:pointer}
       <div class="draftnote" id="draftNote" hidden><span>Welcome back! We saved what you started.</span><button class="btn sm" type="button" id="startOver">Start over</button></div>
       <div class="panel hotel" id="hotelCard"></div>
       <div class="panel">
-        <div class="panel-head"><div><h2>Who's registering</h2><p class="muted small">The household contact. Your receipt and updates go to this email. You'll list everyone coming in the next step.</p></div></div>
+        <div class="panel-head"><div><h2>Contact information</h2><p class="muted small">Your receipt and reunion news go to this email.</p></div></div>
         <div class="fields">
           <label class="f">First name<input id="rFirst" autocomplete="given-name"></label>
           <label class="f">Last name<input id="rLast" autocomplete="family-name"></label>
           <label class="f">Email<input id="rEmail" type="email" autocomplete="email"></label>
-          <label class="f">Phone<input id="rPhone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="(XXX) XXX-XXXX"></label>
+        </div>
+        <label class="f" style="margin-top:12px">Street address<input id="rStreet" autocomplete="street-address"></label>
+        <div class="fields addr3" style="margin-top:12px">
           <label class="f">City<input id="rCity" autocomplete="address-level2"></label>
           <label class="f">State<select id="rState" autocomplete="address-level1"><option value="">Choose a state</option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select></label>
+          <label class="f">ZIP<input id="rZip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>
+        </div>
+        <div class="fields" style="margin-top:12px">
+          <label class="f">Phone<input id="rPhone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="(XXX) XXX-XXXX"></label>
         </div>
         <label class="f" style="margin-top:12px">Someone else paying for you? Enter their name (optional)<input id="rPayer" autocomplete="off" placeholder="Leave blank if you're paying"></label>
       </div>
       <div class="panel">
-        <div class="panel-head"><div><h2>Who's coming</h2><p class="muted small">Everyone in your household, including you. Pick each person's age on reunion weekend.</p></div></div>
+        <div class="panel-head"><div><h2>Who's coming</h2><p class="muted small">Everyone coming, including you. Your name fills in from above.</p></div></div>
         <div class="stack" id="peopleList" style="gap:8px"></div>
         <div style="margin-top:12px"><button type="button" class="btn sm" id="addPerson">+ Add a person</button></div>
       </div>
@@ -961,7 +969,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 2, 2026 (o)</p>
+  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 3, 2026 (d)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1151,7 +1159,7 @@ input[type=date]{cursor:pointer}
           <li><b>Records:</b> your contact list and every email sent and received. You can download both.</li>
         </ul>
       </div>
-      <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-wpreview>Preview registration page</button><button class="btn" type="button" data-home="home">Go to Home page</button></div>
+      <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-wpreview>Preview registration page</button></div>
     </div>
       <p class="tip bad-tip" id="reqWarn" hidden style="margin-bottom:14px!important"></p>
       <div class="wfoot" id="wFoot"><button class="btn" type="button" id="wBack" data-wnav>← Back</button><button class="btn primary" type="button" id="wNext" data-wnav>Save and continue →</button></div>
@@ -1792,7 +1800,7 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
 
 /* ---------- Register ---------- */
 let F={people:[{name:'',group:''}],shirts:sh({}),addons:{},donation:0};
-const DRAFT='psr-reg-draft',DRAFT_DAYS=7,DF=['rFirst','rLast','rEmail','rPhone','rCity','rState','rPayer','rDonation'];
+const DRAFT='psr-reg-draft',DRAFT_DAYS=7,DF=['rFirst','rLast','rEmail','rPhone','rStreet','rCity','rState','rZip','rPayer','rDonation'];
 let draftT;
 function saveDraft(){clearTimeout(draftT);if(PIN||practicing||previewing)return;draftT=setTimeout(()=>{try{
   const v={};DF.forEach(i=>v[i]=$(i).value);
@@ -1840,12 +1848,15 @@ const fmtPhone=v=>{let d=v.replace(/\D/g,'');if(d.length>10&&d[0]==='1')d=d.slic
 function liveFormat(el){
   if(el.id==='rDonation'){let v=el.value.replace(/[^\d.]/g,'');const i=v.indexOf('.');if(i>-1)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,2);if(v!==el.value)el.value=v;markDon();return}
   if(el.id==='rPhone'){const nv=fmtPhone(el.value);if(nv!==el.value){el.value=nv;try{el.setSelectionRange(nv.length,nv.length)}catch(_){}}return}
-  if(['rFirst','rLast','rCity','rPayer'].includes(el.id)||el.dataset.pf==='name'){const pos=el.selectionStart,nv=titleCase(el.value);if(nv!==el.value){el.value=nv;try{el.setSelectionRange(pos,pos)}catch(_){}}}
+  if(['rFirst','rLast','rStreet','rCity','rPayer'].includes(el.id)||el.dataset.pf==='name'){const pos=el.selectionStart,nv=titleCase(el.value);if(nv!==el.value){el.value=nv;try{el.setSelectionRange(pos,pos)}catch(_){}}}
 }
 $('regForm').addEventListener('input',e=>{
   const el=e.target;liveFormat(el);
   if(el.dataset.pf==='allergy'){const q=F.people[+el.dataset.pi];q.allergy=el.value;q.food='Food allergy'+(el.value.trim()?': '+el.value.trim():'')}
-  else if(el.dataset.pi!==undefined&&el.dataset.pf!=='food'){F.people[+el.dataset.pi][el.dataset.pf]=el.value}
+  else if(el.dataset.pi!==undefined&&el.dataset.pf!=='food'){F.people[+el.dataset.pi][el.dataset.pf]=el.value;if(el.dataset.pf==='name'&&el.dataset.pi==='0')F.people[0].mine=false}
+  // The person registering is filled in as the first person coming (until they change that name themselves).
+  if((el.id==='rFirst'||el.id==='rLast')&&F.people[0]){const p0=F.people[0],full=[$('rFirst').value.trim(),$('rLast').value.trim()].filter(Boolean).join(' ');
+    if(!p0.name||p0.mine!==false&&p0.mine!==undefined||p0.mine===undefined&&!p0.name){p0.name=full;p0.mine=true;const box=document.querySelector('#peopleList [data-pi="0"][data-pf="name"]');if(box)box.value=full}}
   else if(el.dataset.size){F.shirts[el.dataset.size]=Math.max(0,parseInt(el.value)||0)}
   else if(el.dataset.addon){F.addons[el.dataset.addon]=Math.max(0,parseInt(el.value)||0)}
   renderSummary();
@@ -1868,7 +1879,7 @@ $('regForm').addEventListener('submit',e=>{
   const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim();
   const people=F.people.filter(p=>p.name.trim());
   let msg='';
-  if(!first||!last)msg='Add the first and last name of the household contact.';
+  if(!first||!last)msg='Add your first and last name under Contact information.';
   else if(!/^\S+@\S+\.\S+$/.test(email))msg='Add an email so we can send your receipt.';
   else if(!people.length)msg='Add at least one person who is coming.';
   const noGrp=F.people.findIndex(p=>p.name.trim()&&!grp(p.group));
@@ -1878,8 +1889,8 @@ $('regForm').addEventListener('submit',e=>{
     const bad=(!first?$('rFirst'):!last?$('rLast'):!/^\S+@\S+\.\S+$/.test(email)?$('rEmail'):(people.length&&noGrp>=0)?$('peopleList').querySelector(`select[data-pi="${noGrp}"]`):$('peopleList').querySelector('input'));
     if(bad){bad.classList.add('bad-field');bad.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>bad.focus({preventScroll:true}),350)}
     return}
-  const reg={date:TODAY,first,last,email,phone:$('rPhone').value.trim(),city:$('rCity').value.trim(),state:$('rState').value,payer:$('rPayer').value.trim(),
-    people:people.map(p=>({name:p.name.trim(),group:p.group})),shirts:{...F.shirts},addons:{...F.addons},donation:+$('rDonation').value||0};
+  const reg={date:TODAY,first,last,email,phone:$('rPhone').value.trim(),address:$('rStreet').value.trim(),city:$('rCity').value.trim(),state:$('rState').value,zip:$('rZip').value.trim(),payer:$('rPayer').value.trim(),
+    people:people.map(p=>({name:p.name.trim(),group:p.group,...(p.food?{food:p.food}:{})})),shirts:{...F.shirts},addons:{...F.addons},donation:+$('rDonation').value||0};
   if(!reviewOK){showReview(reg);return}
   reviewOK=false;
   if(LIVE){
@@ -1935,7 +1946,7 @@ function payBlock(t){
       <ol class="paysteps" start="3">
         <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, paste your amount${t>0?` (<b>${money(t)}</b>)`:''}, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
         <li><b>Who is this payment for?</b> Type the name on the registration.</li>
-        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” Then type <b>0</b> in the small box that appears. <span class="note-red">This removes Zeffy’s tip. Don’t type your payment amount here.</span></li>
+        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” <b>Leave the small box that appears blank.</b> Then make sure the total matches your payment amount. <span class="note-red">This removes Zeffy’s tip. Don’t type anything in that box.</span></li>
         <li>Check that the <b>Total</b> is right.</li>
         <li>Choose how to pay and fill in your information.</li>
         <li>Corporate/organization box: <span class="note-red">Leave it unchecked.</span></li>
@@ -2024,7 +2035,7 @@ function showThanks(r,later,emailed){const S=D.S,c=$('confirm');
   wireBook(c);if($('restart'))$('restart').addEventListener('click',resetForm);window.scrollTo({top:0});
 }
 function resetForm(){F={people:[{name:'',group:''}],shirts:sh({}),addons:{},donation:0};
-  ['rFirst','rLast','rEmail','rPhone','rCity','rState','rPayer'].forEach(i=>$(i).value='');$('rDonation').value='';markDon();
+  ['rFirst','rLast','rEmail','rPhone','rStreet','rCity','rState','rZip','rPayer'].forEach(i=>$(i).value='');$('rDonation').value='';markDon();
   $('confirm').hidden=true;$('regWrap').hidden=false;$('draftNote').hidden=true;renderPeople();renderAddonFields();renderSummary();gateReg();}
 // Registration window: opens on its own on the open date, closes after the last reunion day
 // (or the host's own close date), and stops when seats run out if the host turned that on.
@@ -2096,13 +2107,13 @@ function pvBlankForm(on){try{
     F={people:[{name:'',group:''}],shirts:sh({}),addons:{},donation:0};DF.forEach(i=>$(i).value=i==='rDonation'?'':'');$('draftNote').hidden=true}
   else{if(!pvStash)return;F=pvStash.F;DF.forEach(i=>$(i).value=pvStash.v[i]||'');$('draftNote').hidden=pvStash.note;pvStash=null}
   F.shirts=sh(F.shirts||{});renderPeople();renderAddonFields();renderSummary();try{markDon()}catch(e){}}catch(e){}}
-function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvNow=false;document.body.classList.toggle('previewing',previewing);$('pvBar').hidden=!previewing;try{$('regWrap').inert=previewing}catch(e){}document.body.classList.toggle('pvlook',previewing);$('pvHome').hidden=!(previewing&&wStep===11);{const done=previewing&&wStep===11;$('pvBack').textContent=done?'← Make changes to setup':'← Back to Setup';$('pvBack').classList.add('gold');$('pvHome').classList.add('gold')}
+function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvNow=false;document.body.classList.toggle('previewing',previewing);$('pvBar').hidden=!previewing;try{['regForm','summary','weekendCard'].forEach(i=>{const x=$(i);if(x)x.inert=previewing})}catch(e){}document.body.classList.toggle('pvlook',previewing);$('pvHome').hidden=!(previewing&&wStep===11);{const done=previewing&&wStep===11;$('pvBack').textContent=done?'← Make changes to setup':'← Back to Setup';$('pvBack').classList.add('gold');$('pvHome').classList.add('gold')}
   openTab(previewing?'register':'setup');gateReg();window.scrollTo({top:0});
   if(previewing){const id=pvOverride||PV_TARGET[wStep],el=id&&$(id);pvOverride='';
     if(id==='hEarly'){pvPrices()}
     else if(el&&el.offsetParent){const box=el.closest('.panel')||el;setTimeout(()=>{const y=box.getBoundingClientRect().top+window.scrollY-($('pvBar').offsetHeight+16);window.scrollTo({top:y,behavior:'smooth'});box.classList.add('pvflash')},60)}}
   else{const st=document.querySelector('#tab-setup .wstep:not([hidden])');if(st)setTimeout(()=>st.scrollIntoView({block:'start'}),30)}}
-try{$('regWrap').after($('pvFloat'))}catch(e){}
+try{$('summary').before($('pvFloat'))}catch(e){}
 $('previewReg').addEventListener('click',()=>setPreview(true));
 $('regTryOpen').addEventListener('click',()=>{if(!D.prLink)return;
   try{const id=(D.prLink.match(/try=([a-z0-9]+)/i)||[])[1];localStorage.setItem('psr-prsnap',JSON.stringify({id,t:Date.now(),j:{settings:D.S,people:(D.regs||[]).reduce((n,r)=>n+((r.people||'').split(/[;\n]/).filter(x=>x.trim()).length||0),0),households:(D.regs||[]).length}}))}catch(e){}
@@ -3007,7 +3018,7 @@ function renderStartBox(){try{renderRegTry();tabsGate()}catch(e){}const sb=$('st
   who=LIVE&&isAdmin()&&!isCommittee()&&!(D.handoff&&D.handoff.open)&&(!practicing||prStage==='setup')&&(!isTech()||practicing),
   done=!!S.setupDone,show=who&&(!done||!S.regOpen);sb.hidden=!show;if(!show)return;
   let title,text,btn,step;
-  if(done){title='Setup is done';text='When you’re ready for families to sign up, turn on registration.';btn='Open registration →';step=10}
+  if(done){title='Setup is done';text='When you’re ready for families to sign up, click Open registration.';btn='Open registration →';step=10}
   else if(at>1&&at<=10){title='Pick up where you left off';text='You stopped at step '+dn(at)+' of 8. Everything you saved is still there.';btn='Continue at step '+dn(at)+' →';step=at}
   else{title='Set up your reunion';text='It takes 8 short steps. Each step tells you what to type.';btn='Get started →';step=1}
   $('startTitle').textContent=title;$('startText').textContent=text;$('startGo').textContent=btn;$('startGo').dataset.step=step}
@@ -3037,6 +3048,17 @@ function signOut(silent){PIN='';D.role='';try{sessionStorage.removeItem('psr-pin
   if(practicing){practicing=false;prStage='';prShow();document.body.classList.remove('previewing')}
   openTab('register');renderAll();if(!silent)toast('Signed out.')}
 $('signOut').addEventListener('click',()=>signOut());
+// Host pages update by themselves: right away when you come back to this tab, and every 30 seconds while it's open.
+let autoBusy=false,autoAt=0;
+async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||document.hidden||previewing||CIHELP)return;
+  if(!$('tab-setup').hidden||setDirty)return;                       // never disturb setup
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // someone is typing
+  if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
+  if(!force&&Date.now()-autoAt<25000)return;autoBusy=true;autoAt=Date.now();
+  const y=window.scrollY;await refreshLive();renderSetup();renderAll(true);window.scrollTo(0,y)}catch(e){}finally{autoBusy=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
+window.addEventListener('focus',()=>autoRefresh(true));
+setInterval(()=>autoRefresh(false),30000);
 $('refreshBtn').addEventListener('click',e=>busy(e.target,'Refreshing…',async()=>{await refreshLive();renderSetup();renderAll(true);toast('Up to date.')}).catch(()=>{}));
 $('adminLink').addEventListener('click',()=>{$('pinForm').hidden=false;$('adminLink').hidden=true;$('pinErr').hidden=true;setTimeout(()=>$('pinIn').focus(),50)});
 $('pinCancel').addEventListener('click',()=>{$('pinForm').hidden=true;$('adminLink').hidden=false;$('pinIn').value=''});
