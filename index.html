@@ -31,6 +31,11 @@ html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
 #loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink);font:600 20px/1.4 var(--f-body);text-align:center;padding:16px}
 #loadingScreen[hidden]{display:none}
+.hl-made{font-size:17px;margin:0 0 6px;color:var(--ink)}.hl-made b{color:var(--green-2)}.hl-ways{margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.5}
+/* Check-in: the name lookup stands out */
+.lookup .lookup-l{display:block;font-size:19px;font-weight:700;color:var(--ink);margin-bottom:6px}.lookup input{font-size:18px;padding:14px 16px;border:2px solid var(--green-2)}
+/* Practice pages (yours, a tester's, or a practice registration link): no button that leaves the page for portersanfordreid.com */
+body.practicing .homebtn{display:none!important}
 /* During a host's setup: only Sign out in the top bar (no Open Sheet, Refresh or Test mode) */
 body.setuponly #sheetLink,body.setuponly #testBtn,body.setuponly #refreshBtn{display:none!important}
 input[type=email]{padding-right:44px!important}
@@ -469,8 +474,8 @@ input[data-money]::-webkit-inner-spin-button,input[data-money]::-webkit-outer-sp
 .opt{display:inline-block;vertical-align:middle;margin-left:10px;font:700 12.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:var(--ok-bg);border:1px solid #b9dcc4;border-radius:999px;padding:3px 10px;position:relative;top:-2px}
 #tab-register .panel-head p{color:var(--note-ink)}
 /* Preview: a charcoal message bar (so it doesn't blend into the green banner) and the way back floating at the bottom right */
-.pvfloat{display:none;position:fixed;right:24px;bottom:24px;z-index:31;gap:10px;flex-wrap:wrap;justify-content:flex-end}body.pvlook .pvfloat{display:flex}.pvfloat .btn{box-shadow:0 6px 20px rgba(0,0,0,.28);font-size:17px;padding:14px 22px}
-@media(max-width:640px){.pvfloat{right:16px;bottom:16px;left:16px}.pvfloat .btn{flex:1}}
+.pvfloat{display:none;gap:12px;flex-wrap:wrap;justify-content:flex-start;margin:36px 0 48px;padding:20px 0;width:calc(100% - 360px)}body.pvlook .pvfloat{display:flex}#pvBack{order:-1}@media (max-width:860px){.pvfloat{width:100%}}.pvfloat .btn{font-size:17px;padding:14px 22px;min-width:280px;justify-content:center;text-align:center}
+@media(max-width:640px){.pvfloat .btn{flex:1 1 100%}}
 .pvbar{position:fixed;left:0;right:0;top:0;z-index:30;background:#2b2b2b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .pvbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;font-size:16px}
 .pvbar .btn{background:#e3b318;border-color:#e3b318;color:#2a2100;font-size:16px;min-height:44px}
@@ -709,7 +714,9 @@ input[type=date]{cursor:pointer}
       <button class="hbtn" type="button" data-home="overview"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>See the money</b><span>Totals and budget</span></button>
     </div>
     <div class="practice" id="regTryBox" hidden style="margin-top:18px">
-      <div><h3>Register for the reunion</h3><p>See it the way families will. This is practice only. Nothing is real or charged. Registrations show up here in your practice: Overview, Payments and See who’s registered.</p></div>
+      <div><h3>Register for the reunion</h3><p>See it the way people registering will. This is practice only. Nothing is real or charged.</p>
+        <p class="tip" style="margin:10px 0 0!important"><b>Next, try registering for the reunion:</b> click <b>Open it myself</b> and register as if you were coming to the reunion. Then come back to this tab and click <b>Refresh</b> to see your registration show up under Overview, Payments and See who’s registered.</p>
+        <p class="tip" style="margin:10px 0 0!important"><b>Then try check-in:</b> go to the <b>Check-in</b> tab and click <b>Copy the link</b>. Paste it into a new tab (or text it to your phone) and check yourself in, as if you just walked in the door.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="regTryOpen">Open it myself</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to register</h3>
         <p style="margin:0 0 10px">Type their name and email, and we’ll email them a link to register for this practice reunion.</p>
@@ -954,7 +961,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 2, 2026 (e)</p>
+  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 2, 2026 (o)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1295,7 +1302,7 @@ async function api(action,data,log){
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
 }
-async function loadPublic(){const j=await api('public');D.S=mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
+async function loadPublic(pre){const j=pre||await api('public');D.S=mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
   // Practice family link before the practice host has signed up: show what families see after a reunion ("Is your family hosting the next reunion?")
   if(PRPUB&&!(j.settings&&j.settings.practiceHost)){D.S=mergeSettings(blankSettings());const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
   D.loaded=true}
@@ -1718,7 +1725,7 @@ const TABS=['home','register','overview','payments','expenses','ledger','checkin
 function openTab(t){if(t==='checkin'&&LIVE&&(!isAdmin()||CIHELP)){/* helper check-in screen */}else if(!TABS.includes(t)||!isAdmin())t='register';
   document.body.classList.toggle('ci-only',t==='checkin'&&(!isAdmin()||CIHELP));if(t==='records')renderRecords();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  TABS.forEach(x=>$('tab-'+x).hidden=x!==t);if(t==='home')try{renderStartBox()}catch(e){}if(t==='home'||t==='register')showBack(false);if(t==='checkin')renderCheckin();
+  TABS.forEach(x=>$('tab-'+x).hidden=x!==t);try{tabsGate()}catch(e){}if(t==='home')try{renderStartBox()}catch(e){}if(t==='home'||t==='register')showBack(false);if(t==='checkin')renderCheckin();
   if(!PAYQ&&!CIHELP&&!PRPUB)try{history.replaceState(null,'','#'+t)}catch(e){}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{showBack(false);openTab(b.dataset.tab);window.scrollTo({top:0})}));
@@ -1922,11 +1929,11 @@ function payBlock(t){
       <div id="paySteps1"><h3>How to pay</h3>
       <ol class="paysteps">
         <li>Tap <b>Copy amount</b> above.</li>
-        <li>In the <b>Choose your donation amount</b> box, paste your amount, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> to fix it.</li>
+        <li>In the <b>Choose your donation amount</b> box, paste your amount, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
       </ol></div>
       <h3 id="payStepsHead2" style="margin-top:14px">Then</h3>
       <ol class="paysteps" start="3">
-        <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, paste your amount${t>0?` (<b>${money(t)}</b>)`:''}, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> to fix it.</li>
+        <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, paste your amount${t>0?` (<b>${money(t)}</b>)`:''}, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
         <li><b>Who is this payment for?</b> Type the name on the registration.</li>
         <li>Click the tip box (it shows a %, like 15%) and choose “Other.” Then type <b>0</b> in the small box that appears. <span class="note-red">This removes Zeffy’s tip. Don’t type your payment amount here.</span></li>
         <li>Check that the <b>Total</b> is right.</li>
@@ -2089,14 +2096,17 @@ function pvBlankForm(on){try{
     F={people:[{name:'',group:''}],shirts:sh({}),addons:{},donation:0};DF.forEach(i=>$(i).value=i==='rDonation'?'':'');$('draftNote').hidden=true}
   else{if(!pvStash)return;F=pvStash.F;DF.forEach(i=>$(i).value=pvStash.v[i]||'');$('draftNote').hidden=pvStash.note;pvStash=null}
   F.shirts=sh(F.shirts||{});renderPeople();renderAddonFields();renderSummary();try{markDon()}catch(e){}}catch(e){}}
-function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvNow=false;document.body.classList.toggle('previewing',previewing);$('pvBar').hidden=!previewing;try{$('regWrap').inert=previewing}catch(e){}document.body.classList.toggle('pvlook',previewing);$('pvHome').hidden=!(previewing&&wStep===11);
+function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvNow=false;document.body.classList.toggle('previewing',previewing);$('pvBar').hidden=!previewing;try{$('regWrap').inert=previewing}catch(e){}document.body.classList.toggle('pvlook',previewing);$('pvHome').hidden=!(previewing&&wStep===11);{const done=previewing&&wStep===11;$('pvBack').textContent=done?'← Make changes to setup':'← Back to Setup';$('pvBack').classList.add('gold');$('pvHome').classList.add('gold')}
   openTab(previewing?'register':'setup');gateReg();window.scrollTo({top:0});
   if(previewing){const id=pvOverride||PV_TARGET[wStep],el=id&&$(id);pvOverride='';
     if(id==='hEarly'){pvPrices()}
     else if(el&&el.offsetParent){const box=el.closest('.panel')||el;setTimeout(()=>{const y=box.getBoundingClientRect().top+window.scrollY-($('pvBar').offsetHeight+16);window.scrollTo({top:y,behavior:'smooth'});box.classList.add('pvflash')},60)}}
   else{const st=document.querySelector('#tab-setup .wstep:not([hidden])');if(st)setTimeout(()=>st.scrollIntoView({block:'start'}),30)}}
+try{$('regWrap').after($('pvFloat'))}catch(e){}
 $('previewReg').addEventListener('click',()=>setPreview(true));
-$('regTryOpen').addEventListener('click',()=>{if(D.prLink)window.open(D.prLink,'_blank')});
+$('regTryOpen').addEventListener('click',()=>{if(!D.prLink)return;
+  try{const id=(D.prLink.match(/try=([a-z0-9]+)/i)||[])[1];localStorage.setItem('psr-prsnap',JSON.stringify({id,t:Date.now(),j:{settings:D.S,people:(D.regs||[]).reduce((n,r)=>n+((r.people||'').split(/[;\n]/).filter(x=>x.trim()).length||0),0),households:(D.regs||[]).length}}))}catch(e){}
+  window.open(D.prLink,'_blank')});
 $('rtGo').addEventListener('click',()=>{const n=$('rtName').value.trim(),e=$('rtEmail').value.trim(),m=$('rtMsg');m.hidden=true;
   if(n.length<2){m.textContent='Please type their name.';m.hidden=false;return}if(!okEmail(e)){m.textContent='Please type their email address.';m.hidden=false;return}
   busy($('rtGo'),'Sending…',async()=>{try{await api('regInvite',{name:n,email:e})}catch(x){m.textContent=x.message;m.hidden=false;return}
@@ -2627,7 +2637,7 @@ const CIHELP=!!CIHASH;if(CIHASH){CI=CIHASH;try{sessionStorage.setItem('psr-ci',C
 let ciStream=null,ciRAF=0;
 let ciDay=new Date().getDay()===6?'Saturday':'Friday',ciView='start',ciRes=null,ciOpen=null,ciPick={},ciStats=null,ciWelcome=null,ciTimer=0,ciQ='',ciNew=null;
 const canCI=()=>(isAdmin()&&!CIHELP)||!!CI;
-const helperLink=()=>D.S.checkinCode?location.origin+location.pathname+'#checkin='+D.S.checkinCode+(practicing?'&p=1':''):'';
+const helperLink=()=>{if(!D.S.checkinCode)return'';const tid=practicing?((D.prLink||'').match(/try=([a-z0-9]+)/i)||[])[1]:'';return location.origin+location.pathname+'#checkin='+D.S.checkinCode+(practicing?'&p=1'+(tid?'&try='+tid:''):'')};
 const okEmail=e=>/^\S+@\S+\.\S+$/.test(e||'');
 /* ---------- check-in keeps working without internet ----------
    The device keeps a copy of every household. If the internet drops, check-ins and payments are saved
@@ -2747,7 +2757,8 @@ function ciNewHTML(){const n=ciNew,st=($('rState')||{}).innerHTML||'';
   </form>`}
 function ciCaptureNew(){if(!ciNew||!$('cnFirst'))return;['First','Last','Email','Phone','City','State'].forEach(k=>ciNew[k.toLowerCase()]=$('cn'+k).value.trim());
   ciNew.party=ciNew.party.map((p,i)=>({name:($(`ciBox`).querySelector(`[data-cn-name="${i}"]`)||{}).value??p.name,group:($(`ciBox`).querySelector(`[data-cn-group="${i}"]`)||{}).value||p.group}))}
-function renderCheckin(){const box=$('ciBox');if(!box||$('tab-checkin').hidden&&!isAdmin())return;
+let ciSkip=false;const ciBusy=()=>{const b=$('ciBox');return !!(b&&!b.hidden&&b.innerHTML&&(b.contains(document.activeElement)&&document.activeElement!==b||ciOpen||ciRes||ciView!=='start'))};
+function renderCheckin(){const box=$('ciBox');if(!box||$('tab-checkin').hidden&&!isAdmin())return;if(ciSkip)return;
   const hostView=LIVE&&isAdmin()&&!CIHELP,adm=$('ciAdmin');adm.hidden=!hostView;box.hidden=hostView;
   if(hostView){renderWhosHere();return}
   if(LIVE&&!canCI()){
@@ -2890,11 +2901,11 @@ function renderWhosHere(){const el=$('ciAdmin'),st=ciLocalStats(),regN=D.regs.re
     .map(r=>`<div class="ci-hrow"><div><b>${esc(regName(r))}</b><span class="sub mono">${esc(r.code)}</span></div><div>${r.people.map(p=>{const k=r.code+'|'+p.name;return here.has(k)?`<span class="ci-person here">✓ ${esc(p.name)} <span class="muted small">(${esc(dayOf[k]||'')})</span></span>`:`<span class="ci-person not">○ ${esc(p.name)}</span>`}).join('')}</div></div>`).join('');
   el.innerHTML=`<div class="panel"><div class="panel-head"><div><h2>Who’s here</h2><p class="muted small">Everyone checks families in with the helper link, including you. This page shows who has arrived.</p></div><button class="btn sm" type="button" id="ciPrintList">Print a paper check-in list</button></div>
     <div class="ci-kpis" style="margin-bottom:16px"><div><b>${regN}</b><span>Registered</span></div><div><b>${st.total}</b><span>Checked in</span></div><div><b>${Math.max(0,regN-st.total)}</b><span>Not here yet</span></div><div><b>${st.Friday}</b><span>Arrived Friday</span></div><div><b>${st.Saturday}</b><span>Arrived Saturday</span></div></div>
-    <div class="spread" style="gap:12px;flex-wrap:wrap;margin-bottom:6px"><label class="f" style="flex:1 1 260px">Look up a name<input id="whoQ" type="search" value="${esc(whoQ)}" placeholder="Name or confirmation #" autocomplete="off"></label>
+    <div class="spread" style="gap:12px;flex-wrap:wrap;margin-bottom:6px"><label class="f lookup" style="flex:1 1 260px"><span class="lookup-l">Look up a name</span><input id="whoQ" type="search" value="${esc(whoQ)}" placeholder="Name or confirmation #" autocomplete="off"></label>
       <div class="filters" id="whoFilters">${[['all','Everyone'],['here','Here'],['not','Not here yet']].map(([k,l])=>`<button class="filter" data-wf="${k}" aria-pressed="${whoFilter===k}">${l}</button>`).join('')}</div></div>
     <div class="ci-who">${rows||'<p class="muted" style="padding:14px 0">Nobody matches.</p>'}</div></div>
   ${ro?'':`<div class="panel"><div class="panel-head"><div><h2>Send the check-in link to your helpers</h2><p class="muted small">Helpers tap the link and start checking people in. There’s nothing to type. They can’t see money or the hosting committee pages.</p></div></div>
-    ${link?`<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="hlText">Text it</button><button class="btn" type="button" id="hlEmailOpen">Email it</button><button class="btn" type="button" id="hlCopy">Copy the link</button></div>
+    ${link?`<p class="hl-made"><b>✓ Your check-in link is already made.</b> You don’t need to make it. Just pick one way to send it:</p><ul class="hl-ways"><li><b>Text it</b> opens a text with the link in it. (On a computer, it copies the message for you to paste.)</li><li><b>Email it</b> asks for the helper’s email. Type it in and click <b>Send</b>.</li><li><b>Copy the link</b> copies it so you can paste it anywhere.</li></ul><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="hlText">Text it</button><button class="btn" type="button" id="hlEmailOpen">Email it</button><button class="btn" type="button" id="hlCopy">Copy the link</button></div>
     <form class="ci-sendbox" id="hlForm" hidden novalidate><label class="f">Helper’s email<input id="hlTo" type="email" autocomplete="off" placeholder="helper@gmail.com"></label><button class="btn primary" type="submit" id="hlSend">Send</button><button class="btn" type="button" id="hlCancel">Cancel</button></form>`
     :'<p class="muted">The link is made automatically. Refresh the page if it doesn’t show.</p>'}</div>`}`;
   const wq=$('whoQ');if(wq)wq.oninput=()=>{whoQ=wq.value;const pos=wq.selectionStart;renderWhosHere();const n=$('whoQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
@@ -3043,12 +3054,16 @@ $('pinForm').addEventListener('submit',e=>{e.preventDefault();const pin=$('pinIn
     renderSetup();renderPeople();renderAddonFields();renderAll();openTab('home');showLoading(false);window.scrollTo({top:0});toast('Signed in.');showWelcome()}).catch(()=>showLoading(false));
 });
 loadDraft();renderSetup();renderPeople();renderAddonFields();renderAll();
-openTab(PAYQ||PAIDQ||PRPUB?'register':CIHELP?'checkin':(location.hash||'').slice(1));if(PRPUB)try{prShow()}catch(e){}showPayPage();showPaidPage();
+openTab(CIHELP?'checkin':PAYQ||PAIDQ||PRPUB?'register':(location.hash||'').slice(1));if(PRPUB)try{prShow()}catch(e){}showPayPage();showPaidPage();
 if(!LIVE)showLoading(false);
+// Helper check-in link: show the check-in screen right away. Searching talks to Google on its own, so nothing has to wait for the full page load.
+if(LIVE&&CIHELP&&!PIN){try{const sn=JSON.parse(localStorage.getItem('psr-cisnap')||'null');if(sn&&sn.ci===CI&&sn.j)loadPublic(sn.j).then(()=>{if(!ciBusy()){renderHero();renderCheckin()}}).catch(()=>{})}catch(e){}showLoading(false)}
 if(LIVE){
   if(location.hash==='#committee'&&!isAdmin())$('adminLink').click();
-  refreshLive().then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
-      else if(CIHELP){openTab('checkin')}else if(PRPUB){openTab('register')}
+  // Opened from "Open it myself": show the practice page right away from what the host tab handed over, then update from Google.
+  if(PRPUB&&!PIN&&!CIHELP){try{const sn=JSON.parse(localStorage.getItem('psr-prsnap')||'null');if(sn&&sn.id===TRYID&&Date.now()-sn.t<15*60e3){loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
+  refreshLive().then(()=>{renderSetup();renderPeople();renderAddonFields();if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
+      else if(CIHELP){if(!ciBusy())openTab('checkin')}else if(PRPUB){openTab('register')}
       else if(practicing&&prStage==='handoff'){document.body.classList.add('previewing');openTab('register');gateReg()}
       else{openTab((location.hash||'').slice(1)||'home');showWelcome()}})
     .catch(()=>{D.loadErr=true;if(PIN){signOut(true)}renderAll()}).finally(()=>showLoading(false));
