@@ -983,7 +983,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (r)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (s)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1586,7 +1586,7 @@ $('resetForm').addEventListener('submit',e=>{e.preventDefault();const p=$('rsPin
   if(PRTOK){busy($('rsGo'),'Saving…',async()=>{try{await api('practicePin',{token:PRTOK,pin:p})}catch(x){er.textContent=x.message;er.hidden=false;return}
     $('resetModal').hidden=true;try{history.replaceState(null,'','#')}catch(_){}
     // Signed in right here with the new PIN, straight into practice as the new host (no going back to another tab).
-    PRTOK='';PIN=p;try{sessionStorage.setItem('psr-pin',p);sessionStorage.removeItem('psr-welcome-later');localStorage.setItem('psr-practicing','1')}catch(_){}
+    PRTOK='';PIN=p;prCacheDrop();try{sessionStorage.setItem('psr-pin',p);sessionStorage.removeItem('psr-welcome-later');localStorage.setItem('psr-practicing','1')}catch(_){}
     showLoading(true,'Your PIN is saved. Opening your page…');practicing=true;
     try{await loadAll()}catch(x){practicing=false;showLoading(false);PIN='';infoBox('Practice','Your PIN is created','Sign in with it: click “Hosting committee sign-in” at the bottom of the page.');return}
     practicing=false;await practiceStart(true);toast('Your PIN is created. Welcome!')}).catch(()=>{});return}
