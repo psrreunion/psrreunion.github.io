@@ -266,8 +266,8 @@ td select{padding:5px 8px;font-size:13px}
 .kpi .l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .kpi .v{font:600 24px var(--f-mono);margin-top:4px;font-variant-numeric:tabular-nums}
 .kpi .h{font-size:12.5px;color:var(--muted);margin-top:2px}
-.kpi.hl{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.kpi.hl .l,.kpi.hl .h{color:var(--on-green);opacity:.8}
+.kpi.hl{background:#e3f1e6;border-color:#9fcaa9;color:var(--ink)}
+.kpi.hl .l,.kpi.hl .h{color:var(--green-2);opacity:1}
 .bars{display:flex;flex-direction:column;gap:12px}
 .barrow{display:grid;gap:5px}
 .barrow .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
@@ -515,7 +515,7 @@ body.practicing .backbar{top:66px}
 #hText.pvflash{border-radius:12px;outline:4px solid var(--gold);outline-offset:10px;box-shadow:none!important}
 #hEarly.pvflash{border-radius:10px;outline:4px solid var(--gold);outline-offset:6px;box-shadow:none!important}
 .kpi.go,.panel.go{cursor:pointer;transition:box-shadow .15s,transform .15s}.kpi.go:hover,.panel.go:hover{box-shadow:0 6px 18px rgba(0,0,0,.10);transform:translateY(-1px)}
-.gohint{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--green-2)}.kpi.hl .gohint{color:#f2d77c}
+.gohint{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--green-2)}.kpi.hl .gohint{color:var(--green-2)}
 .panel.go .gohint{margin-top:10px}
 .prbar .btn.ghostlite{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 .setup-intro{color:var(--ink)!important;font-size:17px!important}
@@ -854,7 +854,7 @@ input[type=date]{cursor:pointer}
       <div class="fields">
         <label class="f">What was it?<select id="ctType"><option>Committee contribution</option><option>50/50 drawing</option><option>Fundraiser</option><option>Donation</option><option>Bank interest</option><option>Other</option></select></label>
         <label class="f">From (name)<input id="ctName" autocomplete="off" placeholder="Who it came from"></label>
-        <label class="f">Amount<input data-money id="ctAmt" inputmode="decimal" autocomplete="off" value="120"></label>
+        <label class="f">Amount<input data-money id="ctAmt" inputmode="decimal" autocomplete="off"></label>
       </div>
       <div class="fields">
         <label class="f">Where does it go?<select id="ctFund"><option value="reunion">Reunion money</option><option value="scholarship">Scholarship fund</option></select></label>
@@ -980,7 +980,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (k)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (o)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1492,22 +1492,23 @@ function dpRender(fillType){const box=DP.box;if(!box)return;const y=DP.y,m=DP.m,
   if(keep){$('dpM').value=keep[0]||'';$('dpD').value=keep[1]||'';$('dpY').value=keep[2]||''}
   else{$('dpM').value=sp[1]?String(+sp[1]):'';$('dpD').value=sp[2]?String(+sp[2]):'';$('dpY').value=sp[0]||''}}
 function dpClick(e){const d=e.target.closest('[data-dpd]'),a=e.target.closest('[data-dp]');
-  if(d){DP.sel=dpISO(DP.y,DP.m,+d.dataset.dpd);dpRender(true);dpDone();return}
+  if(d){DP.sel=dpISO(DP.y,DP.m,+d.dataset.dpd);dpRender(true);dpDone(true);return}   // picking a day fills the box; the calendar stays open so the year can still be changed
   if(!a)return;const k=a.dataset.dp;
   if(k==='pm'||k==='nm'){DP.m+=k==='pm'?-1:1;if(DP.m<0){DP.m=11;DP.y--}if(DP.m>11){DP.m=0;DP.y++}dpRender(false)}
-  else if(k==='py'||k==='ny'){DP.y+=k==='py'?-1:1;dpRender(false)}
+  else if(k==='py'||k==='ny'){DP.y+=k==='py'?-1:1;
+    if(DP.sel){const t=DP.sel.split('-').map(Number);const dd=Math.min(t[2],new Date(DP.y,t[1],0).getDate());DP.sel=dpISO(DP.y,t[1]-1,dd);dpRender(true);dpDone(true)}else dpRender(false)}   // a picked date moves to the new year too
   else if(k==='today'){DP.sel=todayISO();const t=DP.sel.split('-').map(Number);DP.y=t[0];DP.m=t[1]-1;dpRender(true);dpDone()}
   else if(k==='clear'){DP.sel='';dpRender(true);dpDone()}
   else if(k==='done')dpDone()}
 function dpTyped(){const M=+$('dpM').value,Dd=+$('dpD').value,Y=$('dpY').value;$('dpErr').hidden=true;
   if(M>=1&&M<=12){DP.m=M-1}if(/^\d{4}$/.test(Y)){DP.y=+Y}
-  if(M&&Dd&&/^\d{4}$/.test(Y)&&dpValid(+Y,M-1,Dd))DP.sel=dpISO(+Y,M-1,Dd);
+  if(M&&Dd&&/^\d{4}$/.test(Y)&&dpValid(+Y,M-1,Dd)){DP.sel=dpISO(+Y,M-1,Dd);if(DP.el&&DP.el.value!==DP.sel){DP.el.value=DP.sel;DP.el.dispatchEvent(new Event('input',{bubbles:true}));DP.el.dispatchEvent(new Event('change',{bubbles:true}))}}   // a full date typed fills the box right away
   const f=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;
   dpRender(false);if(f&&$(f)){$(f).focus();try{$(f).setSelectionRange(pos,pos)}catch(e){}}}
-function dpDone(){const M=$('dpM').value.trim(),Dd=$('dpD').value.trim(),Y=$('dpY').value.trim();
+function dpDone(stay){const M=$('dpM').value.trim(),Dd=$('dpD').value.trim(),Y=$('dpY').value.trim();
   if((M||Dd||Y)&&!(M&&Dd&&/^\d{4}$/.test(Y)&&dpValid(+Y,+M-1,+Dd))){const er=$('dpErr');er.textContent='That date doesn’t look right. Check the month, day and year, or tap a day.';er.hidden=false;return}
   const v=M?dpISO(+Y,+M-1,+Dd):'';const inp=DP.el;inp.value=v;
-  inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));dpClose()}
+  inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));if(!stay)dpClose()}
 function dpClose(){if(DP.box)DP.box.remove();DP.box=null;DP.el=null}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[type=date]'))dpOpen(t);else if(DP.box&&!DP.box.contains(t))dpClose()});
 document.addEventListener('mousedown',e=>{const t=e.target;if(t.matches&&t.matches('input[type=date]')){dpOpen(t);return}if(DP.box&&!DP.box.contains(t))dpClose()});
@@ -1705,16 +1706,18 @@ let wMax=(()=>{try{return +sessionStorage.getItem('psr-wmax')||0}catch(e){return
 function showStep(n){if(SKIP_STEPS.includes(n))n=n>wStep?n+1:n-1;wStep=Math.max(1,Math.min(11,n));{const rw=$('reqWarn');if(rw)rw.hidden=true}try{sessionStorage.setItem('psr-wstep',wStep)}catch(e){}
   if(wStep>wMax){wMax=wStep;try{sessionStorage.setItem('psr-wmax',wMax)}catch(e){}}
   document.querySelectorAll('#tab-setup .wstep').forEach(el=>el.hidden=+el.dataset.step!==wStep);
-  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');const ok=k!==wStep&&(k<wMax||wStep===11||wMax===11||!!D.S.setupDone);b.classList.toggle('done',ok);b.querySelector('.wnum').textContent=ok?'✓':String(dn(k))});
+  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');const ok=k!==wStep&&(k<wMax||wStep===11||wMax===11||!!D.S.setupDone)&&!([1,3,4,6].includes(k)&&reqMissing(k).length);b.classList.toggle('done',ok);b.querySelector('.wnum').textContent=ok?'✓':String(dn(k))});
   $('wFoot').hidden=wStep===11;$('wBack').hidden=wStep===1;
   wLabel();
   $('wBar').style.width=(wStep===11?100:Math.round((dn(wStep)-1)/9*100))+'%'}
-function wLabel(){const b=$('wNext');if(!b)return;b.textContent=isReadOnly()||(!setDirty&&!(wStep===10&&!D.S.setupDone))?(wStep===10?'Finish':'Next →'):(wStep===10?'Save and finish':'Save and continue →')}
+function wLabel(){const b=$('wNext');if(!b)return;const bt=resumeStep();if(bt&&!isReadOnly()){b.textContent=(setDirty?'Save and go back to step ':'Back to step ')+dn(bt)+' →';return}b.textContent=isReadOnly()||(!setDirty&&!(wStep===10&&!D.S.setupDone))?(wStep===10?'Finish':'Next →'):(wStep===10?'Save and finish':'Save and continue →')}
 function goStep(n){showStep(n);const t=$('tab-setup');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo({top:0})}
 $('wBack').addEventListener('click',()=>{$('reqWarn').hidden=true;goStep(wStep-1)});
 $('wNext').addEventListener('click',async()=>{if(!isReadOnly()&&!stepOK(wStep))return;
   if(wStep===10&&!D.S.setupDone&&!isReadOnly()){D.S.setupDone=true;persistSettings();try{tabsGate()}catch(e){}}
-  if(!D.S.setupDone&&!isReadOnly()&&wStep<10&&(+D.S.setupStep||0)<wStep+1){D.S.setupStep=wStep+1;persistSettings()}if(setDirty&&!isReadOnly())saveSettingsNow(false);goStep(wStep+1)});   // save in the background so the next step opens right away
+  if(!D.S.setupDone&&!isReadOnly()&&wStep<10&&(+D.S.setupStep||0)<wStep+1){D.S.setupStep=wStep+1;persistSettings()}if(setDirty&&!isReadOnly())saveSettingsNow(false);goStep(resumeStep()||wStep+1)});
+// Went back to an earlier step? Next returns you to the step you'd reached, as long as everything in between is filled in.
+function resumeStep(){return wMax>wStep+1&&wMax<=10&&!firstIncomplete(wMax)?wMax:0}   // save in the background so the next step opens right away
 // Boxes that must be filled in before the host can move past a step (or open registration).
 const REQ={1:[['sTheme','theme','Theme'],['sStart','startDay','First day of the reunion'],['sLastDay','lastDay','Last day of the reunion'],['sHost','host','Hosting family']],
   3:[['sHotel','hotelName','Hotel name'],['sStreet','hotelStreet','Street address'],['sCity','hotelCity','City, state and zip code'],['sRate','roomRate','Room rate']],
@@ -1796,9 +1799,10 @@ function guestSpent(){return D.exps.filter(e=>e.category===GUEST).reduce((s,e)=>
 function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=depPSR;
   $('commit').hidden=!min&&!dep;if(!min&&!dep)return;
   const f=(1+(+S.serviceCharge||0)/100)*(1+(+S.salesTax||0)/100);
-  const billed=caterSpent(),counted=billed/f+guestSpent()+(S.depositCounts?depPSR:0),left=Math.max(0,min-counted),pct=min?Math.min(100,counted/min*100):0;
-  const heads=D.regs.reduce((s,r)=>s+r.people.length,0);
   const depPaid=D.exps.filter(e=>e.category==='Venue & deposits').reduce((s,e)=>s+(+e.amount),0);
+  // Only the part of the deposit that has actually been paid counts toward catering.
+  const billed=caterSpent(),counted=billed/f+guestSpent()+(S.depositCounts?Math.min(depPSR,depPaid):0),left=Math.max(0,min-counted),pct=min?Math.min(100,counted/min*100):0;
+  const heads=D.regs.reduce((s,r)=>s+r.people.length,0);
   const steps=[75,100,125,150,200];
   // Money from registrations = each person's own age-group price (no extras or donations). Nothing for the host to fill in.
   let foodIn=0,paying=0;D.regs.forEach(r=>D.S.groups.forEach(g=>{const n=r.people.filter(p=>p.group===g.id).length,u=priceFor(g,r.date);if(n&&u>0){foodIn+=n*u;paying+=n}}));
@@ -1811,7 +1815,7 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
     ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
       Money from registrations: <b>${money(foodIn)}</b> (${paying} ${paying===1?'person':'people'})<br>
       ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} more ${more===1?'person':'people'}`:''}`:'<b style="color:var(--ok)">Covered by registrations ✓</b>'}<br>
-      Paid toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${S.depositCounts&&depPSR?' (includes the deposit)':''}${taxNote}</div></div>`:''}
+      Paid toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${S.depositCounts&&depPSR&&depPaid>0?' (includes the deposit paid)':''}${taxNote}</div></div>`:''}
     ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
       ${depPaid>=dep?'<b style="color:var(--ok)">Paid ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid · <b style="color:var(--red)">${money0(depLeft)} to go</b>`:`Not paid yet · <b style="color:var(--red)">${money0(dep)} to go</b>`}<br>
       ${raised>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} toward it`}</div></div>`:''}
@@ -2451,9 +2455,9 @@ $('mpForm').addEventListener('submit',e=>{e.preventDefault();
 });
 /* ---------- Committee contributions ---------- */
 $('ctOpen').addEventListener('click',()=>{$('ctForm').hidden=false;$('ctOpen').hidden=true;$('ctDate').value=TODAY;$('ctErr').hidden=true;setTimeout(()=>$('ctName').focus(),50)});
-function closeCt(){$('ctForm').reset();$('ctAmt').value='120';$('ctForm').hidden=true;$('ctOpen').hidden=false;ctUp=null;$('ctFileTxt').innerHTML='<b>Add a screenshot (optional)</b><br><span class="muted small">Image or PDF</span>'}
+function closeCt(){$('ctForm').reset();$('ctAmt').value='';$('ctForm').hidden=true;$('ctOpen').hidden=false;ctUp=null;$('ctFileTxt').innerHTML='<b>Add a screenshot (optional)</b><br><span class="muted small">Image or PDF</span>'}
 $('ctCancel').addEventListener('click',closeCt);
-$('ctType').addEventListener('change',()=>{const t=$('ctType').value;$('ctAmt').value=t==='Committee contribution'?'120':'';if(t==='Bank interest')$('ctVia').value='Bank'});
+$('ctType').addEventListener('change',()=>{const t=$('ctType').value;if(t==='Bank interest')$('ctVia').value='Bank'});
 $('ctName').addEventListener('input',e=>{const el=e.target,pos=el.selectionStart,nv=titleCase(el.value);if(nv!==el.value){el.value=nv;try{el.setSelectionRange(pos,pos)}catch(_){}}});
 $('ctForm').addEventListener('submit',e=>{e.preventDefault();
   const name=$('ctName').value.trim(),a=Math.round(parseFloat($('ctAmt').value)*100)/100,er=$('ctErr');
