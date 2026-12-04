@@ -31,6 +31,7 @@ html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
 #loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink);font:600 20px/1.4 var(--f-body);text-align:center;padding:16px}
 #loadingScreen[hidden]{display:none}
+.updbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:#2b2b2b;color:#fff;padding:12px 16px 12px 20px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;font-size:16px;max-width:calc(100% - 32px)}
 .fields .street{grid-column:span 2}.addr3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr)!important}@media (max-width:700px){.fields .street{grid-column:1/-1}.addr3{grid-template-columns:1fr 1fr!important}}
 .hl-made{font-size:17px;margin:0 0 6px;color:var(--ink)}.hl-made b{color:var(--green-2)}.hl-ways{margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.5}
 /* Check-in: the name lookup stands out */
@@ -972,7 +973,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 3, 2026 (f)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (b)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1313,7 +1314,8 @@ async function api(action,data,log){
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
 }
-async function loadPublic(pre){const j=pre||await api('public');D.S=mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
+const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':'main'));
+async function loadPublic(pre){const j=pre||await api('public');if(!pre)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
   // Practice family link before the practice host has signed up: show what families see after a reunion ("Is your family hosting the next reunion?")
   if(PRPUB&&!(j.settings&&j.settings.practiceHost)){D.S=mergeSettings(blankSettings());const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
   D.loaded=true}
@@ -3068,6 +3070,22 @@ async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||document.hidden|
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 window.addEventListener('focus',()=>autoRefresh(true));
 setInterval(()=>autoRefresh(false),30000);
+// When a newer page is uploaded, open pages pick it up by themselves (no Ctrl+Shift+R needed).
+// Checked when someone comes back to the tab and every 5 minutes. If they're in the middle of typing, a bar offers "Refresh now" instead.
+let verSeen=false;
+function pageBusy(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+  if(setDirty||document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return true;
+  return [...document.querySelectorAll('form input,form textarea,form select')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue)}
+function showUpdBar(){if($('updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='updbar';d.setAttribute('role','status');
+  d.innerHTML='This page has been updated. <button type="button" class="btn sm gold" id="updGo">Refresh now</button>';document.body.append(d);$('updGo').onclick=()=>location.reload()}
+async function checkVersion(){try{if(location.protocol==='file:'||document.hidden)return;
+  const mine=($('pageVer')||{}).textContent||'';
+  const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/Page version: ([^<]+)</);if(!m||!mine||mine.includes(m[1]))return;
+  if(pageBusy()){if(!verSeen){verSeen=true;showUpdBar()}return}
+  location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
+setInterval(checkVersion,5*60*1000);
 $('refreshBtn').addEventListener('click',e=>busy(e.target,'Refreshing…',async()=>{await refreshLive();renderSetup();renderAll(true);toast('Up to date.')}).catch(()=>{}));
 $('adminLink').addEventListener('click',()=>{$('pinForm').hidden=false;$('adminLink').hidden=true;$('pinErr').hidden=true;setTimeout(()=>$('pinIn').focus(),50)});
 $('pinCancel').addEventListener('click',()=>{$('pinForm').hidden=true;$('adminLink').hidden=false;$('pinIn').value=''});
@@ -3093,7 +3111,14 @@ if(LIVE){
   if(location.hash==='#committee'&&!isAdmin())$('adminLink').click();
   // Opened from "Open it myself": show the practice page right away from what the host tab handed over, then update from Google.
   if(PRPUB&&!PIN&&!CIHELP){try{const sn=JSON.parse(localStorage.getItem('psr-prsnap')||'null');if(sn&&sn.id===TRYID&&Date.now()-sn.t<15*60e3){loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
-  refreshLive().then(()=>{renderSetup();renderPeople();renderAddonFields();if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
+  // Families and practice links: show the page right away from the last saved copy; Google's answer updates it when it arrives.
+  let quick=false;
+  if(!PIN&&!CIHELP&&!PAYQ&&!PAIDQ&&$('loadingScreen')&&!$('loadingScreen').hidden){try{const sn=JSON.parse(localStorage.getItem(PUBKEY)||'null');
+    if(sn&&sn.j&&Date.now()-sn.t<45*864e5){quick=true;loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();if(PRPUB)openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
+  // First visit with nothing saved: if Google is slow to wake up, say so.
+  setTimeout(()=>{const l=$('loadingScreen');if(l&&!l.hidden)$('loadingMsg').innerHTML='Still loading…<br><span style="font-weight:400;font-size:16px">The first visit can take up to 30 seconds. Thanks for waiting.</span>'},5000);
+  refreshLive().then(()=>{const typing=quick&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
+      renderSetup();if(!typing){renderPeople();renderAddonFields()}if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
       else if(CIHELP){if(!ciBusy())openTab('checkin')}else if(PRPUB){openTab('register')}
       else if(practicing&&prStage==='handoff'){document.body.classList.add('previewing');openTab('register');gateReg()}
       else{openTab((location.hash||'').slice(1)||'home');showWelcome()}})
