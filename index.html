@@ -983,7 +983,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (PSR persistence fix 2 - blank new setup)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (PSR finance and mode isolation)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1095,7 +1095,7 @@ input[type=date]{cursor:pointer}
       <div class="whead"><div class="wcount">Step 6 of 8</div><h2>Money you already have</h2><p>Enter how much is already in the reunion account and the scholarship fund.</p></div>
       <div class="stack">
           <div class="fields">
-      <p class="tip" id="balTestTip" hidden style="grid-column:1/-1">Starting balances count as $0 in Test mode, so they’re hidden here. Turn Test mode off to see or change them.</p>
+      <p class="tip" id="balTestTip" hidden style="grid-column:1/-1">These starting balances belong to Test mode only. Changing them will not change your Live balances.</p>
       <label class="f">Reunion account starting balance<input data-money id="sBegin" data-k="begin" type="number" step="0.01"></label>
       <label class="f">Scholarship fund starting balance<input data-money id="sSchol" data-k="scholStart" type="number" step="0.01"></label>
           </div>
@@ -1313,29 +1313,30 @@ const isReadOnly=()=>isViewer()||isCommittee();
 const isTrial=()=>LIVE&&D.role==='trial';   // the practice PIN: practice only, never the real reunion
 const isTech=()=>LIVE&&D.role==='tech';      // the tech PIN: the only one that can use Test mode
 const isTest=()=>LIVE&&!inPractice()&&(isViewer()||(testOn&&isTech()));
-const startBal=()=>isTest()?0:(+D.S.begin||0),startSchol=()=>isTest()?0:(+D.S.scholStart||0);
+const startBal=()=>+D.S.begin||0,startSchol=()=>+D.S.scholStart||0;
 function showLoading(on,msg){const el=$('loadingScreen');if(!el)return;if(on){$('loadingMsg').textContent=msg||'Loading…';el.hidden=false}else el.hidden=true}
-function setTest(on){if(sessionSwitch||!canLeaveSettings())return;invalidateSession();testOn=!!on;try{on?localStorage.setItem('psr-test-mode','1'):localStorage.removeItem('psr-test-mode')}catch(e){}
-  if(!$('confirm').hidden){$('confirm').hidden=true;$('regWrap').hidden=false}
-  renderAll();
+async function setTest(on){if(sessionSwitch||!canLeaveSettings())return;const previous=testOn;sessionSwitch=true;invalidateSession();testOn=!!on;
   showLoading(true,on?'Opening test mode…':'Closing test mode…');
-  refreshLive().then(()=>{renderSetup();renderAll(true)}).catch(e=>toast(e.message)).finally(()=>showLoading(false));
-  toast(on?'Test mode on. Everything saves to the test sheet.':'Test mode off. Back to the real records.')}
+  try{if(!await loadAll()||D.isTestData!==!!on)throw new Error('The requested mode did not load. Please sign in again.');
+    try{on?localStorage.setItem('psr-test-mode','1'):localStorage.removeItem('psr-test-mode')}catch(e){}
+    if(!$('confirm').hidden){$('confirm').hidden=true;$('regWrap').hidden=false}
+    renderSetup();renderAll(true);toast(on?'Test mode on. Everything saves to the test sheet.':'Test mode off. Back to the real records.');
+  }catch(e){testOn=previous;sessionSwitch=false;signOut(true);toast(e.message)}finally{sessionSwitch=false;showLoading(false)}}
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 async function api(action,data,log){
   const context=contextKey();let res;
-  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice(),try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
+  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice()||action==='clearPractice',try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
   catch(e){throw new Error('Could not reach the reunion system. Check your internet connection and try again.')}
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again in a minute.')}
   if(context!==contextKey())throw new Error('That request belonged to a previous session.');
   if(j.auth===false){if(!pendingSettings()&&!sessionSwitch)signOut(true);throw new Error('Please sign in again. Your unsaved changes have not been erased.')}
   if(j.tryEnded){showTryEnded();throw new Error(j.error)}
-  if(!j.ok&&(j.testOff||/Test mode is turned off/.test(j.error||''))&&testOn){testOn=false;try{localStorage.removeItem('psr-test-mode')}catch(e){}return api(action,data,log)}
+  if(!j.ok&&(j.testOff||/Test mode is turned off/.test(j.error||''))&&testOn)throw new Error('Test mode is unavailable. No request was retried in Live mode.');
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
 }
 const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':'main'));
-async function loadPublic(pre){const j=pre||await api('public');if(!pre)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=(PRPUB||j.practice)?mergePractice(j.settings):mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
+async function loadPublic(pre){const j=pre||await api('public');if(!pre&&!inPractice()&&!isTest())try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=(PRPUB||j.practice)?mergePractice(j.settings):mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
   // Practice family link before the practice host has signed up: show what families see after a reunion ("Is your family hosting the next reunion?")
   if(PRPUB&&!j.practiceInitialized&&!(j.settings&&j.settings.practiceHost)){const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
   D.loaded=true}
@@ -1370,13 +1371,13 @@ async function loadAll(again,cached){
 }
 // A refresh is valid only if no edit, queued save, session change or newer refresh overtook it.
 let ldSeq=0,ldDone=0;
-async function refreshLive(){if(!LIVE||pendingSettings()||sessionSwitch)return false;
+async function refreshLive(accept){if(!LIVE||pendingSettings()||sessionSwitch)return false;
   const me=++ldSeq,context=contextKey(),gen=setGen,epoch=saveEpoch,admin=isAdmin();
   const j=await api(admin?'all':'public');
-  if(me!==ldSeq||me<ldDone||context!==contextKey()||gen!==setGen||epoch!==saveEpoch||pendingSettings()||sessionSwitch)return false;
+  if(me!==ldSeq||me<ldDone||context!==contextKey()||gen!==setGen||epoch!==saveEpoch||pendingSettings()||sessionSwitch||(accept&&!accept()))return false;
   ldDone=me;
   if(admin)return loadAll(false,j);
-  if(!PRPUB)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}
+  if(!PRPUB&&!inPractice()&&!isTest())try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}
   await loadPublic(j);return true;
 }
 async function busy(btn,label,fn){const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent=label}
@@ -1398,7 +1399,7 @@ function saveSettingsInOrder(snapshot){
 }
 function setSaveState(st){if(st==='dirty'){setGen++;setDirty=true}else if(st==='error'||st==='saving')setDirty=true;
   setTimeout(()=>{try{wLabel();updateStepMarks()}catch(e){}},0);document.querySelectorAll('#tab-setup .savebar').forEach(b=>b.classList.toggle('dirty',setDirty));const t=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  const msg={dirty:'You have unsaved changes. Click Save and continue at the bottom.',saving:'Saving…',saved:'All changes saved · '+t,error:'Couldn’t save. Your changes are still here. Please try again.'}[st];
+  const msg={dirty:'You have unsaved changes. Use the save button at the bottom.',saving:'Saving…',saved:'All changes saved · '+t,error:'Couldn’t save. Your changes are still here. Please try again.'}[st];
   document.querySelectorAll('[data-savestate]').forEach(e=>{e.textContent=msg;e.className='savestate '+st});
   document.querySelectorAll('[data-savenow]').forEach(b=>{b.disabled=st==='saving';b.textContent=st==='saving'?'Saving…':'Save changes'})}
 async function saveSettingsNow(manual){clearTimeout(setT);
@@ -1443,6 +1444,8 @@ function regLines(r){
   return L;
 }
 const regTotal=r=>regLines(r).reduce((s,l)=>s+l.a,0);
+const registrationCharge=r=>r.people.reduce((sum,p)=>{const g=grp(p.group);return sum+(g?Math.max(0,priceFor(g,r.date)):0)},0);
+const registrationCollected=r=>Math.min(registrationCharge(r),Math.max(0,paidFor(r.code)));
 const paidFor=code=>D.pays.filter(p=>p.code===code).reduce((s,p)=>s+(+p.amount),0);
 const balOf=r=>Math.max(0,regTotal(r)-paidFor(r.code));
 function statusOf(r){const t=regTotal(r),p=paidFor(r.code);if(p>=t-0.005)return'paid';if(p>0)return'partial';return'waiting'}
@@ -1451,7 +1454,7 @@ const regName=r=>`${r.first} ${r.last}`;
 const findReg=c=>D.regs.find(r=>r.code===c);
 
 function ledger(){
-  const opPaid={};let bal=startBal(),op=0,schol=0,out=0;
+  const opPaid={},schPaid={};let bal=startBal(),op=0,schol=0,out=0;
   let contrib=0;
   let oSchol=0,oRe=0;
   const ev=D.pays.map(p=>({...p,t:'in'})).concat((D.contribs||[]).map(c=>({...c,t:(!c.type||c.type==='Committee contribution')&&!isSchol(c)?'cin':'oin'}))).concat(realExps().map(e=>({...e,t:'out'})))
@@ -1459,10 +1462,10 @@ function ledger(){
   const rows=[];
   ev.forEach(e=>{
     if(e.t==='in'){
-      let o=+e.amount,s=0;const r=e.code&&findReg(e.code);
-      if(r){const need=regTotal(r)-(+r.donation||0),had=opPaid[e.code]||0;o=Math.min(+e.amount,Math.max(0,need-had));s=+e.amount-o;opPaid[e.code]=had+o}
+      let o=+e.amount,s=0,credit=0;const r=e.code&&findReg(e.code);
+      if(r){const need=regTotal(r)-(+r.donation||0),had=opPaid[e.code]||0;o=Math.min(+e.amount,Math.max(0,need-had));s=Math.min(Math.max(0,+e.amount-o),Math.max(0,(+r.donation||0)-(schPaid[e.code]||0)));schPaid[e.code]=(schPaid[e.code]||0)+s;opPaid[e.code]=had+o;credit=Math.max(0,+e.amount-o-s);o=+e.amount-s}
       bal+=o;op+=o;schol+=s;
-      rows.push({t:'in',date:e.date,desc:r?`${e.via} · ${regName(r)} (${r.code})`:`${e.via} · ${e.from}`,cat:r?'Registration & extras':'Unmatched payment',inA:o,bal,note:s>0?`${money(s)} went to the scholarship fund`:'' ,flag:!r});
+      rows.push({t:'in',date:e.date,desc:r?`${e.via} · ${regName(r)} (${r.code})`:`${e.via} · ${e.from}`,cat:r?'Registration & extras':'Unmatched payment',inA:o+s,bal,note:[s>0?`${money(s)} went to the scholarship fund`:'',credit>0?`${money(credit)} overpayment – review allocation`:''].filter(Boolean).join(' · ') ,flag:!r});
     }else if(e.t==='oin'){const a=+e.amount;
       const d=`${e.via?e.via+' · ':''}${e.type||'Other'}${e.name?' · '+e.name:''}`;
       if(isSchol(e)){schol+=a;oSchol+=a;rows.push({t:'in',date:e.date,desc:d,cat:'Scholarship fund',inA:a,bal,note:`${money(a)} went to the scholarship fund`})}
@@ -1471,7 +1474,8 @@ function ledger(){
     }else{bal-=+e.amount;out+=+e.amount;rows.push({t:'out',date:e.date,desc:e.vendor+(e.note?` · ${e.note}`:''),cat:catName(e.category),outA:+e.amount,bal,rc:!!(e.receiptUrl||e.img)})}
   });
   const owed=D.regs.reduce((s,r)=>s+balOf(r),0);
-  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed};
+  const owedOperating=D.regs.reduce((s,r)=>s+Math.max(0,regTotal(r)-(+r.donation||0)-paidFor(r.code)),0);
+  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed,owedOperating};
 }
 
 /* ---------- matching (what the email script does) ---------- */
@@ -1776,7 +1780,8 @@ function showStep(n){if(SKIP_STEPS.includes(n))n=n>wStep?n+1:n-1;wStep=Math.max(
   document.querySelectorAll('#tab-setup .wstep').forEach(el=>el.hidden=+el.dataset.step!==wStep);
   updateStepMarks();$('wFoot').hidden=wStep===11;$('wBack').hidden=wStep===1;wLabel();
   $('wBar').style.width=(wStep===11?100:Math.round((dn(wStep)-1)/8*100))+'%'}
-function wLabel(){const b=$('wNext');if(!b)return;b.disabled=wizardBusy||savingNow>0;b.textContent=wizardBusy||savingNow?'Saving…':isReadOnly()||(!setDirty&&completedSteps(LIVE?savedSetup:D.S).includes(wStep))?(wStep===10?'Finish':'Next →'):(wStep===10?'Save and finish':'Save and continue →')}
+function wizardTarget(step){const done=completedSteps(D.S);return WSTEPS.find(k=>k!==step&&(!done.includes(k)||reqMissing(k).length))||11}
+function wLabel(){const b=$('wNext');if(!b)return;b.disabled=wizardBusy||savingNow>0;const target=wizardTarget(wStep);b.textContent=wizardBusy||savingNow?'Saving…':isReadOnly()?'Next →':target===11?'Save & Finish':'Save & Go to Step '+dn(target)}
 function goStep(n){showStep(n);const t=$('tab-setup');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo({top:0})}
 $('wBack').addEventListener('click',()=>{if(wizardBusy||savingNow)return;$('reqWarn').hidden=true;goStep(wStep-1)});
 $('wNext').addEventListener('click',async()=>{
@@ -1784,10 +1789,10 @@ $('wNext').addEventListener('click',async()=>{
   const step=wStep,next=WSTEPS.find(k=>k>step)||11;
   if(isReadOnly()){goStep(next);return}
   const done=completedSteps(D.S);if(!done.includes(step))done.push(step);D.S.setupCompleted=WSTEPS.filter(k=>done.includes(k));
-  const first=WSTEPS.find(k=>!done.includes(k));D.S.setupStep=first||10;
-  if(!first&&!firstIncomplete(11))D.S.setupDone=true;
+  const first=WSTEPS.find(k=>!done.includes(k)||reqMissing(k).length);D.S.setupStep=first||10;
+  D.S.setupDone=!first&&!firstIncomplete(11);
   persistSettings();wizardBusy=true;wLabel();
-  try{if(!await saveSettingsNow(false))return;try{tabsGate()}catch(e){};if(step===10&&first){goStep(first);toast('Please finish the remaining setup steps.')}else goStep(next)}
+  try{if(!await saveSettingsNow(false))return;try{tabsGate()}catch(e){};goStep(first||11)}
   finally{wizardBusy=false;wLabel()}
 });
 
@@ -1813,7 +1818,7 @@ function stepOK(n){if(!reqShow(n))return false;
   return true}
 function ebCheck(){const w=$('ebWarn');if(!w)return;const S=D.S,eb=S.earlyBird,ld=S.lastDay;
   const bad=eb&&ld&&eb>ld;w.hidden=!bad;if(bad)w.textContent=`The early-bird date (${niceDate(eb)}, ${eb.slice(0,4)}) is after the last day of the reunion (${niceDate(ld)}, ${ld.slice(0,4)}). Please check the year.`}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-wgo]');if(g&&g.closest('#tab-setup')){if(wizardBusy||savingNow)return;const to=+g.dataset.wgo,f=isReadOnly()||completedSteps(LIVE?savedSetup:D.S).includes(to)?0:firstIncomplete(to);if(f){goStep(f);reqShow(f);toast('Please finish step '+dn(f)+' first.')}else{$('reqWarn').hidden=true;goStep(to)}}if(e.target.closest('[data-wpreview]'))$('previewReg').click();if(e.target.closest('[data-pvstep]'))$('previewReg').click();if(e.target.closest('#pvFood')){pvOverride='peopleList';$('previewReg').click()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-wgo]');if(g&&g.closest('#tab-setup')){if(wizardBusy||savingNow)return;const to=+g.dataset.wgo,f=isReadOnly()||completedSteps(LIVE?savedSetup:D.S).includes(to)?0:(WSTEPS.find(k=>k<to&&(!completedSteps(LIVE?savedSetup:D.S).includes(k)||reqMissing(k).length))||0);if(f){goStep(f);reqShow(f);toast('Please finish step '+dn(f)+' first.')}else{$('reqWarn').hidden=true;goStep(to)}}if(e.target.closest('[data-wpreview]'))$('previewReg').click();if(e.target.closest('[data-pvstep]'))$('previewReg').click();if(e.target.closest('#pvFood')){pvOverride='peopleList';$('previewReg').click()}});
 showStep(wStep);
 /* ---------- $ in money boxes ---------- */
 // Clicking into a number box selects what's there, so typing replaces it.
@@ -1873,24 +1878,24 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
   $('commit').hidden=!min&&!dep;if(!min&&!dep)return;
   const f=(1+(+S.serviceCharge||0)/100)*(1+(+S.salesTax||0)/100);
   const depPaid=D.exps.filter(e=>e.category==='Venue & deposits').reduce((s,e)=>s+(+e.amount),0);
-  // When the deposit counts toward catering, the committee's deposit money counts as soon as it's raised (or paid, whichever is more), up to the deposit amount.
-  const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0);
-  const depCount=S.depositCounts?Math.min(depPSR,Math.max(raised,depPaid)):0;
-  const billed=caterSpent(),counted=billed/f+guestSpent()+depCount,left=Math.max(0,min-counted),pct=min?Math.min(100,counted/min*100):0;
+  // When the deposit counts toward catering, count the greater of deposit funding or actual deposit paid, capped at the deposit amount.
+  const raised=D.contribs.filter(c=>(!c.type||c.type==='Committee contribution')&&!isSchol(c)).reduce((s,c)=>s+(+c.amount||0),0);
+  const depCount=S.depositCounts?Math.min(depPSR,Math.max(0,raised,depPaid)):0;
+  const guestCredit=Math.max(0,guestSpent());
   const heads=D.regs.reduce((s,r)=>s+r.people.length,0);
   const steps=[75,100,125,150,200];
-  // Money from registrations = each person's own age-group price (no extras or donations). Nothing for the host to fill in.
-  let foodIn=0,paying=0;D.regs.forEach(r=>D.S.groups.forEach(g=>{const n=r.people.filter(p=>p.group===g.id).length,u=priceFor(g,r.date);if(n&&u>0){foodIn+=n*u;paying+=n}}));
-  const avg=paying?foodIn/paying:0,need=min*f,still=Math.max(0,need-foodIn-depCount),more=avg?Math.ceil(still/avg):0;
+  // Actual registration-fee collections, capped at age-group charges (no extras or donations).
+  let foodIn=0,paying=0,priced=0;D.regs.forEach(r=>{foodIn+=registrationCollected(r);priced+=registrationCharge(r);r.people.forEach(p=>{const g=grp(p.group);if(g&&priceFor(g,r.date)>0)paying++})});
+  const avg=paying?priced/paying:0,need=min*f,counted=foodIn+depCount+guestCredit,left=Math.max(0,need-counted),still=left,pct=need?Math.min(100,counted/need*100):0,more=avg?Math.ceil(still/avg):0;
   const depLeft=Math.max(0,dep-depPaid);
   const taxNote=(+S.serviceCharge||0)||(+S.salesTax||0)?`<br>Includes the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax.`:'';
   $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2></div>
-    <span class="chip ${still<=0?'ok':'warn'}">${still<=0?(depCount>0?'Covered':'Covered by registrations'):money0(still)+' still needed'}</span></div>
+    <span class="chip ${still<=0?'ok':'warn'}">${still<=0?(depCount>0||guestCredit>0?'Covered':'Covered by registrations'):money0(still)+' still needed'}</span></div>
   <div class="kpis two" style="margin-bottom:16px">
     ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
-      Money from registrations: <b>${money(foodIn)}</b> (${paying} ${paying===1?'person':'people'})<br><span class="muted small">Registration prices only. T-shirts, extras and donations aren’t counted here.</span><br>
-      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} more ${more===1?'person':'people'}`:''}`:(depCount>0?'<b style="color:var(--ok)">Covered ✓</b>':'<b style="color:var(--ok)">Covered by registrations ✓</b>')}<br>
-      Raised toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${depCount>0?' (includes the committee’s deposit money)':''}${taxNote}</div></div>`:''}
+      Registration fees collected: <b>${money(foodIn)}</b><br><span class="muted small">Payments received toward registration fees first. T-shirts, extras, unpaid balances and donations aren’t counted here.</span><br>
+      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} additional fully paying ${more===1?'person':'people'}`:''}`:(depCount>0||guestCredit>0?'<b style="color:var(--ok)">Covered ✓</b>':'<b style="color:var(--ok)">Covered by registrations ✓</b>')}<br>
+      Raised toward catering so far: <b>${money0(counted)}</b> of ${money0(need)}${depCount>0?' (includes the committee’s deposit money)':''}${guestCredit>0?' (includes '+money(guestCredit)+' in direct guest spending)':''}${taxNote}</div></div>`:''}
     ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
       ${raised>=dep||depPaid>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} · <b style="color:var(--red)">${money0(dep-raised)} still to raise</b>`}<br>
       ${depPaid>=dep?'<b style="color:var(--ok)">Paid to the hotel ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid to the hotel`:'Not paid to the hotel yet'}</div></div>`:''}
@@ -2306,7 +2311,7 @@ function reportHTML(){
   const extras=(S.addons||[]).filter(a=>!a.sized).map(a=>[a.label,sum(D.regs,r=>(r.addons||{})[a.id])]).filter(x=>x[1]>0);
   const foods=foodRows(all);
   const ci=ciLocalStats();
-  const start=startBal(),opIn=Lg.op,endNow=Lg.end,proj=endNow+Lg.owed,schStart=startSchol(),schDon=Lg.schol-(Lg.oSchol||0);
+  const start=startBal(),opIn=Lg.op,endNow=Lg.end,proj=endNow+Lg.owedOperating,schStart=startSchol(),schDon=Lg.schol-(Lg.oSchol||0);
   // spec: one letter per column. l = words, c = a count (centered), m = money (lined up on the right). w = column widths.
   const T=(head,rows,foot,spec,w)=>{const k=i=>({c:'c',m:'m'})[spec[i]]||'';const cell=(tag,c,i)=>`<${tag}${k(i)?` class="${k(i)}"`:''}>${c}</${tag}>`;
     return`<table class="fx">${w?`<colgroup>${w.map(x=>`<col style="width:${x}">`).join('')}</colgroup>`:''}<thead><tr>${head.map((h,i)=>cell('th',h,i)).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>cell('td',c,i)).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((c,i)=>cell('td',c,i)).join('')}</tr></tfoot>`:''}</table>`};
@@ -2335,7 +2340,7 @@ function reportHTML(){
   <div class="hd"><div><div class="ey">Financial report</div><div class="t">${e(title)}</div><div class="sub">${[S.when,S.hotelName,hostLine(S.host)].filter(Boolean).map(e).join(' · ')}</div></div><div class="asof">As of<b>${today}</b></div></div>
   ${isTest()?'<div class="test"><b>TEST DATA:</b> practice records, not real numbers.</div>':''}
   <div class="note">This report is for family and reunion planning. It is not an audited financial statement. It shows what was recorded in the reunion system on the date it was printed, and it may change if more information comes in.</div>
-  <div class="ks">${box('Money collected',money(Lg.gross),'Registrations and other money in')}${box('Expenses paid',money(Lg.out),`${exps.length} expenses`)}${box('Reunion balance',money(endNow),'Starting balance + collected − spent')}${box('Final balance (when all is paid)',money(proj),`Includes the ${money(Lg.owed)} still owed`)}</div>
+  <div class="ks">${box('Money collected',money(Lg.gross),'Registrations and other money in')}${box('Expenses paid',money(Lg.out),`${exps.length} expenses`)}${box('Reunion balance',money(endNow),'Starting balance + collected − spent')}${box('Final balance (when all is paid)',money(proj),`Includes ${money(Lg.owedOperating)} still owed to the reunion`)}</div>
 
   ${H('Money in')}
   <h3>What families signed up for</h3>
@@ -2347,7 +2352,7 @@ function reportHTML(){
   ${cats.length?T(['Category','Budget','Spent','% of total spent','Left'],cats.map(([c,b,sp])=>[e(c),money(b),money(sp),totOut?Math.round(sp/totOut*1000)/10+'%':'—',b&&sp>b?`<span class="over">${money(sp-b)} over</span>`:money(b-sp)]),['Total',money(sum(cats,x=>x[1])),money(sum(cats,x=>x[2])),totOut?'100%':'—',money(sum(cats,x=>x[1]-x[2]))],'lmmcm',['32%','17%','17%','16%','18%']):'<p class="small">No expenses or budget yet.</p>'}
 
   ${H('Reunion balance, start to finish')}
-  <table><tbody>${R('Starting balance',money(start))}${R('Plus: reunion money received (not counting scholarship money)',money(opIn))}${R('Less: expenses paid',money(-Lg.out))}${R('Reunion balance',money(endNow),'sum')}${R('Still owed by registered families (expected to come in)',money(Lg.owed))}${R('Final balance (when all is paid)',money(proj),'big')}${R('Money gained or lost this reunion',(proj-start<0?'−':'+')+money(Math.abs(proj-start)).replace('−',''),'sub')}</tbody></table>
+  <table><tbody>${R('Starting balance',money(start))}${R('Plus: reunion money received (not counting scholarship money)',money(opIn))}${R('Less: expenses paid',money(-Lg.out))}${R('Reunion balance',money(endNow),'sum')}${R('Still owed to the reunion (excluding scholarship)',money(Lg.owedOperating))}${R('Final balance (when all is paid)',money(proj),'big')}${R('Money gained or lost this reunion',(proj-start<0?'−':'+')+money(Math.abs(proj-start)).replace('−',''),'sub')}</tbody></table>
 
   ${H('Scholarship fund')}
   <table><tbody>${R('Starting balance',money(schStart))}${R('Plus: donations received with registrations',money(schDon))}${Lg.oSchol?R('Plus: other money for the scholarship fund (for example, interest)',money(Lg.oSchol)):''}${R('Scholarship fund balance',money(schStart+Lg.schol),'sum')}</tbody></table>
@@ -2384,7 +2389,7 @@ function renderOverview(){
   const schFund=startSchol()+Lg.schol;
   $('kpis').innerHTML=[
     ['hl','Reunion balance',money(Lg.end),'Starting balance + collected − spent','ledger','See the ledger'],
-    ['','Collected',money(Lg.gross),`Includes ${money(D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0))} from the hosting committee`,'collected','See money in'],
+    ['','Collected',money(Lg.gross),`Includes ${money(Lg.contrib)} from the hosting committee`,'collected','See money in'],
     ['','Spent',money(Lg.out),`${realExps().length} expenses logged`,'spent','See expenses'],
     ['','Still owed',money(Lg.owed),(n=>`${n} ${n===1?'household':'households'} with a balance`)(D.regs.filter(r=>statusOf(r)!=='paid').length),'owed','See who owes'],
     ['','Scholarship fund',money(schFund),`${money(Lg.schol)} donated this year`,'ledger','See the ledger']
@@ -2613,7 +2618,7 @@ function renderLedger(){
     ['','Expenses paid',-L.out],
     ['sum','Reunion balance now',L.end],
     ['sub','Still owed by registered households',L.owed],
-    ['sum','Projected balance once everyone pays',L.end+L.owed],
+    ['sum','Projected reunion balance (excludes scholarship amounts)',L.end+L.owedOperating],
     ['sub','Scholarship fund balance',startSchol()+L.schol]
   ].map(([c,l,v])=>`<tr class="${c}"><td>${l}</td><td class="num">${money(v)}</td></tr>`).join('');
   const rows=L.rows.filter(r=>ledFilter==='all'||r.t===ledFilter).slice().reverse();
@@ -2635,7 +2640,7 @@ function alertList(){return String(D.S.alertEmails||'').split(/[,;\s]+/).filter(
 function renderAlertRows(){const box=$('alertRows');if(!box)return;const l=alertList();box.hidden=!l.length;
   box.innerHTML=l.map((v,i)=>`<div class="alert-row"><input type="email" data-alert="${i}" value="${esc(v)}" placeholder="name@gmail.com" autocomplete="off" aria-label="Alert email ${i+1}"><button class="trash" type="button" data-alertdel="${i}" aria-label="Remove this email">${TRASH}<span>Remove</span></button></div>`).join('')}
 // PSR Reunion Board email: hosts only see it. The board (board PIN) or the tech PIN can change it.
-function renderBoardRows(){const box=$('boardBox');if(!box)return;const b=D.board||'portersanfordreid@gmail.com',can=LIVE&&(isCommittee()||isTech());
+function renderBoardRows(){const box=$('boardBox');if(!box)return;const b=D.board||'portersanfordreid@gmail.com',can=LIVE&&!isTest()&&!inPractice()&&(isCommittee()||isTech());
   box.innerHTML=can?`<label class="f">PSR Reunion Board email<input id="boardIn" data-bd type="email" value="${esc(b)}" autocomplete="off"></label><div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="boardSave" data-bd>Save board email</button></div><p class="tip" style="margin-top:10px!important">When someone asks to host the next reunion, this email gets a request to accept or deny. Only the PSR Reunion Board can change this email. If it changes, the old address gets a notice.</p>`
     :`<div class="f"><span>PSR Reunion Board email</span><div style="padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)"><b>${esc(b)}</b></div></div><p class="tip" style="margin-top:10px!important">When someone asks to host the next reunion, this email gets a request to accept or deny. Only the PSR Reunion Board can change this email.</p>`}
 function readAlertRows(){D.S.alertEmails=[...document.querySelectorAll('[data-alert]')].map(i=>i.value.trim()).filter(Boolean).join(', ')}
@@ -2643,7 +2648,7 @@ function setupExtras(){const S=D.S;
   const ro=$('sRegOpenTxt');if(ro)ro.textContent=S.regOpen?'Open':'Closed';
   const ao=$('adminOnly'),zs=$('zeffySet'),zOn=isTech()&&!inPractice(),zHas=/^https:\/\//i.test(S.zeffyUrl||'');if(ao&&!ao.dataset.open)ao.hidden=!zOn||zHas;if(zs)zs.hidden=!zOn||!zHas||(ao&&!ao.hidden);ebCheck();
   const ro2=$('sRegOpen');if(ro2)ro2.checked=!!S.regOpen;
-  const t=isTest()&&!isViewer(),bt=$('balTestTip');if(bt)bt.hidden=!t;['sBegin','sSchol'].forEach(id=>{const l=$(id)&&$(id).closest('label');if(l&&!isViewer())l.hidden=t});
+  const t=isTest()&&!isViewer(),bt=$('balTestTip');if(bt)bt.hidden=!t;['sBegin','sSchol'].forEach(id=>{const l=$(id)&&$(id).closest('label');if(l&&!isViewer())l.hidden=false});
 }
 function openAsk(){const f=firstIncomplete(11);if(f){goStep(f);reqShow(f);toast('Registration can’t open until step '+dn(f)+' ('+STEP_NAME[f]+') is filled in.');return}const m=$('openModal');m.querySelectorAll('[data-om]').forEach(c=>c.checked=false);$('omYes').disabled=true;m.hidden=false}
 $('openModal').addEventListener('change',()=>{$('omYes').disabled=![...$('openModal').querySelectorAll('[data-om]')].every(c=>c.checked)});
@@ -3158,12 +3163,12 @@ $('signOut').addEventListener('click',()=>signOut());
 let autoBusy=false,autoAt=0;
 async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||sessionSwitch||document.hidden||previewing||CIHELP)return;
   if(!$('tab-setup').hidden||pendingSettings())return;                       // never disturb setup
-  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&String(a.value||'')!==String(a.defaultValue||''))return;   // someone is typing (a box that's just selected but empty doesn't stop it)
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // someone is typing (a box that's just selected but empty doesn't stop it)
   if([...document.querySelectorAll('form input,form textarea')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit','date'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue))return;   // a half-filled form: don't wipe it
   if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
   {const hb=$('handoffBox');if(hb&&hb.offsetParent)return;}            // someone is in the middle of asking to host: don't redraw that screen
   if(!force&&Date.now()-autoAt<12000)return;autoBusy=true;autoAt=Date.now();
-  const y=window.scrollY;if(await refreshLive()){renderSetup();renderAll(true);window.scrollTo(0,y)}}catch(e){}finally{autoBusy=false}}
+  const before=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(await refreshLive(()=>!pageBusy()&&$('tab-setup').hidden)){const after=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(before!==after){const x=window.scrollX,y=window.scrollY;renderAll(false);window.scrollTo(x,y)}}}catch(e){}finally{autoBusy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 window.addEventListener('focus',()=>autoRefresh(true));
 setInterval(()=>autoRefresh(false),15000);
