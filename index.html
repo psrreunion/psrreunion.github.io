@@ -983,7 +983,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (s)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (t)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1360,6 +1360,10 @@ async function busy(btn,label,fn){const t=btn?btn.textContent:'';if(btn){btn.dis
   try{return await fn()}catch(e){toast(e.message||'Something went wrong.');throw e}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
 let setT,setDirty=false;
 let setGen=0,savingNow=0;
+// Setup saves go to Google one at a time, in order. Two saves at once could arrive out of order,
+// and an older copy landing last would wipe out the newer steps.
+let setChain=Promise.resolve();
+function saveSettingsInOrder(){const run=setChain.then(()=>api('saveSettings',D.S));setChain=run.catch(()=>{});return run}
 function setSaveState(st){if(st==='dirty')setGen++;setDirty=st==='dirty'||(st==='error'&&setDirty);setTimeout(()=>{try{wLabel()}catch(e){}},0);document.querySelectorAll('#tab-setup .savebar').forEach(b=>b.classList.toggle('dirty',setDirty));const t=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   const msg={dirty:'You have unsaved changes. Click Save and continue at the bottom.',saving:'Saving…',saved:'All changes saved · '+t,error:'Couldn’t save. Click Save and continue at the bottom to try again.'}[st];
   document.querySelectorAll('[data-savestate]').forEach(e=>{e.textContent=msg;e.className='savestate '+st});
@@ -1367,7 +1371,8 @@ function setSaveState(st){if(st==='dirty')setGen++;setDirty=st==='dirty'||(st===
 function saveSettingsNow(manual){clearTimeout(setT);
   if(!LIVE){save();setSaveState('saved');if(manual)toast('Settings saved.');return Promise.resolve()}
   const g=setGen;setSaveState('saving');savingNow++;
-  return api('saveSettings',D.S).then(()=>{savingNow--;if(setGen!==g){setSaveState('dirty');saveSettingsNow(false);return}setDirty=false;setSaveState('saved');if(practicing){const c=prCacheGet();if(c){c.settings=D.S;prCachePut(c)}}toast('Settings saved.')}).catch(e=>{savingNow--;setDirty=true;setSaveState('error');toast(e.message)})}
+  return saveSettingsInOrder().then(()=>{savingNow--;if(setGen!==g){if(!savingNow)saveSettingsNow(false);return}   // newer changes came in: the save already waiting carries them (no endless re-saving)
+  setDirty=false;setSaveState('saved');if(practicing){const c=prCacheGet();if(c){c.settings=D.S;prCachePut(c)}}toast('Settings saved.')}).catch(e=>{savingNow--;setDirty=true;setSaveState('error');toast(e.message)})}
 function persistSettings(){setSaveState('dirty')}
 window.addEventListener('beforeunload',e=>{if(setDirty||savingNow){e.preventDefault();e.returnValue=''}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-savenow]'))saveSettingsNow(true)});
@@ -1628,7 +1633,7 @@ function prEnter(quiet){
 function practiceSignedUp(name){prStage='setup';document.body.classList.remove('previewing');
   const keep={checkinCode:D.S.checkinCode,checkinCodeYear:D.S.checkinCodeYear};D.S=mergeSettings({...blankSettings(),...keep});D.S.practiceHost={name,since:TODAY};D.host={name};D.handoff={open:false};wStep=1;
   renderSetup();renderAll(true);openTab('home');window.scrollTo({top:0});
-  api('saveSettings',D.S).then(()=>{setDirty=false;setSaveState('saved')}).catch(e=>toast(e.message));
+  saveSettingsInOrder().then(()=>{setDirty=false;setSaveState('saved')}).catch(e=>toast(e.message));
   try{sessionStorage.removeItem('psr-welcome-later-pr')}catch(e){}toast('You’re the host now (practice).');showWelcome()}
 async function practiceExit(){if(!practicing)return;if(isTrial()){practicing=false;prStage='';try{localStorage.removeItem('psr-practicing')}catch(e){}prShow();signOut();return}practicing=false;prStage='';try{localStorage.removeItem('psr-practicing')}catch(e){}
   showLoading(true,'Closing practice…');setDirty=false;prShow();document.body.classList.remove('previewing');$('welcomeModal').hidden=true;
