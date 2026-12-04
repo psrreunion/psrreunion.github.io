@@ -983,7 +983,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (t)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (PSR persistence fix 2 - blank new setup)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1277,7 +1277,7 @@ function seedData(){
   return{S:defaults(),regs,pays,exps,contribs,feed,checkins:[],alerts:[],pq:0,cq:0};
 }
 let D;
-if(LIVE){D={S:defaults(),regs:[],pays:[],exps:[],contribs:[],other:[],emails:[],feed:[],checkins:[],alerts:[],pq:0,cq:0,pub:{people:0,households:0},loaded:false}}
+if(LIVE){D={S:blankSettings(),regs:[],pays:[],exps:[],contribs:[],other:[],emails:[],feed:[],checkins:[],alerts:[],pq:0,cq:0,pub:{people:0,households:0},loaded:false}}
 else{
 try{const raw=localStorage.getItem(KEY);if(raw)D=JSON.parse(raw)}catch(e){}
 if(!D||!D.S||!D.regs)D=seedData();
@@ -1285,18 +1285,28 @@ else{const d=defaults();D.S={...d,...D.S,budgets:{...d.budgets,...(D.S.budgets||
 D.contribs=D.contribs||[];D.checkins=D.checkins||[];D.alerts=D.alerts||[];
 }
 D.other=D.other||[];D.emails=D.emails||[];D.contacts=D.contacts||[];
-const mergeSettings=x=>{const d=defaults();return{...d,...(x||{}),budgets:{...d.budgets,...((x||{}).budgets||{})}}};
+const mergeSettings=x=>{const d=LIVE?blankSettings():defaults();return{...d,...(x||{}),budgets:{...d.budgets,...((x||{}).budgets||{})}}};
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){try{const c=JSON.parse(JSON.stringify(D));c.exps.forEach(x=>delete x.img);localStorage.setItem(KEY,JSON.stringify(c))}catch(_){}}};
 
 /* ---------- live data (Google Sheet) ---------- */
 let PIN='';try{PIN=/[#&]try=/i.test(location.hash||'')?'':(sessionStorage.getItem('psr-pin')||'')}catch(e){}   // the practice page families see is never signed in, even when opened from the host's tab
 const isAdmin=()=>!LIVE||!!PIN;
 let testOn=false;try{testOn=localStorage.getItem('psr-test-mode')==='1'}catch(e){}
-let practicing=false,prStage='',prSnap=null;try{practicing=localStorage.getItem('psr-practicing')==='1'&&!!PIN}catch(e){}
+let practicing=false,prStage='',prSnap=null;try{practicing=sessionStorage.getItem('psr-practicing')==='1'&&!!PIN}catch(e){}
 // A practice sign-up link (#practice) or practice check-in link (&p=1) works in the practice sheet, looking exactly like the real page.
 const TRYID=((location.hash||'').match(/[#&]try=([a-z0-9]+)/i)||[])[1]||'';   // a tester's family sign-up link
 const PRPUB=!!TRYID||/^#practice\b|[#&]p=1\b/.test(location.hash||'');
 const inPractice=()=>practicing||PRPUB;
+// A PIN authenticates a host; it is not a cache key or a practice-run identifier.
+let sessionEpoch=0,settingsScope='',settingsRev=0,savedSetup=null,sessionSwitch=false,saveEpoch=0;
+function contextKey(){return JSON.stringify([sessionEpoch,PIN,practicing,testOn])}
+function invalidateSession(){sessionEpoch++;settingsScope='';settingsRev=0;savedSetup=null;ldDone=++ldSeq}
+function rememberPractice(){try{if(practicing)sessionStorage.setItem('psr-practicing','1');else sessionStorage.removeItem('psr-practicing')}catch(e){}}
+function pendingSettings(){return setDirty||savingNow>0}
+function canLeaveSettings(){if(pendingSettings()){toast('Save your setup changes before leaving or switching practice.');return false}return true}
+function copySettings(s){return JSON.parse(JSON.stringify(s))}
+function mergePractice(s){const base=blankSettings();return {...base,...(s||{}),budgets:{...base.budgets,...((s||{}).budgets||{})}}}
+
 const isViewer=()=>LIVE&&D.role==='viewer';
 const isCommittee=()=>LIVE&&D.role==='committee';
 const isReadOnly=()=>isViewer()||isCommittee();
@@ -1305,7 +1315,7 @@ const isTech=()=>LIVE&&D.role==='tech';      // the tech PIN: the only one that 
 const isTest=()=>LIVE&&!inPractice()&&(isViewer()||(testOn&&isTech()));
 const startBal=()=>isTest()?0:(+D.S.begin||0),startSchol=()=>isTest()?0:(+D.S.scholStart||0);
 function showLoading(on,msg){const el=$('loadingScreen');if(!el)return;if(on){$('loadingMsg').textContent=msg||'Loading…';el.hidden=false}else el.hidden=true}
-function setTest(on){testOn=!!on;try{on?localStorage.setItem('psr-test-mode','1'):localStorage.removeItem('psr-test-mode')}catch(e){}
+function setTest(on){if(sessionSwitch||!canLeaveSettings())return;invalidateSession();testOn=!!on;try{on?localStorage.setItem('psr-test-mode','1'):localStorage.removeItem('psr-test-mode')}catch(e){}
   if(!$('confirm').hidden){$('confirm').hidden=true;$('regWrap').hidden=false}
   renderAll();
   showLoading(true,on?'Opening test mode…':'Closing test mode…');
@@ -1313,66 +1323,97 @@ function setTest(on){testOn=!!on;try{on?localStorage.setItem('psr-test-mode','1'
   toast(on?'Test mode on. Everything saves to the test sheet.':'Test mode off. Back to the real records.')}
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 async function api(action,data,log){
-  let res;
-  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice(),try:TRYID||undefined,data:data||{},log:log||null})})}
+  const context=contextKey();let res;
+  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice(),try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
   catch(e){throw new Error('Could not reach the reunion system. Check your internet connection and try again.')}
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again in a minute.')}
-  if(j.auth===false){signOut(true);throw new Error('Please sign in again.')}
+  if(context!==contextKey())throw new Error('That request belonged to a previous session.');
+  if(j.auth===false){if(!pendingSettings()&&!sessionSwitch)signOut(true);throw new Error('Please sign in again. Your unsaved changes have not been erased.')}
   if(j.tryEnded){showTryEnded();throw new Error(j.error)}
   if(!j.ok&&(j.testOff||/Test mode is turned off/.test(j.error||''))&&testOn){testOn=false;try{localStorage.removeItem('psr-test-mode')}catch(e){}return api(action,data,log)}
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
 }
 const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':'main'));
-async function loadPublic(pre){const j=pre||await api('public');if(!pre)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
+async function loadPublic(pre){const j=pre||await api('public');if(!pre)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=(PRPUB||j.practice)?mergePractice(j.settings):mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
   // Practice family link before the practice host has signed up: show what families see after a reunion ("Is your family hosting the next reunion?")
-  if(PRPUB&&!(j.settings&&j.settings.practiceHost)){D.S=mergeSettings(blankSettings());const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
+  if(PRPUB&&!j.practiceInitialized&&!(j.settings&&j.settings.practiceHost)){const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
   D.loaded=true}
-// Practice opens instantly from a copy saved in this browser last time, then quietly updates from Google.
-function prKey(){let h=7;for(const c of String(PIN||''))h=(h*31+c.charCodeAt(0))|0;return 'psr-prcache-'+h}
-function prCacheGet(){try{return JSON.parse(localStorage.getItem(prKey())||'null')}catch(e){return null}}
-function prCachePut(j){try{localStorage.setItem(prKey(),JSON.stringify(j))}catch(e){}}
-// While you're on Host home, quietly fetch the practice copy ahead of time so even the first practice opens instantly.
-let prFetching=false;
-function prPrefetch(){if(prFetching||practicing||!LIVE||!PIN||prCacheGet())return;prFetching=true;
-  fetch(API_URL,{method:'POST',body:JSON.stringify({action:'all',pin:PIN,practice:true,data:{}})}).then(r=>r.json()).then(j=>{if(j&&j.ok!==false&&j.practice&&!practicing&&!prCacheGet())prCachePut(j)}).catch(()=>{}).finally(()=>{prFetching=false})}
-function prCacheDrop(){try{Object.keys(localStorage).filter(k=>k.startsWith('psr-prcache-')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+// Practice host data must be verified by the server before it can enter the editable UI.
+// Retire the old PIN-keyed cache instead of trusting any previous browser snapshot.
+function prCacheDrop(){try{Object.keys(localStorage).filter(k=>k.startsWith('psr-prcache-')||k.startsWith('psr-pubsnap-')||k==='psr-prsnap').forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function prPrefetch(){} // intentionally no speculative host-settings request or cache
 async function loadAll(again,cached){
-  const j=cached||await api('all');if(!cached&&practicing&&j.practice!==false)prCachePut(j);
-  if(!again&&testOn&&j.role==='tech'&&!j.test&&!inPractice()){D.role='tech';return loadAll(true)}   // signed in with the tech PIN and Test mode was on
-  if(!setDirty)D.S=mergeSettings(j.settings);
+  const context=contextKey(),gen=setGen,epoch=saveEpoch;
+  if(pendingSettings())return false;
+  const j=cached||await api('all');
+  if(context!==contextKey()||gen!==setGen||epoch!==saveEpoch||pendingSettings())return false;
+  if(!again&&testOn&&j.role==='tech'&&!j.test&&!j.practice&&!inPractice()){D.role='tech';return loadAll(true)}
+  if(!j.settingsScope||!Number.isInteger(j.settingsRevision)||!j.settings||typeof j.settings!=='object')throw new Error('The reunion backend needs the matching persistence update. No settings were changed.');
+  if(settingsScope&&settingsScope!==j.settingsScope)throw new Error('This practice has changed. Sign out and back in to open the current practice.');
+  if(settingsScope===j.settingsScope&&j.settingsRevision<settingsRev)return false;
+  settingsScope=j.settingsScope;settingsRev=j.settingsRevision;
+  practicing=!!j.practice;rememberPractice();
+  D.S=practicing?mergePractice(j.settings):mergeSettings(j.settings);
+  savedSetup=copySettings(D.S);
   D.regs=(j.regs||[]).map(r=>({...r,donation:+r.donation||0,people:r.people||[],shirts:sh(r.shirts||{}),addons:r.addons||{}}));
   D.pays=(j.pays||[]).map(p=>({...p,id:+p.id,amount:+p.amount||0,fee:+p.fee||0,code:p.code||null}));
   D.exps=(j.exps||[]).map(e=>({...e,id:+e.id,amount:+e.amount||0}));
   D.contribs=(j.contribs||[]).map(c=>({...c,id:+c.id,amount:+c.amount||0}));D.role=j.role||'';D.tryEnds=j.tryEnds||'';D.prHostName=j.prHostName||'';D.prLink=j.prLink||'';if(j.tryouts)D.tryouts=j.tryouts;if(j.handoff)D.handoff=j.handoff;D.host=j.host||null;
   D.emails=j.emails||[];D.board=j.board||'';D.contacts=j.contacts||[];D.isTestData=!!j.test;
-  if(practicing){if(!D.S.practiceHost&&!setDirty){D.S=mergeSettings({...blankSettings(),checkinCode:D.S.checkinCode,checkinCodeYear:D.S.checkinCodeYear});prStage='handoff';const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}else{prStage='setup';D.handoff={open:false}}}
+  if(practicing){if(!j.practiceInitialized){prStage='handoff';const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}else{prStage='setup';D.handoff={open:false};if(D.S.practiceHost)D.host=D.S.practiceHost}}
+  else prStage='';
   D.feed=(j.log||[]).map(l=>({d:l.date,t:l.time,k:l.kind,x:l.text}));D.sheetUrl=j.sheetUrl||'';
   D.checkins=j.checkins||[];D.alerts=j.alerts||[];ciStats=null;
   D.pub={people:D.regs.reduce((s,r)=>s+r.people.length,0),households:D.regs.length};D.loaded=true;
+  return true;
 }
-// Only the newest answer counts: a slow, older refresh that comes back late must never put old numbers back on the page.
+// A refresh is valid only if no edit, queued save, session change or newer refresh overtook it.
 let ldSeq=0,ldDone=0;
-async function refreshLive(){if(!LIVE)return;const me=++ldSeq;
-  const j=await api(isAdmin()?'all':'public');if(me<ldDone)return;ldDone=me;
-  if(isAdmin()){if(practicing&&j.practice!==false)prCachePut(j);await loadAll(false,j)}else{try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}await loadPublic(j)}}
+async function refreshLive(){if(!LIVE||pendingSettings()||sessionSwitch)return false;
+  const me=++ldSeq,context=contextKey(),gen=setGen,epoch=saveEpoch,admin=isAdmin();
+  const j=await api(admin?'all':'public');
+  if(me!==ldSeq||me<ldDone||context!==contextKey()||gen!==setGen||epoch!==saveEpoch||pendingSettings()||sessionSwitch)return false;
+  ldDone=me;
+  if(admin)return loadAll(false,j);
+  if(!PRPUB)try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}
+  await loadPublic(j);return true;
+}
 async function busy(btn,label,fn){const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent=label}
   try{return await fn()}catch(e){toast(e.message||'Something went wrong.');throw e}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
 let setT,setDirty=false;
 let setGen=0,savingNow=0;
-// Setup saves go to Google one at a time, in order. Two saves at once could arrive out of order,
-// and an older copy landing last would wipe out the newer steps.
 let setChain=Promise.resolve();
-function saveSettingsInOrder(){const run=setChain.then(()=>api('saveSettings',D.S));setChain=run.catch(()=>{});return run}
-function setSaveState(st){if(st==='dirty')setGen++;setDirty=st==='dirty'||(st==='error'&&setDirty);setTimeout(()=>{try{wLabel()}catch(e){}},0);document.querySelectorAll('#tab-setup .savebar').forEach(b=>b.classList.toggle('dirty',setDirty));const t=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  const msg={dirty:'You have unsaved changes. Click Save and continue at the bottom.',saving:'Saving…',saved:'All changes saved · '+t,error:'Couldn’t save. Click Save and continue at the bottom to try again.'}[st];
+// Freeze the data AND its session at click time. Use the revision returned by the previous successful save at dispatch time.
+function saveSettingsInOrder(snapshot){
+  const context=contextKey(),scope=settingsScope;
+  const run=setChain.then(async()=>{
+    if(context!==contextKey()||!scope||scope!==settingsScope)throw new Error('This save belongs to a previous practice. Nothing was written.');
+    const j=await api('saveSettings',{...snapshot,_settingsScope:scope,_settingsBaseRev:settingsRev});
+    if(context!==contextKey()||scope!==settingsScope||j.settingsScope!==scope||!Number.isInteger(j.settingsRevision)||!j.settings)throw new Error('The save could not be confirmed for this practice.');
+    settingsRev=j.settingsRevision;savedSetup=practicing?mergePractice(j.settings):mergeSettings(j.settings);
+    return j;
+  });
+  setChain=run.catch(()=>{});return run;
+}
+function setSaveState(st){if(st==='dirty'){setGen++;setDirty=true}else if(st==='error'||st==='saving')setDirty=true;
+  setTimeout(()=>{try{wLabel();updateStepMarks()}catch(e){}},0);document.querySelectorAll('#tab-setup .savebar').forEach(b=>b.classList.toggle('dirty',setDirty));const t=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const msg={dirty:'You have unsaved changes. Click Save and continue at the bottom.',saving:'Saving…',saved:'All changes saved · '+t,error:'Couldn’t save. Your changes are still here. Please try again.'}[st];
   document.querySelectorAll('[data-savestate]').forEach(e=>{e.textContent=msg;e.className='savestate '+st});
   document.querySelectorAll('[data-savenow]').forEach(b=>{b.disabled=st==='saving';b.textContent=st==='saving'?'Saving…':'Save changes'})}
-function saveSettingsNow(manual){clearTimeout(setT);
-  if(!LIVE){save();setSaveState('saved');if(manual)toast('Settings saved.');return Promise.resolve()}
-  const g=setGen;setSaveState('saving');savingNow++;
-  return saveSettingsInOrder().then(()=>{savingNow--;if(setGen!==g){if(!savingNow)saveSettingsNow(false);return}   // newer changes came in: the save already waiting carries them (no endless re-saving)
-  setDirty=false;setSaveState('saved');if(practicing){const c=prCacheGet();if(c){c.settings=D.S;prCachePut(c)}}toast('Settings saved.')}).catch(e=>{savingNow--;setDirty=true;setSaveState('error');toast(e.message)})}
+async function saveSettingsNow(manual){clearTimeout(setT);
+  if(!LIVE){save();savedSetup=copySettings(D.S);setDirty=false;setSaveState('saved');if(manual)toast('Settings saved.');return true}
+  if(sessionSwitch||!settingsScope){toast('The current settings have not loaded yet. Please try again.');return false}
+  if(savingNow){await setChain;if(!setDirty)return true;if(savingNow)return false}
+  const g=setGen,context=contextKey(),snapshot=copySettings(D.S);saveEpoch++;savingNow++;setSaveState('saving');
+  let j;
+  try{j=await saveSettingsInOrder(snapshot)}catch(e){if(context===contextKey()){setSaveState('error');toast(e.message)}return false}
+  finally{savingNow--}
+  if(context!==contextKey())return false;
+  if(setGen!==g||savingNow){setSaveState('dirty');return false}
+  // Apply the canonical confirmed copy, never a refresh response from before this save.
+  D.S=copySettings(savedSetup);setDirty=false;setSaveState('saved');updateStepMarks();toast('Settings saved.');return true;
+}
 function persistSettings(){setSaveState('dirty')}
 window.addEventListener('beforeunload',e=>{if(setDirty||savingNow){e.preventDefault();e.returnValue=''}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-savenow]'))saveSettingsNow(true)});
@@ -1591,10 +1632,10 @@ $('resetForm').addEventListener('submit',e=>{e.preventDefault();const p=$('rsPin
   if(PRTOK){busy($('rsGo'),'Saving…',async()=>{try{await api('practicePin',{token:PRTOK,pin:p})}catch(x){er.textContent=x.message;er.hidden=false;return}
     $('resetModal').hidden=true;try{history.replaceState(null,'','#')}catch(_){}
     // Signed in right here with the new PIN, straight into practice as the new host (no going back to another tab).
-    PRTOK='';PIN=p;prCacheDrop();try{sessionStorage.setItem('psr-pin',p);sessionStorage.removeItem('psr-welcome-later');localStorage.setItem('psr-practicing','1')}catch(_){}
+    PRTOK='';invalidateSession();PIN=p;prCacheDrop();try{sessionStorage.setItem('psr-pin',p);sessionStorage.removeItem('psr-welcome-later');sessionStorage.setItem('psr-practicing','1')}catch(_){}
     showLoading(true,'Your PIN is saved. Opening your page…');practicing=true;
-    try{await loadAll()}catch(x){practicing=false;showLoading(false);PIN='';infoBox('Practice','Your PIN is created','Sign in with it: click “Hosting committee sign-in” at the bottom of the page.');return}
-    practicing=false;await practiceStart(true);toast('Your PIN is created. Welcome!')}).catch(()=>{});return}
+    try{if(!await loadAll())throw new Error('Practice did not load.')}catch(x){practicing=false;showLoading(false);PIN='';infoBox('Practice','Your PIN is created','Sign in with it: click “Hosting committee sign-in” at the bottom of the page.');return}
+    await practiceStart(true);toast('Your PIN is created. Welcome!')}).catch(()=>{});return}
   busy($('rsGo'),'Saving…',async()=>{try{await api('resetPin',{token:RESETQ,pin:p})}catch(x){er.textContent=x.message;er.hidden=false;return}
     $('resetModal').hidden=true;try{history.replaceState(null,'','#')}catch(_){}
     if(NEWHOSTQ){PIN=p;try{sessionStorage.setItem('psr-pin',p);sessionStorage.removeItem('psr-welcome-later')}catch(_){}showLoading(true,'Your PIN is saved. Opening your page…');
@@ -1613,40 +1654,47 @@ function showTryEnded(){showLoading(false);[...document.body.children].forEach(e
 function prShow(){document.body.classList.toggle('practicing',practicing||PRPUB);$('prBar').hidden=!(practicing||PRPUB);if(PRPUB&&!practicing){const fromHost=!PIN&&!!window.opener;   // opened with "Open it myself" from the host's tab
     $('prMsg').innerHTML='<b>Practice.</b> Nothing is real and nothing is charged.'+(fromHost?' When you’re done, click <b>Back to Host home</b>.':'');
     $('prExit').hidden=!fromHost;if(fromHost){$('prExit').textContent='← Back to Host home';$('prExit').dataset.close='1'}return}delete $('prExit').dataset.close;$('prExit').hidden=false;$('prExit').textContent=isTrial()?'Sign out':'Exit practice';$('prMsg').innerHTML=isTrial()&&D.tryEnds?'<b>Your tryout.</b> This is practice only. Nothing is real.'+(D.tryEnds&&D.tryEnds!=='open'?' It ends '+niceDate(D.tryEnds)+'.':''):'<b>Practice as a new host.</b> Your real reunion isn’t touched.'}
-// Practice runs against its own practice sheet. It remembers where you were, even after signing out or closing the page.
-async function practiceStart(loaded){if(practicing)return;
-  practicing=true;try{localStorage.setItem('psr-practicing','1')}catch(e){}showLoading(true,'Opening practice…');$('testStrip').hidden=true;$('testBtn').hidden=true;prShow();setDirty=false;wStep=1;
-  let fromCache=false;
-  if(!loaded){const c=prCacheGet()||(isTech()?{ok:true,practice:true,role:D.role,settings:{},regs:[],pays:[],exps:[],contribs:[],log:[],emails:[],contacts:[],checkins:[],alerts:[],board:D.board,handoff:{open:false},tryouts:D.tryouts,host:null,tryEnds:D.tryEnds,prHostName:D.prHostName}:null);if(c){try{await loadAll(false,c);fromCache=true}catch(e){}}
-    if(!fromCache){try{await loadAll()}catch(e){toast(e.message)}}}
-  prEnter();
-  if(fromCache){const stage=prStage,me=++prGen,sq=++ldSeq;api('all').then(j=>{if(!practicing||me!==prGen||sq<ldDone)return;ldDone=sq;loadAll(false,j);prCachePut(j);
-    if(prStage!==stage){prEnter(true);return}
-    if(!setDirty)renderSetup();renderPeople();renderAddonFields();renderAll(true)}).catch(()=>{})}}
-let prGen=0;
+// A returning practice host always loads the current server-confirmed session, never browser defaults.
+async function practiceStart(loaded){
+  if(sessionSwitch||!canLeaveSettings())return false;
+  const previous=practicing;
+  if(!loaded){sessionSwitch=true;invalidateSession();practicing=true;showLoading(true,'Opening practice…');
+    try{if(!await loadAll()||!practicing)throw new Error('Practice did not load. Please try again.')}
+    catch(e){practicing=previous;rememberPractice();showLoading(false);toast(e.message);return false}
+    finally{sessionSwitch=false}}
+  if(!practicing||!settingsScope){showLoading(false);return false}
+  rememberPractice();prCacheDrop();wStep=1;prEnter();return true;
+}
 function prEnter(quiet){
-  renderSetup();renderPeople();renderAddonFields();showLoading(false);
-  if(prStage==='handoff'&&D.prHostName){showLoading(false);practiceSignedUp(D.prHostName)}   // signed in with the PIN made in practice: they're already the approved host
-  else if(prStage==='handoff'){document.body.classList.add('previewing');delete $('handoffBox').dataset.step;openTab('register');renderAll(true)}
-  else{renderAll(true);openTab('home');if(!quiet)showWelcome()}
-  window.scrollTo({top:0})}
-function practiceSignedUp(name){prStage='setup';document.body.classList.remove('previewing');
-  const keep={checkinCode:D.S.checkinCode,checkinCodeYear:D.S.checkinCodeYear};D.S=mergeSettings({...blankSettings(),...keep});D.S.practiceHost={name,since:TODAY};D.host={name};D.handoff={open:false};wStep=1;
-  renderSetup();renderAll(true);openTab('home');window.scrollTo({top:0});
-  saveSettingsInOrder().then(()=>{setDirty=false;setSaveState('saved')}).catch(e=>toast(e.message));
-  try{sessionStorage.removeItem('psr-welcome-later-pr')}catch(e){}toast('You’re the host now (practice).');showWelcome()}
-async function practiceExit(){if(!practicing)return;if(isTrial()){practicing=false;prStage='';try{localStorage.removeItem('psr-practicing')}catch(e){}prShow();signOut();return}practicing=false;prStage='';try{localStorage.removeItem('psr-practicing')}catch(e){}
-  showLoading(true,'Closing practice…');setDirty=false;prShow();document.body.classList.remove('previewing');$('welcomeModal').hidden=true;
+  document.body.classList.remove('previewing');renderSetup();renderPeople();renderAddonFields();showLoading(false);
+  if(prStage==='handoff'){document.body.classList.add('previewing');delete $('handoffBox').dataset.step;openTab('register');renderAll(true)}
+  else{renderAll(true);openTab('home');if(!quiet){showWelcome();if(D.S.setupDone)toast('Welcome back! Your saved practice is ready.')}}
+  window.scrollTo({top:0});
+}
+// Approval/PIN creation initializes the host on the backend. This callback only READS that state.
+async function practiceSignedUp(name){
+  if(!practicing||pendingSettings()||sessionSwitch)return;
+  sessionSwitch=true;showLoading(true,'Opening your saved practice…');
+  try{if(!await loadAll()||prStage!=='setup')throw new Error('Your host setup is not ready yet. Sign in with the PIN from your approval email.');prEnter();toast('Your practice host is ready.')}
+  catch(e){toast(e.message);showLoading(false)}finally{sessionSwitch=false}
+}
+async function practiceExit(){if(!practicing||sessionSwitch||!canLeaveSettings())return;
+  if(isTrial()){signOut();return}
+  sessionSwitch=true;invalidateSession();practicing=false;prStage='';rememberPractice();
+  showLoading(true,'Closing practice…');prShow();document.body.classList.remove('previewing');$('welcomeModal').hidden=true;
   $('handoffBox').hidden=true;delete $('handoffBox').dataset.step;if(previewing)setPreview(false);
-  try{await refreshLive()}catch(e){toast(e.message)}
-  showLoading(false);renderSetup();renderPeople();renderAddonFields();renderAll(true);openTab('home');window.scrollTo({top:0});toast('Practice is closed. Your practice is saved for next time.')}
+  try{if(!await loadAll())throw new Error('Could not open the real host page. Sign in again.');renderSetup();renderPeople();renderAddonFields();renderAll(true);openTab('home');window.scrollTo({top:0});toast('Practice is closed. Your practice is saved for next time.')}
+  catch(e){toast(e.message);signOut(true)}finally{sessionSwitch=false;showLoading(false)}
+}
 // Practice as a new host always starts fresh: the old practice is erased first, so you go through it exactly as a new host would.
 // Practice as a new host asks first: start over (erases the last practice) or continue where you left off.
 $('practiceGo').addEventListener('click',()=>{$('prChoice').hidden=false;setTimeout(()=>$('pcNew').focus(),50)});
 $('pcCancel').addEventListener('click',()=>{$('prChoice').hidden=true});
 $('pcGo').addEventListener('click',()=>{$('prChoice').hidden=true;practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
-$('pcNew').addEventListener('click',async()=>{$('prChoice').hidden=true;showLoading(true,'Starting a fresh practice…');try{await api('clearPractice')}catch(e){}prCacheDrop();clearDraft();try{sessionStorage.removeItem('psr-wmax')}catch(e){}wMax=0;
-  practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
+$('pcNew').addEventListener('click',async()=>{if(sessionSwitch||!canLeaveSettings())return;$('prChoice').hidden=true;sessionSwitch=true;invalidateSession();showLoading(true,'Starting a fresh practice…');
+  try{await api('clearPractice',{confirmReset:true})}catch(e){toast('Practice was not reset: '+e.message);showLoading(false);sessionSwitch=false;$('prChoice').hidden=false;return}
+  prCacheDrop();clearDraft();try{['psr-wmax','psr-wstep','psr-welcome-later-pr'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}wStep=1;sessionSwitch=false;
+  if(await practiceStart())try{history.pushState({pr:1},'',location.href)}catch(e){} });
 // Continue my practice: back to where you left off.
 let eraseArm=0;$('eraseAll').addEventListener('click',e=>{const b=e.currentTarget;
   if(Date.now()-eraseArm>5000){eraseArm=Date.now();b.textContent='Tap again to erase everything';setTimeout(()=>{if(Date.now()-eraseArm>=5000)b.textContent='Erase test data'},5100);return}
@@ -1718,29 +1766,37 @@ let wStep=1;try{wStep=+sessionStorage.getItem('psr-wstep')||1}catch(e){}
 // The weekend schedule step (2) is turned off: it's skipped, and the steps shown are numbered 1 to 9.
 const SKIP_STEPS=[2,9];   // 2 (weekend schedule) and 9 (check-in helpers) are no longer setup steps
 const dn=k=>k-SKIP_STEPS.filter(x=>x<k).length;
-// Steps stay checked once you've been past them, even if you go back to an earlier step.
-let wMax=(()=>{try{return +sessionStorage.getItem('psr-wmax')||0}catch(e){return 0}})();
+// Checkmarks represent steps acknowledged by the backend, not how far the browser has navigated.
+const WSTEPS=[1,3,4,5,6,7,8,10];
+let wizardBusy=false;
+function completedSteps(s){if(!s)return [];if(Array.isArray(s.setupCompleted))return WSTEPS.filter(k=>s.setupCompleted.includes(k));return WSTEPS.filter(k=>s.setupDone||k<(+s.setupStep||0))}
+function updateStepMarks(){const s=LIVE?savedSetup:D.S,done=completedSteps(s);
+  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');const ok=done.includes(k)&&!reqMissing(k,s||D.S).length;b.classList.toggle('done',ok);b.querySelector('.wnum').textContent=ok?'✓':String(dn(k))})}
 function showStep(n){if(SKIP_STEPS.includes(n))n=n>wStep?n+1:n-1;wStep=Math.max(1,Math.min(11,n));{const rw=$('reqWarn');if(rw)rw.hidden=true}try{sessionStorage.setItem('psr-wstep',wStep)}catch(e){}
-  if(wStep>wMax){wMax=wStep;try{sessionStorage.setItem('psr-wmax',wMax)}catch(e){}}
   document.querySelectorAll('#tab-setup .wstep').forEach(el=>el.hidden=+el.dataset.step!==wStep);
-  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');const ok=k!==wStep&&(k<wMax||wStep===11||wMax===11||!!D.S.setupDone)&&!([1,3,4,6].includes(k)&&reqMissing(k).length);b.classList.toggle('done',ok);b.querySelector('.wnum').textContent=ok?'✓':String(dn(k))});
-  $('wFoot').hidden=wStep===11;$('wBack').hidden=wStep===1;
-  wLabel();
-  $('wBar').style.width=(wStep===11?100:Math.round((dn(wStep)-1)/9*100))+'%'}
-function wLabel(){const b=$('wNext');if(!b)return;const bt=resumeStep();if(bt&&!isReadOnly()){b.textContent=(setDirty?'Save and go back to step ':'Back to step ')+dn(bt)+' →';return}b.textContent=isReadOnly()||(!setDirty&&!(wStep===10&&!D.S.setupDone))?(wStep===10?'Finish':'Next →'):(wStep===10?'Save and finish':'Save and continue →')}
+  updateStepMarks();$('wFoot').hidden=wStep===11;$('wBack').hidden=wStep===1;wLabel();
+  $('wBar').style.width=(wStep===11?100:Math.round((dn(wStep)-1)/8*100))+'%'}
+function wLabel(){const b=$('wNext');if(!b)return;b.disabled=wizardBusy||savingNow>0;b.textContent=wizardBusy||savingNow?'Saving…':isReadOnly()||(!setDirty&&completedSteps(LIVE?savedSetup:D.S).includes(wStep))?(wStep===10?'Finish':'Next →'):(wStep===10?'Save and finish':'Save and continue →')}
 function goStep(n){showStep(n);const t=$('tab-setup');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo({top:0})}
-$('wBack').addEventListener('click',()=>{$('reqWarn').hidden=true;goStep(wStep-1)});
-$('wNext').addEventListener('click',async()=>{if(!isReadOnly()&&!stepOK(wStep))return;
-  if(wStep===10&&!D.S.setupDone&&!isReadOnly()){D.S.setupDone=true;persistSettings();try{tabsGate()}catch(e){}}
-  if(!D.S.setupDone&&!isReadOnly()&&wStep<10&&(+D.S.setupStep||0)<wStep+1){D.S.setupStep=wStep+1;persistSettings()}if(setDirty&&!isReadOnly())saveSettingsNow(false);goStep(resumeStep()||wStep+1)});
-// Went back to an earlier step? Next returns you to the step you'd reached, as long as everything in between is filled in.
-function resumeStep(){return wMax>wStep+1&&wMax<=10&&!firstIncomplete(wMax)?wMax:0}   // save in the background so the next step opens right away
+$('wBack').addEventListener('click',()=>{if(wizardBusy||savingNow)return;$('reqWarn').hidden=true;goStep(wStep-1)});
+$('wNext').addEventListener('click',async()=>{
+  if(wizardBusy||savingNow||(!isReadOnly()&&!stepOK(wStep)))return;
+  const step=wStep,next=WSTEPS.find(k=>k>step)||11;
+  if(isReadOnly()){goStep(next);return}
+  const done=completedSteps(D.S);if(!done.includes(step))done.push(step);D.S.setupCompleted=WSTEPS.filter(k=>done.includes(k));
+  const first=WSTEPS.find(k=>!done.includes(k));D.S.setupStep=first||10;
+  if(!first&&!firstIncomplete(11))D.S.setupDone=true;
+  persistSettings();wizardBusy=true;wLabel();
+  try{if(!await saveSettingsNow(false))return;try{tabsGate()}catch(e){};if(step===10&&first){goStep(first);toast('Please finish the remaining setup steps.')}else goStep(next)}
+  finally{wizardBusy=false;wLabel()}
+});
+
 // Boxes that must be filled in before the host can move past a step (or open registration).
 const REQ={1:[['sTheme','theme','Theme'],['sStart','startDay','First day of the reunion'],['sLastDay','lastDay','Last day of the reunion'],['sHost','host','Hosting family']],
   3:[['sHotel','hotelName','Hotel name'],['sStreet','hotelStreet','Street address'],['sCity','hotelCity','City, state and zip code'],['sRate','roomRate','Room rate']],
   6:[['sReplyTo','replyTo','Your email for replies and alerts']]};
 const STEP_NAME={1:'About your reunion',3:'Hotel',4:'Ages and prices',6:'Emails'};
-function reqMissing(n){const S=D.S,out=[];
+function reqMissing(n,S=D.S){const out=[];
   (REQ[n]||[]).forEach(([id,k,lab])=>{if(!String(S[k]??'').trim())out.push([id,lab])});
   if(n===6&&String(S.replyTo||'').trim()&&!okEmail(String(S.replyTo).trim()))out.push(['sReplyTo','A real email address in “Your email”']);
   if(n===4){(S.groups||[]).forEach((g,i)=>{if(!String(g.label||'').trim())out.push([null,'A name for each age group'])});
@@ -1757,7 +1813,7 @@ function stepOK(n){if(!reqShow(n))return false;
   return true}
 function ebCheck(){const w=$('ebWarn');if(!w)return;const S=D.S,eb=S.earlyBird,ld=S.lastDay;
   const bad=eb&&ld&&eb>ld;w.hidden=!bad;if(bad)w.textContent=`The early-bird date (${niceDate(eb)}, ${eb.slice(0,4)}) is after the last day of the reunion (${niceDate(ld)}, ${ld.slice(0,4)}). Please check the year.`}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-wgo]');if(g&&g.closest('#tab-setup')){const to=+g.dataset.wgo,f=isReadOnly()?0:firstIncomplete(to);if(f){goStep(f);reqShow(f);toast('Please finish step '+dn(f)+' first.')}else{$('reqWarn').hidden=true;goStep(to)}}if(e.target.closest('[data-wpreview]'))$('previewReg').click();if(e.target.closest('[data-pvstep]'))$('previewReg').click();if(e.target.closest('#pvFood')){pvOverride='peopleList';$('previewReg').click()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-wgo]');if(g&&g.closest('#tab-setup')){if(wizardBusy||savingNow)return;const to=+g.dataset.wgo,f=isReadOnly()||completedSteps(LIVE?savedSetup:D.S).includes(to)?0:firstIncomplete(to);if(f){goStep(f);reqShow(f);toast('Please finish step '+dn(f)+' first.')}else{$('reqWarn').hidden=true;goStep(to)}}if(e.target.closest('[data-wpreview]'))$('previewReg').click();if(e.target.closest('[data-pvstep]'))$('previewReg').click();if(e.target.closest('#pvFood')){pvOverride='peopleList';$('previewReg').click()}});
 showStep(wStep);
 /* ---------- $ in money boxes ---------- */
 // Clicking into a number box selects what's there, so typing replaces it.
@@ -2164,7 +2220,7 @@ function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvN
 try{$('pvBar').querySelector('.wrap').append($('pvFloat'))}catch(e){}
 $('previewReg').addEventListener('click',()=>setPreview(true));
 $('regTryOpen').addEventListener('click',()=>{if(!D.prLink)return;
-  try{const id=(D.prLink.match(/try=([a-z0-9]+)/i)||[])[1];localStorage.setItem('psr-prsnap',JSON.stringify({id,t:Date.now(),j:{settings:D.S,people:(D.regs||[]).reduce((n,r)=>n+((r.people||'').split(/[;\n]/).filter(x=>x.trim()).length||0),0),households:(D.regs||[]).length}}))}catch(e){}
+  // No browser snapshot: the public practice link loads its own current data.
   window.open(D.prLink,'_blank')});
 $('rtGo').addEventListener('click',()=>{const n=$('rtName').value.trim(),e=$('rtEmail').value.trim(),m=$('rtMsg');m.hidden=true;
   if(n.length<2){m.textContent='Please type their name.';m.hidden=false;return}if(!okEmail(e)){m.textContent='Please type their email address.';m.hidden=false;return}
@@ -2592,7 +2648,7 @@ function setupExtras(){const S=D.S;
 function openAsk(){const f=firstIncomplete(11);if(f){goStep(f);reqShow(f);toast('Registration can’t open until step '+dn(f)+' ('+STEP_NAME[f]+') is filled in.');return}const m=$('openModal');m.querySelectorAll('[data-om]').forEach(c=>c.checked=false);$('omYes').disabled=true;m.hidden=false}
 $('openModal').addEventListener('change',()=>{$('omYes').disabled=![...$('openModal').querySelectorAll('[data-om]')].every(c=>c.checked)});
 $('omNo').addEventListener('click',()=>{$('openModal').hidden=true});
-$('omYes').addEventListener('click',()=>{$('openModal').hidden=true;D.S.regOpen=true;persistSettings();setupExtras();renderAll(true);saveSettingsNow(false).then(()=>{if(!setDirty)toast('Registration is open. Families can sign up now.')})});
+$('omYes').addEventListener('click',()=>{$('openModal').hidden=true;D.S.regOpen=true;persistSettings();setupExtras();renderAll(true);saveSettingsNow(false).then(ok=>{if(ok)toast('Registration is open. Families can sign up now.')})});
 function exEmail(style){const S=D.S,G='#1c5a34',MUTED='#5b6660',LINE='#e3e6e1',GOLD='#e0b22a',ticket=style!=='regular';
   const ppl=['Jon Davis','Jane Davis','Drew Davis'],code='PSR-001',ed=S.edition?S.edition+' ':'';
   const ad=(S.groups||[])[0]||{label:'Adult',early:125};const price=+(ad.early||ad.late||125),total=price*ppl.length;
@@ -2631,7 +2687,7 @@ function whenText(a,b){const ok=v=>/^\d{4}-\d\d-\d\d$/.test(v||'');if(!ok(a)&&!o
   return M(a)===M(b)?M(a)+' '+Dn(a)+'–'+Dn(b)+', '+Y(a):M(a)+' '+Dn(a)+' – '+M(b)+' '+Dn(b)+', '+Y(a)}
 function hostLine(h){h=String(h||'').trim();return !h?'':/^hosted by\b/i.test(h)?h:'Hosted by '+h}
 function renderSetup(){
-  const S=D.S;document.querySelectorAll('[data-k]').forEach(i=>{if(i.type==='checkbox')i.checked=!!S[i.dataset.k];else i.value=S[i.dataset.k]??''});
+  updateStepMarks();const S=D.S;document.querySelectorAll('[data-k]').forEach(i=>{if(i.type==='checkbox')i.checked=!!S[i.dataset.k];else i.value=S[i.dataset.k]??''});
   $('sHost').value=String(S.host||'').trim().replace(/^hosted by\s+/i,'');$('whenShow').textContent=S.when||'—';$('sLastDay').min=S.startDay||'';if(!String(S.senderName||'').trim())$('sSender').value=hostLine(S.host)||'PSR Host Family Committee';
   $('setGroups').innerHTML=`<div class="set-row mini"><span>Group</span><span>Ages</span><span>Early-bird price</span><span>Price after</span></div>`+S.groups.map((g,i)=>`<div class="set-row">
     <input aria-label="Group name" data-g="${i}" data-gf="label" value="${esc(g.label)}"><input aria-label="Ages" data-g="${i}" data-gf="ages" value="${esc(g.ages)}">
@@ -3093,21 +3149,21 @@ $('testOff').addEventListener('click',()=>setTest(false));
 let clearArm=0;$('testClear').addEventListener('click',e=>{const b=e.target;
   if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{if(b.textContent==='Tap again to clear')b.textContent='Clear test data'},4000);return}
   clearArm=0;busy(b,'Clearing…',async()=>{await api('clearTest');await refreshLive();renderAll();toast('Test data cleared.')}).then(()=>b.textContent='Clear test data').catch(()=>{b.textContent='Clear test data'})});
-function signOut(silent){PIN='';D.role='';try{sessionStorage.removeItem('psr-pin')}catch(e){}
+function signOut(silent){if(!silent&&(sessionSwitch||!canLeaveSettings()))return;if(pendingSettings()){toast('Your unsaved settings are still here. Save or reload explicitly.');return}invalidateSession();PIN='';D.role='';D.S=mergeSettings({});D.loaded=false;try{sessionStorage.removeItem('psr-pin')}catch(e){}
   D.regs=[];D.pays=[];D.exps=[];D.contribs=[];D.other=[];D.emails=[];D.contacts=[];D.feed=[];D.checkins=[];D.alerts=[];
   if(practicing){practicing=false;prStage='';prShow();document.body.classList.remove('previewing')}
-  openTab('register');renderAll();if(!silent)toast('Signed out.')}
+  openTab('register');renderSetup();renderAll();if(!silent){toast('Signed out.');refreshLive().then(ok=>{if(ok){renderSetup();renderAll(true)}}).catch(()=>{})}}
 $('signOut').addEventListener('click',()=>signOut());
 // Host pages update by themselves: right away when you come back to this tab, and every 30 seconds while it's open.
 let autoBusy=false,autoAt=0;
-async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||document.hidden||previewing||CIHELP)return;
-  if(!$('tab-setup').hidden||setDirty)return;                       // never disturb setup
+async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||sessionSwitch||document.hidden||previewing||CIHELP)return;
+  if(!$('tab-setup').hidden||pendingSettings())return;                       // never disturb setup
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&String(a.value||'')!==String(a.defaultValue||''))return;   // someone is typing (a box that's just selected but empty doesn't stop it)
   if([...document.querySelectorAll('form input,form textarea')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit','date'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue))return;   // a half-filled form: don't wipe it
   if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
   {const hb=$('handoffBox');if(hb&&hb.offsetParent)return;}            // someone is in the middle of asking to host: don't redraw that screen
   if(!force&&Date.now()-autoAt<12000)return;autoBusy=true;autoAt=Date.now();
-  const y=window.scrollY;await refreshLive();renderSetup();renderAll(true);window.scrollTo(0,y)}catch(e){}finally{autoBusy=false}}
+  const y=window.scrollY;if(await refreshLive()){renderSetup();renderAll(true);window.scrollTo(0,y)}}catch(e){}finally{autoBusy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 window.addEventListener('focus',()=>autoRefresh(true));
 setInterval(()=>autoRefresh(false),15000);
@@ -3115,10 +3171,10 @@ setInterval(()=>autoRefresh(false),15000);
 // Checked when someone comes back to the tab and every 5 minutes. If they're in the middle of typing, a bar offers "Refresh now" instead.
 let verSeen=false;
 function pageBusy(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
-  if(setDirty||document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return true;
+  if(pendingSettings()||sessionSwitch||document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return true;
   return [...document.querySelectorAll('form input,form textarea,form select')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue)}
 function showUpdBar(){if($('updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='updbar';d.setAttribute('role','status');
-  d.innerHTML='This page has been updated. <button type="button" class="btn sm gold" id="updGo">Refresh now</button>';document.body.append(d);$('updGo').onclick=()=>location.reload()}
+  d.innerHTML='This page has been updated. <button type="button" class="btn sm gold" id="updGo">Refresh now</button>';document.body.append(d);$('updGo').onclick=()=>{if(pendingSettings()||sessionSwitch){toast('Save your changes before refreshing.');return}if(pageBusy()&&!confirm('Refresh now? Unsaved form entries may be lost.'))return;location.reload()}}
 async function checkVersion(){try{if(location.protocol==='file:'||document.hidden)return;
   const mine=($('pageVer')||{}).textContent||'';
   const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -3127,20 +3183,18 @@ async function checkVersion(){try{if(location.protocol==='file:'||document.hidde
   location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 setInterval(checkVersion,5*60*1000);
-$('refreshBtn').addEventListener('click',e=>busy(e.target,'Refreshing…',async()=>{await refreshLive();renderSetup();renderAll(true);toast('Up to date.')}).catch(()=>{}));
+$('refreshBtn').addEventListener('click',e=>busy(e.target,'Refreshing…',async()=>{if(!canLeaveSettings()||sessionSwitch)return;if(await refreshLive()){renderSetup();renderAll(true);toast('Up to date.')}}).catch(()=>{}));
 $('adminLink').addEventListener('click',()=>{$('pinForm').hidden=false;$('adminLink').hidden=true;$('pinErr').hidden=true;setTimeout(()=>$('pinIn').focus(),50)});
 $('pinCancel').addEventListener('click',()=>{$('pinForm').hidden=true;$('adminLink').hidden=false;$('pinIn').value=''});
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();const pin=$('pinIn').value.trim(),er=$('pinErr');
   if(!pin){er.textContent='Enter the committee PIN.';er.hidden=false;return}
-  busy($('pinGo'),'Checking…',async()=>{PIN=pin;showLoading(true,'Checking your PIN…');
-    let wasPr=false;try{wasPr=localStorage.getItem('psr-practicing')==='1'}catch(_){}
+  busy($('pinGo'),'Checking…',async()=>{if(sessionSwitch||!canLeaveSettings())return;invalidateSession();PIN=pin;showLoading(true,'Checking your PIN…');
+    let wasPr=false;try{wasPr=sessionStorage.getItem('psr-practicing')==='1'}catch(_){}
     practicing=wasPr;   // ask for the practice records right away, so the page loads once, not twice
-    try{await loadAll()}catch(err){practicing=false;showLoading(false);PIN='';er.textContent=/no longer works|wrong tries/i.test(err.message)?err.message:/sign in|PIN/i.test(err.message)?'That PIN is not right.':err.message;er.hidden=false;return}
+    try{if(!await loadAll())throw new Error('The settings did not load. Please try again.')}catch(err){practicing=false;showLoading(false);PIN='';er.textContent=/no longer works|wrong tries/i.test(err.message)?err.message:/sign in|PIN/i.test(err.message)?'That PIN is not right.':err.message;er.hidden=false;return}
     try{sessionStorage.setItem('psr-pin',pin)}catch(_){}
     $('pinIn').value='';$('pinForm').hidden=true;$('adminLink').hidden=false;
-    if(isTrial()&&!wasPr){practicing=false;await practiceStart();toast('Signed in. This is practice only, so nothing real is touched.');return}
-    if(wasPr&&!isReadOnly()){practicing=false;await practiceStart(true);toast('Signed in. You’re back in practice.');return}
-    if(wasPr){practicing=false;prStage='';try{await loadAll()}catch(_){}}
+    if(practicing&&!isReadOnly()){await practiceStart(true);toast(prStage==='setup'?'Welcome back! Your saved practice is ready.':'Signed in. This is practice only.');return}
     renderSetup();renderPeople();renderAddonFields();renderAll();openTab('home');showLoading(false);window.scrollTo({top:0});toast('Signed in.');showWelcome()}).catch(()=>showLoading(false));
 });
 loadDraft();renderSetup();renderPeople();renderAddonFields();renderAll();
@@ -3150,19 +3204,18 @@ if(!LIVE)showLoading(false);
 if(LIVE&&CIHELP&&!PIN){try{const sn=JSON.parse(localStorage.getItem('psr-cisnap')||'null');if(sn&&sn.ci===CI&&sn.j)loadPublic(sn.j).then(()=>{if(!ciBusy()){renderHero();renderCheckin()}}).catch(()=>{})}catch(e){}showLoading(false)}
 if(LIVE){
   if(location.hash==='#committee'&&!isAdmin())$('adminLink').click();
-  // Opened from "Open it myself": show the practice page right away from what the host tab handed over, then update from Google.
+  // Practice links always load the current server data after a reset.
   let handed=false;
-  if(PRPUB&&!PIN&&!CIHELP){try{const sn=JSON.parse(localStorage.getItem('psr-prsnap')||'null');if(sn&&sn.id===TRYID&&Date.now()-sn.t<15*60e3){handed=true;loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
   // Families and practice links: show the page right away from the last saved copy; Google's answer updates it when it arrives.
   let quick=false;
-  if(!handed&&!PIN&&!CIHELP&&!PAYQ&&!PAIDQ&&$('loadingScreen')&&!$('loadingScreen').hidden){try{const sn=JSON.parse(localStorage.getItem(PUBKEY)||'null');
+  if(!PRPUB&&!handed&&!PIN&&!CIHELP&&!PAYQ&&!PAIDQ&&$('loadingScreen')&&!$('loadingScreen').hidden){try{const sn=JSON.parse(localStorage.getItem(PUBKEY)||'null');
     if(sn&&sn.j&&Date.now()-sn.t<45*864e5){quick=true;loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();if(PRPUB)openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
   // First visit with nothing saved: if Google is slow to wake up, say so.
   setTimeout(()=>{const l=$('loadingScreen');if(l&&!l.hidden)$('loadingMsg').innerHTML='Still loading…<br><span style="font-weight:400;font-size:16px">The first visit can take up to 30 seconds. Thanks for waiting.</span>'},5000);
-  refreshLive().then(()=>{const typing=(quick||handed)&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
+  refreshLive().then(ok=>{if(!ok)return;const typing=(quick||handed)&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
       renderSetup();if(!typing){renderPeople();renderAddonFields()}if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
       else if(CIHELP){if(!ciBusy())openTab('checkin')}else if(PRPUB){openTab('register')}
-      else if(practicing&&prStage==='handoff'){document.body.classList.add('previewing');openTab('register');gateReg()}
+      else if(practicing&&prStage==='handoff'){prEnter(true)}
       else{openTab((location.hash||'').slice(1)||'home');showWelcome()}})
     .catch(()=>{D.loadErr=true;if(PIN){signOut(true)}renderAll()}).finally(()=>showLoading(false));
 }
