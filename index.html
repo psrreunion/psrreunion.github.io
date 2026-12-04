@@ -659,6 +659,13 @@ input[type=date]{cursor:pointer}
   <p id="wmText">It takes 8 short steps. Each step tells you what to type, and you can stop and come back at any time.</p>
   <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:18px"><button class="btn primary big" type="button" id="wmGo">Get started →</button><button class="btn big" type="button" id="wmLater">Not now</button></div>
 </div></div>
+<div class="wmodal" id="prChoice" hidden><div class="wbox" role="dialog" aria-modal="true" aria-labelledby="pcTitle">
+  <div class="wcount">Practice</div>
+  <h2 id="pcTitle">Start over, or keep going?</h2>
+  <p>To practice again from the very beginning, as a brand-new host, click <b>Start over</b>. This erases your last practice.</p>
+  <p>To pick up where you left off, click <b>Continue my practice</b>.</p>
+  <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:18px"><button class="btn primary big" type="button" id="pcNew">Start over</button><button class="btn big" type="button" id="pcGo">Continue my practice</button><button class="btn big" type="button" id="pcCancel">Cancel</button></div>
+</div></div>
 <div class="wmodal" id="nudgeModal" hidden><div class="wbox" role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="wcount">Reminder</div>
   <h2 id="nmTitle">Registration isn’t open yet</h2>
@@ -730,8 +737,8 @@ input[type=date]{cursor:pointer}
         <p class="small" id="rtMsg" hidden style="margin-top:8px"></p></div>
     </div>
     <div class="practice" id="practiceBox" hidden>
-      <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. If you stop partway, it picks up where you left off.</p></div>
-      <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo">Practice as a new host</button><button class="btn" type="button" id="practiceWipe">Start practice over</button></div>
+      <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. When you click <b>Practice as a new host</b>, it asks whether to start over or pick up where you left off. <b>Continue my practice</b> goes straight back to where you were.</p></div>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo" style="min-width:250px">Practice as a new host</button><button class="btn big" type="button" id="practiceWipe" style="min-width:250px">Continue my practice</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to be the new host</h3>
         <p style="margin:0 0 10px">The link lasts 60 days. Type their name and email, and we’ll email them a link to their own practice page. Once they open registration there, they can also invite someone to register for the reunion.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 200px">Their name<input id="tryName" autocomplete="off"></label><label class="f" style="flex:1 1 240px">Their email<input id="tryEmail" type="email" autocomplete="off"></label><button class="btn primary" type="button" id="tryGo">Send invite</button></div>
@@ -973,7 +980,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (i)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (k)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1618,10 +1625,15 @@ async function practiceExit(){if(!practicing)return;if(isTrial()){practicing=fal
   $('handoffBox').hidden=true;delete $('handoffBox').dataset.step;if(previewing)setPreview(false);
   try{await refreshLive()}catch(e){toast(e.message)}
   showLoading(false);renderSetup();renderPeople();renderAddonFields();renderAll(true);openTab('home');window.scrollTo({top:0});toast('Practice is closed. Your practice is saved for next time.')}
-$('practiceGo').addEventListener('click',()=>{practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
-let wipeArm=0;$('practiceWipe').addEventListener('click',e=>{const b=e.target;
-  if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent='Tap again to erase the practice';setTimeout(()=>{if(Date.now()-wipeArm>=4000)b.textContent='Start practice over'},4100);return}
-  wipeArm=0;busy(b,'Erasing…',async()=>{await api('clearPractice');prCacheDrop();clearDraft();toast('Practice erased. The next practice starts fresh.')}).then(()=>b.textContent='Start practice over').catch(()=>{b.textContent='Start practice over'})});
+// Practice as a new host always starts fresh: the old practice is erased first, so you go through it exactly as a new host would.
+// Practice as a new host asks first: start over (erases the last practice) or continue where you left off.
+$('practiceGo').addEventListener('click',()=>{$('prChoice').hidden=false;setTimeout(()=>$('pcNew').focus(),50)});
+$('pcCancel').addEventListener('click',()=>{$('prChoice').hidden=true});
+$('pcGo').addEventListener('click',()=>{$('prChoice').hidden=true;practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
+$('pcNew').addEventListener('click',async()=>{$('prChoice').hidden=true;showLoading(true,'Starting a fresh practice…');try{await api('clearPractice')}catch(e){}prCacheDrop();clearDraft();try{sessionStorage.removeItem('psr-wmax')}catch(e){}wMax=0;
+  practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
+// Continue my practice: back to where you left off.
+$('practiceWipe').addEventListener('click',()=>{practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
 $('prLink').addEventListener('click',e=>copy(location.origin+location.pathname+'#practice',e.target));
 function renderTryouts(){const box=$('tryList');if(!box)return;const l=(D.tryouts||[]).filter(t=>t.live);
   box.innerHTML=l.length?'<div class="mini" style="margin-bottom:6px">Practice links sent</div>'+l.map(t=>`<div class="spread" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(t.name)}</b> · ${esc(t.email)} · ${t.expires==='open'?'open until you click Stop early':'works until '+esc(niceDate(t.expires))}</span><button class="btn sm" type="button" data-tryend="${esc(t.id)}">Stop early</button></div>`).join(''):''}
