@@ -37,7 +37,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
 /* Check-in: the name lookup stands out */
 .lookup .lookup-l{display:block;font-size:19px;font-weight:700;color:var(--ink);margin-bottom:6px}.lookup input{font-size:18px;padding:14px 16px;border:2px solid var(--green-2)}
 /* Practice pages (yours, a tester's, or a practice registration link): no button that leaves the page for portersanfordreid.com */
-body.practicing .homebtn{display:none!important}
+body.practicing .homebtn{display:none!important}@media (min-width:1460px){body.previewing .homebtn{visibility:hidden}}
 /* During a host's setup: only Sign out in the top bar (no Open Sheet, Refresh or Test mode) */
 body.setuponly #sheetLink,body.setuponly #testBtn,body.setuponly #refreshBtn{display:none!important}
 input[type=email]{padding-right:44px!important}
@@ -481,7 +481,7 @@ input[data-money]::-webkit-inner-spin-button,input[data-money]::-webkit-outer-sp
 .pvbar{position:fixed;left:0;right:0;top:0;z-index:30;background:#2b2b2b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .pvbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;font-size:16px}
 .pvbar .pvfloat{display:flex!important;width:auto;margin:0;padding:0;gap:10px;flex-wrap:wrap}.pvbar .pvfloat .btn{min-width:0;font-size:15px;padding:8px 16px;white-space:nowrap}
-@media (min-width:1460px){.pvbar .pvfloat{position:fixed;right:16px;top:72px;width:calc((100vw - 1100px) / 2 - 32px);flex-direction:column;gap:12px}.pvbar .pvfloat .btn{white-space:normal;width:100%;line-height:1.3;padding:12px 14px;justify-content:center;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}}  /* wide screens: beside the page, in the empty space on the right */
+@media (min-width:1460px){.pvbar .pvfloat{position:fixed;right:24px;top:72px;width:max-content;max-width:min(270px,calc((100vw - 1100px) / 2 - 32px));flex-direction:column;gap:12px}.pvbar .pvfloat .btn{white-space:normal;width:100%;min-width:0;line-height:1.3;min-height:52px;font-size:17px;padding:8px 24px;justify-content:center;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}}  /* wide screens: beside the page, in the empty space on the right */
 .pvbar .btn{background:#e3b318;border-color:#e3b318;color:#2a2100;font-size:16px;min-height:44px}
 .pvseg{display:inline-flex;border:1.5px solid rgba(255,255,255,.6);border-radius:10px;overflow:hidden}.pvseg button{background:transparent;color:#fff;border:0;padding:10px 16px;font:600 15px var(--f-body);cursor:pointer}.pvseg button+button{border-left:1.5px solid rgba(255,255,255,.6)}.pvseg button[aria-pressed=true]{background:#fff;color:var(--green)}.pvseg button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.12)}
 body.previewing{padding-top:68px}
@@ -973,7 +973,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (c)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (i)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1109,7 +1109,6 @@ input[type=date]{cursor:pointer}
       <label class="f">Hotel or venue deposit<input data-money id="sDepPSR" data-k="depPSR" type="number" step="1"></label>
       <label class="f">Service charge<span class="pct"><input id="sSvc" data-k="serviceCharge" type="number" step="0.01"></span></label>
       <label class="f">Sales tax<span class="pct"><input id="sTax" data-k="salesTax" type="number" step="0.01"></span></label>
-      <label class="f">Registration fee per person<input data-money id="sFoodPer" data-k="foodPer" type="number" step="1"></label>
           </div>
           <p class="tip">If something doesn’t apply to your reunion, leave it blank. Registration fees are based on the total cost of the reunion, so the more people who register, the less each person pays.</p>
           <label class="check"><input type="checkbox" id="sDepCounts" data-k="depositCounts"> The deposit counts toward the catering cost. (Check with your venue or caterer.)</label>
@@ -1193,7 +1192,7 @@ input[type=date]{cursor:pointer}
 const GUEST='Guest spending at hotel';
 const realExps=()=>D.exps.filter(e=>e.category!==GUEST);
 const catName=c=>c==='Hotel catering & bar'?'Catering':c==='Venue & deposits'?'Hotel/venue deposit':c;
-const CATS=['Hotel catering & bar','Venue & deposits','Activities','T-shirts & merchandise','Printing & postage','Food & hospitality','Supplies & decor','Card processing fees'];
+const CATS=['Hotel catering & bar','Venue & deposits','Activities','T-shirts & merchandise','Printing & postage','Food & hospitality','Supplies & decor'];   // Zeffy charges no card fees, so there's no card-fee line
 const SIZES=['S','M','L','XL','2XL','3XL','4XL'];
 const FOODS=['','Vegetarian','Vegan','No pork','Diabetic','Gluten-free','Food allergy'];
 // A food allergy is saved as "Food allergy: peanuts", so the details travel with it everywhere (sheet, emails, reports, check-in list).
@@ -1232,7 +1231,7 @@ function defaults(){return{
     {id:'outing',label:'Family outing pass',price:25,on:true}],
   regOpen:false,regOpensOn:'',regClosesOn:'',lastDay:'',capStop:false,replyTo:'',schedule:'',askFood:true,earlyBanner:true,showTest:true,emailStyle:'ticket',senderName:'',checkinCode:'',alertEmails:'',zeffyUrl:'',zelle:'',zelleName:'PSR Family Reunion',paypal:'',cardPct:3.49,cardFixed:0.49,cashapp:'',
   begin:0,scholStart:0,
-  budgets:{'Hotel catering & bar':6000,'Venue & deposits':1500,'Activities':800,'T-shirts & merchandise':600,'Printing & postage':350,'Food & hospitality':250,'Supplies & decor':200,'Card processing fees':200}
+  budgets:{'Hotel catering & bar':6000,'Venue & deposits':1500,'Activities':800,'T-shirts & merchandise':600,'Printing & postage':350,'Food & hospitality':250,'Supplies & decor':200}
 }}
 function sh(o){const s={};SIZES.forEach(k=>s[k]=o[k]||0);return s}
 function seedData(){
@@ -1689,9 +1688,12 @@ let wStep=1;try{wStep=+sessionStorage.getItem('psr-wstep')||1}catch(e){}
 // The weekend schedule step (2) is turned off: it's skipped, and the steps shown are numbered 1 to 9.
 const SKIP_STEPS=[2,9];   // 2 (weekend schedule) and 9 (check-in helpers) are no longer setup steps
 const dn=k=>k-SKIP_STEPS.filter(x=>x<k).length;
+// Steps stay checked once you've been past them, even if you go back to an earlier step.
+let wMax=(()=>{try{return +sessionStorage.getItem('psr-wmax')||0}catch(e){return 0}})();
 function showStep(n){if(SKIP_STEPS.includes(n))n=n>wStep?n+1:n-1;wStep=Math.max(1,Math.min(11,n));{const rw=$('reqWarn');if(rw)rw.hidden=true}try{sessionStorage.setItem('psr-wstep',wStep)}catch(e){}
+  if(wStep>wMax){wMax=wStep;try{sessionStorage.setItem('psr-wmax',wMax)}catch(e){}}
   document.querySelectorAll('#tab-setup .wstep').forEach(el=>el.hidden=+el.dataset.step!==wStep);
-  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',k<wStep||wStep===11);b.querySelector('.wnum').textContent=(k<wStep||wStep===11)?'✓':String(dn(k))});
+  document.querySelectorAll('#tab-setup .wnav').forEach(b=>{const k=+b.dataset.wgo;if(k===wStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');const ok=k!==wStep&&(k<wMax||wStep===11||wMax===11||!!D.S.setupDone);b.classList.toggle('done',ok);b.querySelector('.wnum').textContent=ok?'✓':String(dn(k))});
   $('wFoot').hidden=wStep===11;$('wBack').hidden=wStep===1;
   wLabel();
   $('wBar').style.width=(wStep===11?100:Math.round((dn(wStep)-1)/9*100))+'%'}
@@ -1786,16 +1788,17 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
   const heads=D.regs.reduce((s,r)=>s+r.people.length,0);
   const depPaid=D.exps.filter(e=>e.category==='Venue & deposits').reduce((s,e)=>s+(+e.amount),0);
   const steps=[75,100,125,150,200];
-  const foodPer=+S.foodPer||0,paying=D.regs.reduce((s,r)=>s+r.people.filter(p=>{const g=grp(p.group);return g&&((+g.early||0)>0||(+g.late||0)>0)}).length,0);
-  const need=min*f,foodIn=paying*foodPer,still=Math.max(0,need-foodIn),more=foodPer?Math.ceil(still/foodPer):0;
+  // Money from registrations = each person's own age-group price (no extras or donations). Nothing for the host to fill in.
+  let foodIn=0,paying=0;D.regs.forEach(r=>D.S.groups.forEach(g=>{const n=r.people.filter(p=>p.group===g.id).length,u=priceFor(g,r.date);if(n&&u>0){foodIn+=n*u;paying+=n}}));
+  const avg=paying?foodIn/paying:0,need=min*f,still=Math.max(0,need-foodIn),more=avg?Math.ceil(still/avg):0;
   const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0),depLeft=Math.max(0,dep-depPaid);
   const taxNote=(+S.serviceCharge||0)||(+S.salesTax||0)?`<br>Includes the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax.`:'';
   $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2></div>
     <span class="chip ${still<=0?'ok':'warn'}">${still<=0?'Covered by registrations':money0(still)+' still needed'}</span></div>
   <div class="kpis two" style="margin-bottom:16px">
     ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
-      Food money from registrations: <b>${money(foodIn)}</b>${foodPer?` (${paying} ${paying===1?'person':'people'} × ${money0(foodPer)})`:''}<br>
-      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${foodPer?`, about ${more} more ${more===1?'person':'people'}`:''}`:'<b style="color:var(--ok)">Covered by registrations ✓</b>'}<br>
+      Money from registrations: <b>${money(foodIn)}</b> (${paying} ${paying===1?'person':'people'})<br>
+      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} more ${more===1?'person':'people'}`:''}`:'<b style="color:var(--ok)">Covered by registrations ✓</b>'}<br>
       Paid toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${S.depositCounts&&depPSR?' (includes the deposit)':''}${taxNote}</div></div>`:''}
     ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
       ${depPaid>=dep?'<b style="color:var(--ok)">Paid ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid · <b style="color:var(--red)">${money0(depLeft)} to go</b>`:`Not paid yet · <b style="color:var(--red)">${money0(dep)} to go</b>`}<br>
@@ -1955,7 +1958,7 @@ function payBlock(t){
       <ol class="paysteps" start="2">
         <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, type your amount${t>0?` (<b>${money(t)}</b>)`:''}, or a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
         <li><b>Who is this payment for?</b> Type the name on the registration.</li>
-        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” <b>Leave the small box that appears blank.</b> Then make sure the total matches your payment amount. <span class="note-red">This removes Zeffy’s tip. Don’t type anything in that box.</span></li>
+        <li>Click the tip box (it shows a %, like 15%) and choose “Other.” In the small box that appears, <b>type 0 or leave it blank</b>. Then make sure the total matches your payment amount. <span class="note-red">This removes Zeffy’s tip. Don’t type your payment amount here.</span></li>
         <li>Check that the <b>Total</b> is right.</li>
         <li>Choose how to pay and fill in your information.</li>
         <li>Corporate/organization box: <span class="note-red">Leave it unchecked.</span></li>
