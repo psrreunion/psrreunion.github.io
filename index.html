@@ -739,6 +739,9 @@ input[type=date]{cursor:pointer}
     <div class="practice" id="practiceBox" hidden>
       <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. When you click <b>Practice as a new host</b>, it asks whether to start over or pick up where you left off. <b>Continue my practice</b> goes straight back to where you were.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo" style="min-width:250px">Practice as a new host</button><button class="btn big" type="button" id="practiceWipe" style="min-width:250px">Continue my practice</button></div>
+      <div class="trybox" id="eraseBox"><h3 style="font-size:17px;margin:0 0 4px">Clear test data from the real page</h3>
+        <p style="margin:0 0 10px">Before going live, erase the registrations, payments, expenses, other money and check-ins made while testing. Contacts and setup stay. This only works until the reunion goes live.</p>
+        <button class="btn" type="button" id="eraseAll">Erase test data</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to be the new host</h3>
         <p style="margin:0 0 10px">The link lasts 60 days. Type their name and email, and we’ll email them a link to their own practice page. Once they open registration there, they can also invite someone to register for the reunion.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 200px">Their name<input id="tryName" autocomplete="off"></label><label class="f" style="flex:1 1 240px">Their email<input id="tryEmail" type="email" autocomplete="off"></label><button class="btn primary" type="button" id="tryGo">Send invite</button></div>
@@ -980,7 +983,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (o)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (r)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1348,7 +1351,11 @@ async function loadAll(again,cached){
   D.checkins=j.checkins||[];D.alerts=j.alerts||[];ciStats=null;
   D.pub={people:D.regs.reduce((s,r)=>s+r.people.length,0),households:D.regs.length};D.loaded=true;
 }
-async function refreshLive(){if(!LIVE)return;if(isAdmin())await loadAll();else await loadPublic()}
+// Only the newest answer counts: a slow, older refresh that comes back late must never put old numbers back on the page.
+let ldSeq=0,ldDone=0;
+async function refreshLive(){if(!LIVE)return;const me=++ldSeq;
+  const j=await api(isAdmin()?'all':'public');if(me<ldDone)return;ldDone=me;
+  if(isAdmin()){if(practicing&&j.practice!==false)prCachePut(j);await loadAll(false,j)}else{try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}await loadPublic(j)}}
 async function busy(btn,label,fn){const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent=label}
   try{return await fn()}catch(e){toast(e.message||'Something went wrong.');throw e}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
 let setT,setDirty=false;
@@ -1598,7 +1605,9 @@ function blankSettings(){const d=defaults(),b=JSON.parse(JSON.stringify(d)),keep
   b.groups=d.groups.map(g=>({...g,early:0,late:0}));b.addons=d.addons.map(a=>({...a,price:0,on:false}));
   return {...b,regOpen:false,setupDone:false,setupStep:0,showTest:true,askFood:false,earlyBanner:true}}
 function showTryEnded(){showLoading(false);[...document.body.children].forEach(el=>{if(el.tagName!=='SCRIPT'&&el.tagName!=='MAIN')el.hidden=true});const m=document.querySelector('main.wrap');if(m)m.innerHTML='<div class="panel confirm" style="margin-top:40px"><h2>This practice link has ended</h2><p>Thank you for trying the PSR reunion page! If you’d like to try it again, ask the person who sent you the link for a new one.</p></div>'}
-function prShow(){document.body.classList.toggle('practicing',practicing||PRPUB);$('prBar').hidden=!(practicing||PRPUB);if(PRPUB&&!practicing){$('prMsg').innerHTML='<b>Practice.</b> Nothing is real and nothing is charged.';$('prExit').hidden=true;return}$('prExit').hidden=false;$('prExit').textContent=isTrial()?'Sign out':'Exit practice';$('prMsg').innerHTML=isTrial()&&D.tryEnds?'<b>Your tryout.</b> This is practice only. Nothing is real.'+(D.tryEnds&&D.tryEnds!=='open'?' It ends '+niceDate(D.tryEnds)+'.':''):'<b>Practice as a new host.</b> Your real reunion isn’t touched.'}
+function prShow(){document.body.classList.toggle('practicing',practicing||PRPUB);$('prBar').hidden=!(practicing||PRPUB);if(PRPUB&&!practicing){const fromHost=!PIN&&!!window.opener;   // opened with "Open it myself" from the host's tab
+    $('prMsg').innerHTML='<b>Practice.</b> Nothing is real and nothing is charged.'+(fromHost?' When you’re done, click <b>Back to Host home</b>.':'');
+    $('prExit').hidden=!fromHost;if(fromHost){$('prExit').textContent='← Back to Host home';$('prExit').dataset.close='1'}return}delete $('prExit').dataset.close;$('prExit').hidden=false;$('prExit').textContent=isTrial()?'Sign out':'Exit practice';$('prMsg').innerHTML=isTrial()&&D.tryEnds?'<b>Your tryout.</b> This is practice only. Nothing is real.'+(D.tryEnds&&D.tryEnds!=='open'?' It ends '+niceDate(D.tryEnds)+'.':''):'<b>Practice as a new host.</b> Your real reunion isn’t touched.'}
 // Practice runs against its own practice sheet. It remembers where you were, even after signing out or closing the page.
 async function practiceStart(loaded){if(practicing)return;
   practicing=true;try{localStorage.setItem('psr-practicing','1')}catch(e){}showLoading(true,'Opening practice…');$('testStrip').hidden=true;$('testBtn').hidden=true;prShow();setDirty=false;wStep=1;
@@ -1606,7 +1615,7 @@ async function practiceStart(loaded){if(practicing)return;
   if(!loaded){const c=prCacheGet()||(isTech()?{ok:true,practice:true,role:D.role,settings:{},regs:[],pays:[],exps:[],contribs:[],log:[],emails:[],contacts:[],checkins:[],alerts:[],board:D.board,handoff:{open:false},tryouts:D.tryouts,host:null,tryEnds:D.tryEnds,prHostName:D.prHostName}:null);if(c){try{await loadAll(false,c);fromCache=true}catch(e){}}
     if(!fromCache){try{await loadAll()}catch(e){toast(e.message)}}}
   prEnter();
-  if(fromCache){const stage=prStage,me=++prGen;api('all').then(j=>{if(!practicing||me!==prGen)return;loadAll(false,j);prCachePut(j);
+  if(fromCache){const stage=prStage,me=++prGen,sq=++ldSeq;api('all').then(j=>{if(!practicing||me!==prGen||sq<ldDone)return;ldDone=sq;loadAll(false,j);prCachePut(j);
     if(prStage!==stage){prEnter(true);return}
     if(!setDirty)renderSetup();renderPeople();renderAddonFields();renderAll(true)}).catch(()=>{})}}
 let prGen=0;
@@ -1634,6 +1643,9 @@ $('pcGo').addEventListener('click',()=>{$('prChoice').hidden=true;practiceStart(
 $('pcNew').addEventListener('click',async()=>{$('prChoice').hidden=true;showLoading(true,'Starting a fresh practice…');try{await api('clearPractice')}catch(e){}prCacheDrop();clearDraft();try{sessionStorage.removeItem('psr-wmax')}catch(e){}wMax=0;
   practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
 // Continue my practice: back to where you left off.
+let eraseArm=0;$('eraseAll').addEventListener('click',e=>{const b=e.currentTarget;
+  if(Date.now()-eraseArm>5000){eraseArm=Date.now();b.textContent='Tap again to erase everything';setTimeout(()=>{if(Date.now()-eraseArm>=5000)b.textContent='Erase test data'},5100);return}
+  eraseArm=0;busy(b,'Erasing…',async()=>{await api('eraseTestData');await refreshLive();renderAll();toast('Test data erased. Contacts and setup were kept.')}).then(()=>b.textContent='Erase test data').catch(()=>{b.textContent='Erase test data'})});
 $('practiceWipe').addEventListener('click',()=>{practiceStart();try{history.pushState({pr:1},'',location.href)}catch(e){}});
 $('prLink').addEventListener('click',e=>copy(location.origin+location.pathname+'#practice',e.target));
 function renderTryouts(){const box=$('tryList');if(!box)return;const l=(D.tryouts||[]).filter(t=>t.live);
@@ -1646,7 +1658,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tryend]');
 // During practice, the browser's back arrow acts like the page's Back button instead of leaving the page.
 window.addEventListener('popstate',()=>{if(!practicing)return;try{history.pushState({pr:1},'',location.href)}catch(e){}
   if(prStage==='setup'&&$('tab-setup')&&!$('tab-setup').hidden&&wStep>1)goStep(wStep-1);else toast('To leave practice, click Exit practice at the top.')});
-$('prExit').addEventListener('click',practiceExit);
+$('prExit').addEventListener('click',e=>{if(e.currentTarget.dataset.close){try{window.opener&&window.opener.focus()}catch(_){}window.close();return}practiceExit()});   // the registration tab just closes, back to the host's tab
 /* ---------- Shortcuts: go straight to the right spot, with a Back to Home button ---------- */
 function pvClear(){document.querySelectorAll('.pvflash').forEach(x=>x.classList.remove('pvflash'))}
 function showBack(on){$('backBar').hidden=!on;if(!on)pvClear();if(!on&&typeof backTo!=='undefined'){backTo='home';$('backHome').textContent='← Back to Home';$('backHome').classList.remove('gold')}}
@@ -1800,25 +1812,27 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
   $('commit').hidden=!min&&!dep;if(!min&&!dep)return;
   const f=(1+(+S.serviceCharge||0)/100)*(1+(+S.salesTax||0)/100);
   const depPaid=D.exps.filter(e=>e.category==='Venue & deposits').reduce((s,e)=>s+(+e.amount),0);
-  // Only the part of the deposit that has actually been paid counts toward catering.
-  const billed=caterSpent(),counted=billed/f+guestSpent()+(S.depositCounts?Math.min(depPSR,depPaid):0),left=Math.max(0,min-counted),pct=min?Math.min(100,counted/min*100):0;
+  // When the deposit counts toward catering, the committee's deposit money counts as soon as it's raised (or paid, whichever is more), up to the deposit amount.
+  const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0);
+  const depCount=S.depositCounts?Math.min(depPSR,Math.max(raised,depPaid)):0;
+  const billed=caterSpent(),counted=billed/f+guestSpent()+depCount,left=Math.max(0,min-counted),pct=min?Math.min(100,counted/min*100):0;
   const heads=D.regs.reduce((s,r)=>s+r.people.length,0);
   const steps=[75,100,125,150,200];
   // Money from registrations = each person's own age-group price (no extras or donations). Nothing for the host to fill in.
   let foodIn=0,paying=0;D.regs.forEach(r=>D.S.groups.forEach(g=>{const n=r.people.filter(p=>p.group===g.id).length,u=priceFor(g,r.date);if(n&&u>0){foodIn+=n*u;paying+=n}}));
-  const avg=paying?foodIn/paying:0,need=min*f,still=Math.max(0,need-foodIn),more=avg?Math.ceil(still/avg):0;
-  const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0),depLeft=Math.max(0,dep-depPaid);
+  const avg=paying?foodIn/paying:0,need=min*f,still=Math.max(0,need-foodIn-depCount),more=avg?Math.ceil(still/avg):0;
+  const depLeft=Math.max(0,dep-depPaid);
   const taxNote=(+S.serviceCharge||0)||(+S.salesTax||0)?`<br>Includes the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax.`:'';
   $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2></div>
-    <span class="chip ${still<=0?'ok':'warn'}">${still<=0?'Covered by registrations':money0(still)+' still needed'}</span></div>
+    <span class="chip ${still<=0?'ok':'warn'}">${still<=0?(depCount>0?'Covered':'Covered by registrations'):money0(still)+' still needed'}</span></div>
   <div class="kpis two" style="margin-bottom:16px">
     ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
-      Money from registrations: <b>${money(foodIn)}</b> (${paying} ${paying===1?'person':'people'})<br>
-      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} more ${more===1?'person':'people'}`:''}`:'<b style="color:var(--ok)">Covered by registrations ✓</b>'}<br>
-      Paid toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${S.depositCounts&&depPSR&&depPaid>0?' (includes the deposit paid)':''}${taxNote}</div></div>`:''}
+      Money from registrations: <b>${money(foodIn)}</b> (${paying} ${paying===1?'person':'people'})<br><span class="muted small">Registration prices only. T-shirts, extras and donations aren’t counted here.</span><br>
+      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} more ${more===1?'person':'people'}`:''}`:(depCount>0?'<b style="color:var(--ok)">Covered ✓</b>':'<b style="color:var(--ok)">Covered by registrations ✓</b>')}<br>
+      Raised toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${depCount>0?' (includes the committee’s deposit money)':''}${taxNote}</div></div>`:''}
     ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
-      ${depPaid>=dep?'<b style="color:var(--ok)">Paid ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid · <b style="color:var(--red)">${money0(depLeft)} to go</b>`:`Not paid yet · <b style="color:var(--red)">${money0(dep)} to go</b>`}<br>
-      ${raised>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} toward it`}</div></div>`:''}
+      ${raised>=dep||depPaid>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} · <b style="color:var(--red)">${money0(dep-raised)} still to raise</b>`}<br>
+      ${depPaid>=dep?'<b style="color:var(--ok)">Paid to the hotel ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid to the hotel`:'Not paid to the hotel yet'}</div></div>`:''}
   </div>
   <div class="track" style="margin-bottom:16px"><i class="${left<=0?'':'g2'}" style="width:${pct}%"></i></div>
   <div class="tw"><table class="ctable"><thead><tr><th>If this many come</th><th class="r">Cost per person</th><th class="r">With service + tax</th></tr></thead><tbody>
@@ -2021,7 +2035,7 @@ function showConfirm(r,emailed){
       ${payBlock(t)}
     </div>
     <p style="margin-top:18px">${isTest()?`<b>Test mode:</b> saved to the test sheet only. `:''}${emailed===false?`We couldn't send the confirmation email right now. Your registration is saved.`:`We've emailed your confirmation to <b>${esc(r.email)}</b>.`} You'll get a receipt once your payment arrives.</p>
-    <p style="margin-top:14px"><button class="linkbtn" type="button" id="another2">Register another household</button></p>
+    <div class="choices" style="margin-top:14px"><button class="btn choice" type="button" id="another2">Register another household</button><button class="btn choice" type="button" id="doneReg">I’m done</button></div>
     ${isAdmin()?`<p style="margin-top:12px"><button class="linkbtn" type="button" id="recPay">Committee: record a payment for this household now</button></p>`:''}
     <p class="muted small" style="margin-top:16px">Confirmation # <span class="mono">${esc(r.code)}</span></p>
     ${LIVE?'':`<details class="demo-only"><summary>Demo only: preview the emails and the committee view</summary>
@@ -2034,6 +2048,7 @@ function showConfirm(r,emailed){
   wirePay(c);
   const rp=$('recPay');if(rp)rp.addEventListener('click',()=>{const code=r.code;resetForm();openTab('payments');openManual(code);window.scrollTo({top:0})});
   $('another2').addEventListener('click',resetForm);wireBook(c);
+  $('doneReg').addEventListener('click',()=>{c.innerHTML=`<div class="panel confirm thanks"><h2 style="font-size:28px">See you in Greensboro!</h2><p style="margin-top:10px">You can close this page now.</p><p class="muted small" style="margin-top:10px">Confirmation # <span class="mono">${esc(r.code)}</span></p><div class="choices" style="margin-top:16px"><button class="btn choice" type="button" id="backPay2">← Back to payment</button><button class="btn choice" type="button" id="restart3">Register another household</button></div></div>`;$('backPay2').addEventListener('click',()=>showConfirm(r,emailed));$('restart3').addEventListener('click',resetForm);window.scrollTo({top:0})});
   if($('seePay'))$('seePay').addEventListener('click',()=>{resetForm();openTab('payments');window.scrollTo({top:0})});
   window.scrollTo({top:0});
 }
@@ -2310,7 +2325,7 @@ function renderOverview(){
     ['hl','Reunion balance',money(Lg.end),'Starting balance + collected − spent','ledger','See the ledger'],
     ['','Collected',money(Lg.gross),`Includes ${money(D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0))} from the hosting committee`,'collected','See money in'],
     ['','Spent',money(Lg.out),`${realExps().length} expenses logged`,'spent','See expenses'],
-    ['','Still owed',money(Lg.owed),`${D.regs.filter(r=>statusOf(r)!=='paid').length} households with a balance`,'owed','See who owes'],
+    ['','Still owed',money(Lg.owed),(n=>`${n} ${n===1?'household':'households'} with a balance`)(D.regs.filter(r=>statusOf(r)!=='paid').length),'owed','See who owes'],
     ['','Scholarship fund',money(schFund),`${money(Lg.schol)} donated this year`,'ledger','See the ledger']
   ].map(([c,l,v,h,go,t])=>`<div class="kpi go ${c}" role="button" tabindex="0" data-go="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div><span class="gohint">${t} →</span></div>`).join('');
   const all=D.regs.flatMap(r=>r.people),tot=all.length||1;
@@ -3028,6 +3043,7 @@ $('impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   busy(b,'Bringing in '+rows.length+'…',async()=>{const j=await api('importContacts',{rows,source:'Zeffy'});await refreshLive();renderRecords();
     toast(`Done: ${j.added} new ${j.added===1?'contact':'contacts'}${j.updated?`, ${j.updated} updated`:''}${j.skipped?`, ${j.skipped} skipped`:''}.`)}).catch(()=>{})});
 function renderAll(settingsChanged){
+  {const eb=$('eraseBox');if(eb)eb.hidden=!(isTech()&&!inPractice()&&!isTest())}
   renderHero();
   if(settingsChanged){
     F.people.forEach(p=>{if(p.group&&!grp(p.group))p.group=''});
@@ -3081,14 +3097,15 @@ $('signOut').addEventListener('click',()=>signOut());
 let autoBusy=false,autoAt=0;
 async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||document.hidden||previewing||CIHELP)return;
   if(!$('tab-setup').hidden||setDirty)return;                       // never disturb setup
-  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // someone is typing
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&String(a.value||'')!==String(a.defaultValue||''))return;   // someone is typing (a box that's just selected but empty doesn't stop it)
+  if([...document.querySelectorAll('form input,form textarea')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit','date'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue))return;   // a half-filled form: don't wipe it
   if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
   {const hb=$('handoffBox');if(hb&&hb.offsetParent)return;}            // someone is in the middle of asking to host: don't redraw that screen
-  if(!force&&Date.now()-autoAt<25000)return;autoBusy=true;autoAt=Date.now();
+  if(!force&&Date.now()-autoAt<12000)return;autoBusy=true;autoAt=Date.now();
   const y=window.scrollY;await refreshLive();renderSetup();renderAll(true);window.scrollTo(0,y)}catch(e){}finally{autoBusy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 window.addEventListener('focus',()=>autoRefresh(true));
-setInterval(()=>autoRefresh(false),30000);
+setInterval(()=>autoRefresh(false),15000);
 // When a newer page is uploaded, open pages pick it up by themselves (no Ctrl+Shift+R needed).
 // Checked when someone comes back to the tab and every 5 minutes. If they're in the middle of typing, a bar offers "Refresh now" instead.
 let verSeen=false;
@@ -3129,14 +3146,15 @@ if(LIVE&&CIHELP&&!PIN){try{const sn=JSON.parse(localStorage.getItem('psr-cisnap'
 if(LIVE){
   if(location.hash==='#committee'&&!isAdmin())$('adminLink').click();
   // Opened from "Open it myself": show the practice page right away from what the host tab handed over, then update from Google.
-  if(PRPUB&&!PIN&&!CIHELP){try{const sn=JSON.parse(localStorage.getItem('psr-prsnap')||'null');if(sn&&sn.id===TRYID&&Date.now()-sn.t<15*60e3){loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
+  let handed=false;
+  if(PRPUB&&!PIN&&!CIHELP){try{const sn=JSON.parse(localStorage.getItem('psr-prsnap')||'null');if(sn&&sn.id===TRYID&&Date.now()-sn.t<15*60e3){handed=true;loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
   // Families and practice links: show the page right away from the last saved copy; Google's answer updates it when it arrives.
   let quick=false;
-  if(!PIN&&!CIHELP&&!PAYQ&&!PAIDQ&&$('loadingScreen')&&!$('loadingScreen').hidden){try{const sn=JSON.parse(localStorage.getItem(PUBKEY)||'null');
+  if(!handed&&!PIN&&!CIHELP&&!PAYQ&&!PAIDQ&&$('loadingScreen')&&!$('loadingScreen').hidden){try{const sn=JSON.parse(localStorage.getItem(PUBKEY)||'null');
     if(sn&&sn.j&&Date.now()-sn.t<45*864e5){quick=true;loadPublic(sn.j).then(()=>{renderSetup();renderPeople();renderAddonFields();renderAll();if(PRPUB)openTab('register');showLoading(false)}).catch(()=>{})}}catch(e){}}
   // First visit with nothing saved: if Google is slow to wake up, say so.
   setTimeout(()=>{const l=$('loadingScreen');if(l&&!l.hidden)$('loadingMsg').innerHTML='Still loading…<br><span style="font-weight:400;font-size:16px">The first visit can take up to 30 seconds. Thanks for waiting.</span>'},5000);
-  refreshLive().then(()=>{const typing=quick&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
+  refreshLive().then(()=>{const typing=(quick||handed)&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
       renderSetup();if(!typing){renderPeople();renderAddonFields()}if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
       else if(CIHELP){if(!ciBusy())openTab('checkin')}else if(PRPUB){openTab('register')}
       else if(practicing&&prStage==='handoff'){document.body.classList.add('previewing');openTab('register');gateReg()}
