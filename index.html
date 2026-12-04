@@ -157,7 +157,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--green-2)}
 .person .food{grid-column:1/3;font-size:15px;color:var(--ink-2)}
 .person .allergy{grid-column:1/3;display:block}.person .allergy input{width:100%}
 .eb-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(90deg,#f7d774,#e8b923);color:#3a2c00;border-radius:14px;padding:14px 18px;margin:0 0 18px;box-shadow:0 4px 14px rgba(160,120,0,.25)}
-.eb-banner b{font-size:19px}.eb-banner .btn{background:#1c5a34;color:#fff;border-color:#1c5a34}
+#ebBanner:empty{display:none}#ebBanner .eb-banner{width:fit-content;max-width:100%;margin:0}.eb-banner b{font-size:19px}.eb-banner .btn{background:#1c5a34;color:#fff;border-color:#1c5a34}
 .side-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);align-self:start;display:flex;flex-direction:column;gap:18px;min-width:0}
 .wk-card{border-top:4px solid var(--gold,#e0b22a)}.wk-card h2{margin-bottom:10px}
 .wk-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}.wk-row:first-of-type{border-top:0}
@@ -441,7 +441,7 @@ body.viewer #tab-setup .savebar{display:none}
 :is(#tab-overview,#tab-payments,#tab-expenses,#tab-ledger,#tab-setup) .barrow .top .num{font-size:15px}
 :is(#tab-overview,#tab-payments,#tab-expenses,#tab-ledger,#tab-setup) .bars{gap:16px}
 :is(#tab-overview,#tab-payments,#tab-expenses,#tab-ledger,#tab-setup) .empty{font-size:16px;padding:24px}
-.kpis{gap:16px}.kpi{padding:20px 20px 18px}.kpi .l{font-size:13.5px}.kpi .v{font-size:28px;margin-top:6px}.kpi .h{font-size:14.5px;margin-top:4px}
+.kpis{gap:16px}.kpis.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.kpis.two .h{line-height:1.7}.kpi{padding:20px 20px 18px}.kpi .l{font-size:13.5px}.kpi .v{font-size:28px;margin-top:6px}.kpi .h{font-size:14.5px;margin-top:4px}
 .ctable{font-size:16px}.ctable td,.ctable th{padding:10px 10px}
 .size-grid b{font-size:22px}.size-grid span{font-size:13px}
 #tab-setup .setcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}#tab-setup .setcol{display:flex;flex-direction:column;gap:28px;min-width:0}@media (max-width:900px){#tab-setup .setcols{grid-template-columns:minmax(0,1fr)}}
@@ -479,6 +479,8 @@ input[data-money]::-webkit-inner-spin-button,input[data-money]::-webkit-outer-sp
 @media(max-width:640px){.pvfloat .btn{flex:1 1 100%}}
 .pvbar{position:fixed;left:0;right:0;top:0;z-index:30;background:#2b2b2b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .pvbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;font-size:16px}
+.pvbar .pvfloat{display:flex!important;width:auto;margin:0;padding:0;gap:10px;flex-wrap:wrap}.pvbar .pvfloat .btn{min-width:0;font-size:15px;padding:8px 16px;white-space:nowrap}
+@media (min-width:1460px){.pvbar .pvfloat{position:fixed;right:16px;top:72px;width:calc((100vw - 1100px) / 2 - 32px);flex-direction:column;gap:12px}.pvbar .pvfloat .btn{white-space:normal;width:100%;line-height:1.3;padding:12px 14px;justify-content:center;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}}  /* wide screens: beside the page, in the empty space on the right */
 .pvbar .btn{background:#e3b318;border-color:#e3b318;color:#2a2100;font-size:16px;min-height:44px}
 .pvseg{display:inline-flex;border:1.5px solid rgba(255,255,255,.6);border-radius:10px;overflow:hidden}.pvseg button{background:transparent;color:#fff;border:0;padding:10px 16px;font:600 15px var(--f-body);cursor:pointer}.pvseg button+button{border-left:1.5px solid rgba(255,255,255,.6)}.pvseg button[aria-pressed=true]{background:#fff;color:var(--green)}.pvseg button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.12)}
 body.previewing{padding-top:68px}
@@ -509,6 +511,7 @@ body.previewing :is(#adminBar,#tabsNav,#testStrip,#demoStrip){display:none!impor
 body.practicing .backbar{top:66px}
 #peopleList select.pvopen{position:relative;z-index:5;height:auto;background:#fff;padding:4px 0;border:2px solid var(--gold)}#peopleList select.pvopen option{padding:6px 14px}
 .eb-banner.pvflash{outline:4px solid var(--gold);outline-offset:6px}
+#hText.pvflash{border-radius:12px;outline:4px solid var(--gold);outline-offset:10px;box-shadow:none!important}
 #hEarly.pvflash{border-radius:10px;outline:4px solid var(--gold);outline-offset:6px;box-shadow:none!important}
 .kpi.go,.panel.go{cursor:pointer;transition:box-shadow .15s,transform .15s}.kpi.go:hover,.panel.go:hover{box-shadow:0 6px 18px rgba(0,0,0,.10);transform:translateY(-1px)}
 .gohint{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--green-2)}.kpi.hl .gohint{color:#f2d77c}
@@ -617,7 +620,7 @@ input[type=date]{cursor:pointer}
       <text x="27" y="76" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#111">P</text>
       <text x="73" y="76" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#111">R</text>
     </svg>
-    <div>
+    <div id="hText">
       <div class="eyebrow" id="hEyebrow"></div>
       <h1 id="hTheme"></h1>
       <p class="sub" id="hSub"></p>
@@ -674,7 +677,7 @@ input[type=date]{cursor:pointer}
   <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:18px"><button class="btn primary big" type="button" id="omYes" disabled>Yes, open registration</button><button class="btn" type="button" id="omNo">Not yet</button></div>
 </div></div>
 <div class="pvbar prbar" id="prBar" hidden><div class="wrap"><span id="prMsg"><b>Practice as a new host.</b> Your real reunion isn’t touched.</span><span class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghostlite" type="button" id="prLink" hidden>Copy family sign-up link</button><button class="btn" type="button" id="prExit">Exit practice</button></span></div></div>
-<div class="pvfloat" id="pvFloat"><button class="btn" type="button" id="pvHome" hidden>All done — go to Host home to manage your reunion</button><button class="btn gold" type="button" id="pvBack">← Back to Setup</button></div>
+<div class="pvfloat" id="pvFloat"><button class="btn" type="button" id="pvHome" hidden>All done! Go to Host home to manage your reunion</button><button class="btn gold" type="button" id="pvBack">← Back to Setup</button></div>
 <div class="pvbar" id="pvBar" hidden><div class="wrap"><span id="pvMsg"><b>Preview.</b> This is what families will see. It’s only a look, so nothing can be typed or picked here.</span></div></div>
 <div class="teststrip" id="testStrip" hidden><div class="wrap">
   <span><b>TEST MODE IS ON.</b> Only you can see this. Everything you do saves to the separate test sheet, not the real one. Emails still go out, marked [TEST].</span>
@@ -709,7 +712,7 @@ input[type=date]{cursor:pointer}
     <p class="home-sub">What would you like to do? Click one of the big buttons.</p>
     <div class="hgrid">
       <button class="hbtn" type="button" data-home="pay"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg><b>Record a payment</b><span>Cash, Zelle, Cash App or a check</span></button>
-      <button class="hbtn" type="button" data-home="receipt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Add a receipt</b><span>Snap a photo of something you bought</span></button>
+      <button class="hbtn" type="button" data-home="receipt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Record an expense</b><span>Money the reunion spent. Add a receipt if you have one</span></button>
       <button class="hbtn" type="button" data-home="who"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.7.2 4.6 1.9 5.2 5.4"/></svg><b>See who’s registered</b><span>Every family and what they still owe</span></button>
       <button class="hbtn" type="button" data-home="checkin"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><b>Who’s here</b><span>See who has arrived and send the check-in link</span></button>
       <button class="hbtn" type="button" data-home="setup"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><b>Set up the reunion</b><span>Dates, hotel, prices and more</span></button>
@@ -729,7 +732,7 @@ input[type=date]{cursor:pointer}
       <div><h3>Practice as a new host</h3><p>Shows exactly what a new host sees: the “hosting next?” message, the short sign-up, the welcome and the setup steps. Practice saves to its own practice sheet, so your real reunion records are never touched. If you stop partway, it picks up where you left off.</p></div>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" type="button" id="practiceGo">Practice as a new host</button><button class="btn" type="button" id="practiceWipe">Start practice over</button></div>
       <div class="trybox"><h3 style="font-size:17px;margin:0 0 4px">Invite someone to be the new host</h3>
-        <p style="margin:0 0 10px">The link lasts 30 days. Type their name and email, and we’ll email them a link to their own practice page. Once they open registration there, they can also invite someone to register for the reunion.</p>
+        <p style="margin:0 0 10px">The link lasts 60 days. Type their name and email, and we’ll email them a link to their own practice page. Once they open registration there, they can also invite someone to register for the reunion.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 200px">Their name<input id="tryName" autocomplete="off"></label><label class="f" style="flex:1 1 240px">Their email<input id="tryEmail" type="email" autocomplete="off"></label><button class="btn primary" type="button" id="tryGo">Send invite</button></div>
         <div id="tryList" style="margin-top:12px"></div></div>
     </div>
@@ -739,11 +742,11 @@ input[type=date]{cursor:pointer}
   <div class="panel handoff" id="handoffBox" hidden></div>
   <div class="panel confirm" id="regClosed" hidden></div>
   <div class="panel hotel" id="hotelClosed" hidden style="max-width:560px;margin:16px auto 0"></div>
-  <div id="ebBanner"></div>
   <div class="tip" id="hostRegNote" hidden style="margin-bottom:16px!important"></div>
   <div class="reg-grid" id="regWrap">
     <form id="regForm" class="stack" novalidate>
       <div class="draftnote" id="draftNote" hidden><span>Welcome back! We saved what you started.</span><button class="btn sm" type="button" id="startOver">Start over</button></div>
+      <div id="ebBanner"></div>
       <div class="panel hotel" id="hotelCard"></div>
       <div class="panel">
         <div class="panel-head"><div><h2>Contact information</h2><p class="muted small">Your receipt and reunion news go to this email.</p></div></div>
@@ -814,7 +817,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-payments" hidden>
   <div class="panel" id="manualPanel">
     <div class="panel-head">
-      <div><h2>Manual payment</h2><p class="muted small">For cash at the door, Zelle, Cash App or a check. Attach a screenshot or photo if you have one.</p></div>
+      <div><h2>Record a payment</h2><p class="muted small">For payments made outside Zeffy, like cash, Zelle, Cash App or a check. Attach a screenshot or photo if you have one.</p></div>
       <button class="btn primary" id="mpOpen" type="button">+ Manual payment</button>
     </div>
     <form id="mpForm" class="stack" style="gap:12px" hidden novalidate>
@@ -877,7 +880,7 @@ input[type=date]{cursor:pointer}
         <button class="filter" data-f="all" aria-pressed="true">All</button>
         <button class="filter" data-f="owe" aria-pressed="false">Still owes</button>
         <button class="filter" data-f="paid" aria-pressed="false">Paid</button>
-        <button class="filter" data-f="partial" aria-pressed="false">Partly paid</button>
+        <button class="filter" data-f="partial" aria-pressed="false">Partial payment</button>
         <button class="filter" data-f="waiting" aria-pressed="false">No payment</button>
       </div>
     </div>
@@ -895,9 +898,9 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-expenses" hidden>
   <div class="grid2">
     <form class="panel" id="rcptForm" novalidate>
-      <div class="panel-head"><div><h2>Add receipt</h2><p class="muted small">Take a photo of a receipt or invoice, or upload a PDF. Then fill in the store, total and what it was for.</p></div></div>
+      <div class="panel-head"><div><h2>Record an expense</h2><p class="muted small">Take a photo of a receipt or invoice, or upload a PDF. Then fill in the store, total and what it was for.</p></div></div>
       <div class="stack" style="gap:12px">
-        <label class="drop" id="drop" for="rcptFile"><span id="dropTxt"><b>Tap to add a receipt or invoice</b><br><span class="muted small">Photo or PDF</span></span><img id="rcptPrev" alt="" hidden></label>
+        <label class="drop" id="drop" for="rcptFile"><span id="dropTxt"><b>Attach a receipt or invoice (optional)</b><br><span class="muted small">Photo or PDF</span></span><img id="rcptPrev" alt="" hidden></label>
         <input type="file" id="rcptFile" accept="image/*,application/pdf" hidden>
         <div class="fields">
           <label class="f">Store<input id="rcVendor" placeholder="e.g. Costco"></label>
@@ -957,7 +960,7 @@ input[type=date]{cursor:pointer}
     <div class="panel-head"><div><h2>Contacts</h2><p class="muted small" id="recContSub"></p></div><span class="row" style="gap:10px;flex-wrap:wrap"><span id="impBox"><label class="btn sm" id="impBtn" for="impFile">Add contacts from a Zeffy file</label><input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden></span><button class="btn sm" type="button" id="dlContacts">Download as Excel</button></span></div>
     <label class="f" style="margin-bottom:12px">Look up a contact<input id="recSearch" type="search" placeholder="Name, email, city or confirmation #" autocomplete="off"></label>
     <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Conf. #</th><th style="text-align:center">Stop emails</th></tr></thead><tbody id="recContRows"></tbody></table></div>
-    <p class="muted small" style="margin-top:10px">If someone asks to stop getting reunion emails, check <b>Stop emails</b> next to their name. They won’t get emails sent to the whole family, like news and reminders. They’ll still get the confirmation and receipt for their own registration.</p>
+    <p class="muted small" style="margin-top:10px">If someone asks to stop getting reunion emails, check <b>Stop emails</b> next to their name. They won’t get emails sent to the whole family, like news and reminders. They’ll still get the confirmation and receipt for their own registration. Checked one by mistake? Click it again to uncheck it.</p>
   </div>
   <div class="panel">
     <div class="panel-head"><div><h2>Emails sent and received</h2><p class="muted small" id="recMailSub"></p></div>
@@ -969,7 +972,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 3, 2026 (d)</p>
+  <p class="small muted" style="margin:-8px 0 0;opacity:.75">Page version: Dec 3, 2026 (f)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1088,7 +1091,7 @@ input[type=date]{cursor:pointer}
           <p class="tip">If you’re not sure, leave it blank. You can change these numbers later.</p>
           <div class="panel" style="background:var(--surface-2);box-shadow:none">
             <h3 style="font-size:17px;margin:0 0 6px">Where you’ll keep track of money</h3>
-            <p class="muted" style="margin:0 0 10px">After setup, use the cards on your Host home page (<b>Record a payment</b>, <b>Add a receipt</b>, <b>See the money</b>), or the tabs across the top (<b>Payments</b>, <b>Expenses</b> and <b>Ledger</b>).</p>
+            <p class="muted" style="margin:0 0 10px">After setup, use the cards on your Host home page (<b>Record a payment</b>, <b>Record an expense</b>, <b>See the money</b>), or the tabs across the top (<b>Payments</b>, <b>Expenses</b> and <b>Ledger</b>).</p>
             <div class="stack" style="gap:10px">
               <div style="display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center"><span><b>Payments:</b> money families pay you</span><button class="btn sm" type="button" data-swho="payments">Show me →</button></div>
               <div style="display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center"><span><b>Expenses:</b> what you spend. Add a receipt when you have one, so the records are complete for the next host and the board.</span><button class="btn sm" type="button" data-swho="expenses">Show me →</button></div>
@@ -1253,7 +1256,7 @@ function seedData(){
     {id:2,date:'2026-10-06',vendor:'Office Depot',category:'Printing & postage',amount:95,source:'Receipt photo',note:'Save-the-date copies'},
     {id:4,date:'2026-10-13',vendor:'Amazon',category:'Supplies & decor',amount:39.68,source:'Card alert',note:'Name badges'}];
   const feed=[
-    {d:'2026-10-16',t:'9:12 AM',k:'ok',x:'Matched a $150.00 Zelle payment to Brenda Sanford (PSR-008) by the code in the memo. Marked partly paid.'},
+    {d:'2026-10-16',t:'9:12 AM',k:'ok',x:'Matched a $150.00 Zelle payment to Brenda Sanford (PSR-008) by the code in the memo. Marked as a partial payment.'},
     {d:'2026-10-14',t:'6:40 PM',k:'ok',x:'Matched a $161.00 Cash App payment to Leon Sanford (PSR-007). Sent a paid-in-full receipt by email.'},
     {d:'2026-10-13',t:'2:05 PM',k:'info',x:'Logged a $39.68 card purchase at Amazon under Supplies & decor.'},
     {d:'2026-10-09',t:'11:31 AM',k:'warn',x:'A $100.00 Zelle payment had no code. Matched it to Denise Reid (PSR-002) by her name instead.'},
@@ -1382,7 +1385,7 @@ const regTotal=r=>regLines(r).reduce((s,l)=>s+l.a,0);
 const paidFor=code=>D.pays.filter(p=>p.code===code).reduce((s,p)=>s+(+p.amount),0);
 const balOf=r=>Math.max(0,regTotal(r)-paidFor(r.code));
 function statusOf(r){const t=regTotal(r),p=paidFor(r.code);if(p>=t-0.005)return'paid';if(p>0)return'partial';return'waiting'}
-const ST={paid:['ok','Paid in full'],partial:['warn','Partly paid'],waiting:['info','No payment']};
+const ST={paid:['ok','Paid in full'],partial:['warn','Partial payment'],waiting:['info','No payment']};
 const regName=r=>`${r.first} ${r.last}`;
 const findReg=c=>D.regs.find(r=>r.code===c);
 
@@ -1481,12 +1484,12 @@ function dpRender(fillType){const box=DP.box;if(!box)return;const y=DP.y,m=DP.m,
   if(keep){$('dpM').value=keep[0]||'';$('dpD').value=keep[1]||'';$('dpY').value=keep[2]||''}
   else{$('dpM').value=sp[1]?String(+sp[1]):'';$('dpD').value=sp[2]?String(+sp[2]):'';$('dpY').value=sp[0]||''}}
 function dpClick(e){const d=e.target.closest('[data-dpd]'),a=e.target.closest('[data-dp]');
-  if(d){DP.sel=dpISO(DP.y,DP.m,+d.dataset.dpd);dpRender(true);return}
+  if(d){DP.sel=dpISO(DP.y,DP.m,+d.dataset.dpd);dpRender(true);dpDone();return}
   if(!a)return;const k=a.dataset.dp;
   if(k==='pm'||k==='nm'){DP.m+=k==='pm'?-1:1;if(DP.m<0){DP.m=11;DP.y--}if(DP.m>11){DP.m=0;DP.y++}dpRender(false)}
   else if(k==='py'||k==='ny'){DP.y+=k==='py'?-1:1;dpRender(false)}
-  else if(k==='today'){DP.sel=todayISO();const t=DP.sel.split('-').map(Number);DP.y=t[0];DP.m=t[1]-1;dpRender(true)}
-  else if(k==='clear'){DP.sel='';dpRender(true)}
+  else if(k==='today'){DP.sel=todayISO();const t=DP.sel.split('-').map(Number);DP.y=t[0];DP.m=t[1]-1;dpRender(true);dpDone()}
+  else if(k==='clear'){DP.sel='';dpRender(true);dpDone()}
   else if(k==='done')dpDone()}
 function dpTyped(){const M=+$('dpM').value,Dd=+$('dpD').value,Y=$('dpY').value;$('dpErr').hidden=true;
   if(M>=1&&M<=12){DP.m=M-1}if(/^\d{4}$/.test(Y)){DP.y=+Y}
@@ -1783,13 +1786,18 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
   const steps=[75,100,125,150,200];
   const foodPer=+S.foodPer||0,paying=D.regs.reduce((s,r)=>s+r.people.filter(p=>{const g=grp(p.group);return g&&((+g.early||0)>0||(+g.late||0)>0)}).length,0);
   const need=min*f,foodIn=paying*foodPer,still=Math.max(0,need-foodIn),more=foodPer?Math.ceil(still/foodPer):0;
-  $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2><p class="muted small">Your catering cost is ${money0(min)}.${(+S.serviceCharge||0)||(+S.salesTax||0)?` With the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax, the real bill is about <b>${money0(min*f)}</b>.`:''}</p></div>
+  const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0),depLeft=Math.max(0,dep-depPaid);
+  const taxNote=(+S.serviceCharge||0)||(+S.salesTax||0)?`<br>Includes the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax.`:'';
+  $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2></div>
     <span class="chip ${still<=0?'ok':'warn'}">${still<=0?'Covered by registrations':money0(still)+' still needed'}</span></div>
-  <div class="kpis" style="margin-bottom:16px">
-    <div class="kpi"><div class="l">Counted toward catering</div><div class="v">${money(counted)}</div><div class="h">Food and drinks billed so far, before charges${S.depositCounts?', plus deposit':''}</div></div>
-    <div class="kpi"><div class="l">Still needed from registrations</div><div class="v">${money(still)}</div><div class="h">${paying} ${paying===1?'person':'people'} registered${still>0&&foodPer?` · about ${more} more needed`:' · covered ✓'}</div></div>
-    <div class="kpi"><div class="l">Catering bills paid</div><div class="v">${money(billed)}</div><div class="h">Charges included</div></div>
-    <div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">${(()=>{const raised=D.contribs.filter(c=>!c.type||c.type==='Committee contribution').reduce((s,c)=>s+(+c.amount||0),0),gap=dep-raised;return gap>0?`<b style="color:var(--red)">−${money0(gap)} to go</b>`:'<b style="color:var(--ok)">Raised ✓</b>'})()}<br>${dep&&depPaid>=dep?'<b style="color:var(--ok)">Paid ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid`:'Not yet paid'}</div></div>
+  <div class="kpis two" style="margin-bottom:16px">
+    ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
+      Food money from registrations: <b>${money(foodIn)}</b>${foodPer?` (${paying} ${paying===1?'person':'people'} × ${money0(foodPer)})`:''}<br>
+      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${foodPer?`, about ${more} more ${more===1?'person':'people'}`:''}`:'<b style="color:var(--ok)">Covered by registrations ✓</b>'}<br>
+      Paid toward catering so far: <b>${money0(counted)}</b> of ${money0(min)}${taxNote?' before service and tax':''}${S.depositCounts&&depPSR?' (includes the deposit)':''}${taxNote}</div></div>`:''}
+    ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
+      ${depPaid>=dep?'<b style="color:var(--ok)">Paid ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid · <b style="color:var(--red)">${money0(depLeft)} to go</b>`:`Not paid yet · <b style="color:var(--red)">${money0(dep)} to go</b>`}<br>
+      ${raised>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} toward it`}</div></div>`:''}
   </div>
   <div class="track" style="margin-bottom:16px"><i class="${left<=0?'':'g2'}" style="width:${pct}%"></i></div>
   <div class="tw"><table class="ctable"><thead><tr><th>If this many come</th><th class="r">Cost per person</th><th class="r">With service + tax</th></tr></thead><tbody>
@@ -1939,12 +1947,11 @@ function payBlock(t){
   return`<div class="paycard">
       <div id="paySteps1"><h3>How to pay</h3>
       <ol class="paysteps">
-        <li>Tap <b>Copy amount</b> above.</li>
-        <li>In the <b>Choose your donation amount</b> box, paste your amount, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
+        <li>In the <b>Choose your donation amount</b> box, type your amount, or a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
       </ol></div>
       <h3 id="payStepsHead2" style="margin-top:14px">Then</h3>
-      <ol class="paysteps" start="3">
-        <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, paste your amount${t>0?` (<b>${money(t)}</b>)`:''}, or type a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
+      <ol class="paysteps" start="2">
+        <li id="payStepAmt" hidden>In the <b>Choose your donation amount</b> box, type your amount${t>0?` (<b>${money(t)}</b>)`:''}, or a smaller amount if you’re making a partial payment. Then click <b>Continue</b>. If the amount is wrong after you click Continue, click <b>Back</b> (just above the question) to fix it.</li>
         <li><b>Who is this payment for?</b> Type the name on the registration.</li>
         <li>Click the tip box (it shows a %, like 15%) and choose “Other.” <b>Leave the small box that appears blank.</b> Then make sure the total matches your payment amount. <span class="note-red">This removes Zeffy’s tip. Don’t type anything in that box.</span></li>
         <li>Check that the <b>Total</b> is right.</li>
@@ -1964,7 +1971,7 @@ function wirePay(c){
   let started=false;
   const reveal=()=>{if(started)return;started=true;
     ['paySteps1','payAmtBox','payStepsHead2'].forEach(id=>{const e=$(id);if(e)e.hidden=true});
-    const a=$('payStepAmt');if(a)a.hidden=false};
+    const a=$('payStepAmt');if(a){a.hidden=false;a.parentNode.start=1}};
   const onBlur=()=>setTimeout(()=>{if(document.activeElement===ifr){reveal();window.removeEventListener('blur',onBlur)}},0);
   window.addEventListener('blur',onBlur);
 }
@@ -2091,7 +2098,7 @@ function gateReg(){renderExtrasReg();const hb=$('handoffBox'),ho=handoffShown();
     :regMsg(st);
 }
 // Preview opens at the part of the page the host is working on in Setup, and Back to Setup returns to that step.
-const PV_TARGET={3:'hotelCard',4:'hEarly',5:'addonFields'};let pvOverride='';
+const PV_TARGET={1:'hText',3:'hotelCard',4:'hEarly',5:'addonFields'};let pvOverride='';
 // Step 3 (ages & prices) preview: show Who's coming with the age list open so the host sees each price, plus the early-bird notes.
 function pvFlash(x){if(x)x.classList.add('pvflash')}
 function pvShut(){document.querySelectorAll('#peopleList select.pvopen').forEach(s=>{const was=s.value;s.size=0;s.classList.remove('pvopen');s.value=was})}
@@ -2113,7 +2120,7 @@ function setPreview(on){pvShut();pvClear();pvBlankForm(!!on);previewing=!!on;pvN
     if(id==='hEarly'){pvPrices()}
     else if(el&&el.offsetParent){const box=el.closest('.panel')||el;setTimeout(()=>{const y=box.getBoundingClientRect().top+window.scrollY-($('pvBar').offsetHeight+16);window.scrollTo({top:y,behavior:'smooth'});box.classList.add('pvflash')},60)}}
   else{const st=document.querySelector('#tab-setup .wstep:not([hidden])');if(st)setTimeout(()=>st.scrollIntoView({block:'start'}),30)}}
-try{$('summary').before($('pvFloat'))}catch(e){}
+try{$('pvBar').querySelector('.wrap').append($('pvFloat'))}catch(e){}
 $('previewReg').addEventListener('click',()=>setPreview(true));
 $('regTryOpen').addEventListener('click',()=>{if(!D.prLink)return;
   try{const id=(D.prLink.match(/try=([a-z0-9]+)/i)||[])[1];localStorage.setItem('psr-prsnap',JSON.stringify({id,t:Date.now(),j:{settings:D.S,people:(D.regs||[]).reduce((n,r)=>n+((r.people||'').split(/[;\n]/).filter(x=>x.trim()).length||0),0),households:(D.regs||[]).length}}))}catch(e){}
@@ -2314,7 +2321,7 @@ function renderPayments(){
     <td>${r?`${esc(regName(r))} <span class="sub mono">${r.code}</span>`:'<span class="chip warn">Needs a look</span>'}</td>
     <td>${p.method?`<span class="chip plain">${esc(p.method)}</span>`:''}</td><td class="num in">${money(p.amount)}</td><td>${p.method==='Manual entry'||LIVE?delBtn('pays',p.id):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No payments yet.</td></tr>';
   const ct=D.contribs||[],ctot=ct.reduce((s,c)=>s+(+c.amount),0);
-  $('ctSub').textContent=(ct.length?`${ct.length} ${ct.length===1?'entry':'entries'} · ${money(ctot)} total. `:'')+'Money that isn’t a registration: committee contributions, a 50/50 drawing, a fundraiser, a donation or bank interest.';
+  $('ctSub').textContent=(ct.length?`${ct.length} ${ct.length===1?'entry':'entries'} · ${money(ctot)} total. `:'')+'Money given outside of registration, like donations from people not registering, committee contributions, a 50/50 drawing or a fundraiser.';
   $('ctRows').innerHTML=ct.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).map(c=>`<tr><td>${nice(c.date)}</td><td>${esc(c.type||'Committee contribution')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}${proofCell(c)}</td><td>${esc(c.name||'')}${c.receivedBy?`<span class="sub">Received by ${esc(c.receivedBy)}</span>`:''}</td>
     <td>${isSchol(c)?'Scholarship fund':'Reunion money'}</td><td><span class="chip plain">${esc(c.via||'')}</span></td><td class="num in">${money(c.amount)}</td><td>${isReadOnly()?'':delBtn('contribs',c.id)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nothing recorded yet.</td></tr>';
   fillMpReg();
@@ -2354,15 +2361,16 @@ function renderResend(){const box=$('resendBox'),r=resendCode&&findReg(resendCod
   $('rsSend').onclick=()=>{const em=$('rsEmail').value.trim();
     if(!/^\S+@\S+\.\S+$/.test(em)){const e=$('rsErr');e.textContent='Enter a full email address, like name@gmail.com.';e.hidden=false;return}
     const changed=em!==r.email;
-    if(LIVE){busy($('rsSend'),'Sending…',async()=>{
-      if(changed)await api('updateReg',{code:r.code,email:em},{k:'info',x:`Updated ${regName(r)}'s email from ${r.email} to ${em}.`});
-      await sendReceipt(r,em);resendCode=null;await refreshLive();renderAll();toast(`Receipt sent to ${em}${changed?' (email updated)':''}.`)}).catch(()=>{});return}
+    if(LIVE){close();toast('Sending the receipt…');   // the box closes right away; sending finishes in the background
+      (async()=>{try{if(changed)await api('updateReg',{code:r.code,email:em},{k:'info',x:`Updated ${regName(r)}'s email from ${r.email} to ${em}.`});await sendReceipt(r,em)}
+        catch(err){toast(`The receipt to ${em} didn’t send. Please try again.`);return}
+        toast(`Receipt sent to ${em}${changed?' (email updated)':''}.`);try{await refreshLive();renderAll()}catch(_){}})();return}
     if(changed){addFeed('info',`Updated ${regName(r)}'s email from ${r.email} to ${em}.`);r.email=em}
     addFeed('ok',`Resent the receipt to ${regName(r)} (${r.code}) at ${em}.`);
     resendCode=null;save();renderAll();toast(`Receipt sent to ${em}${changed?' (email updated)':''}.`)};
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-$('regRows').addEventListener('click',e=>{const b=e.target.closest('[data-resend]');if(!b)return;resendCode=b.dataset.resend;renderResend();setTimeout(()=>{const i=$('rsEmail');if(i)i.focus({preventScroll:true})},200)});
+$('regRows').addEventListener('click',e=>{const b=e.target.closest('[data-resend]');if(!b)return;resendCode=b.dataset.resend;renderResend();setTimeout(()=>{const bx=$('resendBox');if(bx&&bx.firstElementChild)bx.firstElementChild.scrollIntoView({block:'center',behavior:'smooth'});const i=$('rsEmail');if(i)i.focus({preventScroll:true})},120)});   // the box opens above the list, so bring it into view
 $('regFilters').addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;regFilter=b.dataset.f;$('regFilters').querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPayments()});
 $('reviewBox').addEventListener('click',e=>{const b=e.target.closest('[data-assign-btn]');if(!b)return;const id=+b.dataset.assignBtn,sel=$('reviewBox').querySelector(`[data-assign="${id}"]`);
   if(!sel.value){toast('Pick a household first.');return}const p=D.pays.find(x=>x.id===id);
@@ -2381,7 +2389,7 @@ $('runPay').addEventListener('click',()=>{
   const r=res.code&&findReg(res.code);let chip,txt;
   if(r){const s=statusOf(r);chip=`<span class="chip ok">Matched by ${res.method.toLowerCase()}</span>`;
     txt=`→ ${esc(regName(r))} (${r.code}) · now <b>${ST[s][1].toLowerCase()}</b>${s==='paid'?' · receipt emailed':''}${feeNote}`;
-    addFeed(res.method==='Memo code'?'ok':'warn',`Matched a ${money(p.amount)} ${p.via} payment to ${regName(r)} (${r.code})${res.method==='Memo code'?' by the code in the memo':res.method==='Sender name'?'. No code in the memo, so it matched by the sender\'s name':'. No code or recognizable name, but the amount matched exactly one household'}. ${s==='paid'?'Sent a paid-in-full receipt by email.':'Marked partly paid.'}`);
+    addFeed(res.method==='Memo code'?'ok':'warn',`Matched a ${money(p.amount)} ${p.via} payment to ${regName(r)} (${r.code})${res.method==='Memo code'?' by the code in the memo':res.method==='Sender name'?'. No code in the memo, so it matched by the sender\'s name':'. No code or recognizable name, but the amount matched exactly one household'}. ${s==='paid'?'Sent a paid-in-full receipt by email.':'Marked as a partial payment.'}`);
   }else{chip='<span class="chip warn">Set aside for a look</span>';txt='Couldn\'t tell who this is for, so it\'s waiting below instead of guessing.';
     addFeed('bad',`Couldn't match ${money(p.amount)} from ${p.from}. Set aside for the treasurer.`)}
   $('lastEmail').innerHTML=`<div class="email"><div class="eh"><span>From: ${p.via==='Zelle'?'Zelle® alerts':/paypal/i.test(p.via)?'PayPal':'Cash App'}</span><span>Just now</span></div>
@@ -2395,12 +2403,11 @@ let mpUp=null,ctUp=null;
 function fillMpReg(sel){const el=$('mpReg'),cur=sel||el.value;
   el.innerHTML='<option value="">Choose household…</option>'+D.regs.slice().sort((a,b)=>regName(a).localeCompare(regName(b))).map(r=>`<option value="${r.code}"${r.code===cur?' selected':''}>${esc(regName(r))} · ${r.code} (owes ${money(balOf(r))})</option>`).join('')}
 function openManual(code){const f=$('mpForm');f.hidden=false;$('mpOpen').hidden=true;fillMpReg(code);$('mpDate').value=TODAY;$('mpErr').hidden=true;
-  if(code){const r=findReg(code);if(r)$('mpAmt').value=balOf(r).toFixed(2)}setTimeout(()=>(code?$('mpAmt'):$('mpReg')).focus(),50)}
+  setTimeout(()=>(code?$('mpAmt'):$('mpReg')).focus(),50)}
 function closeManual(){$('mpForm').reset();$('mpForm').hidden=true;$('mpOpen').hidden=false;mpUp=null;$('mpFileTxt').innerHTML='<b>Add a screenshot or photo (optional)</b><br><span class="muted small">Zelle or Cash App screenshot, check photo, or PDF</span>'}
 $('mpOpen').addEventListener('click',()=>openManual());
 $('mpCancel').addEventListener('click',closeManual);
 $('mpGoReg').addEventListener('click',()=>{closeManual();openTab('register');window.scrollTo({top:0})});
-$('mpReg').addEventListener('change',()=>{const r=findReg($('mpReg').value);if(r&&!$('mpAmt').value)$('mpAmt').value=balOf(r).toFixed(2)});
 $('mpAmt').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'')});
 $('ctAmt').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'')});
 async function pickFile(input,txtId,setter){const f=input.files[0];if(!f)return;
@@ -2415,11 +2422,12 @@ $('mpForm').addEventListener('submit',e=>{e.preventDefault();
   er.hidden=true;
   const via=$('mpVia').value,p={id:uid(),date:$('mpDate').value||TODAY,from:$('mpFrom').value.trim()||regName(r),via,memo:'',amount:a,code,method:'Manual entry',note:$('mpNote').value.trim()};
   const mail=$('mpEmail').checked,logx={k:'ok',x:`Recorded a ${money(a)} ${via} payment for ${regName(r)} (${code}) by hand${mpUp?' with a screenshot':''}.`};
-  if(LIVE){busy($('mpSave'),'Saving…',async()=>{
-      await api('addPayment',{...p,total:regTotal(r),takenBy:'Committee',proof:mpUp?mpUp.dataUrl:'',proofName:mpUp?mpUp.name:''},logx);
-      await refreshLive();const rr=findReg(code);let note='';
-      if(mail&&rr){try{await sendReceipt(rr);await refreshLive();note=' Receipt emailed.'}catch(err){note=' The receipt email did not send.'}}
-      closeManual();renderAll();toast('Payment saved.'+note)}).catch(()=>{});return}
+  if(LIVE){   // close the form right away and finish saving in the background
+    const body={...p,total:regTotal(r),takenBy:'Committee',proof:mpUp?mpUp.dataUrl:'',proofName:mpUp?mpUp.name:''};
+    closeManual();toast('Saving the payment…');
+    (async()=>{try{await api('addPayment',body,logx)}catch(err){toast(`The ${money(a)} payment for ${regName(r)} didn’t save. Please record it again.`);return}
+      let note='';try{await refreshLive();const rr=findReg(code);if(mail&&rr){try{await sendReceipt(rr);await refreshLive();note=' Receipt emailed.'}catch(_){note=' The receipt email did not send.'}}}catch(_){}
+      renderAll();toast('Payment saved.'+note)})();return}
   if(mpUp){if(mpUp.kind==='image')p.proof=mpUp.dataUrl;else p.proofName=mpUp.name}
   D.pays.push(p);addFeed(logx.k,logx.x);if(mail)addFeed('ok',`Emailed a receipt to ${regName(r)} (${code}).`);
   save();closeManual();renderAll();toast('Payment saved.'+(mail?' Receipt emailed.':''));
@@ -2480,7 +2488,7 @@ $('rcptForm').addEventListener('submit',e=>{e.preventDefault();
   const ex={id:uid(),date:$('rcDate').value||TODAY,vendor:v,category:$('rcCat').value,amount:Math.round(a*100)/100,source:rcImg?(rcImg.kind==='pdf'?'Invoice upload':'Receipt photo'):'Typed in',note:$('rcNote').value.trim()};
   const logx={k:'info',x:`Logged a ${money(a)} expense from ${v} under ${catName(ex.category)}${rcImg?' with the receipt attached':''}.`};
   const clear=()=>{['rcVendor','rcAmount','rcNote','rcDate'].forEach(i=>$(i).value='');rcImg=null;$('rcptFile').value='';
-    $('dropTxt').innerHTML='<b>Tap to add a receipt or invoice</b><br><span class="muted small">Photo or PDF</span>';$('rcCat').value=CATS[4];rcHint()};
+    $('dropTxt').innerHTML='<b>Attach a receipt or invoice (optional)</b><br><span class="muted small">Photo or PDF</span>';$('rcCat').value=CATS[4];rcHint()};
   if(LIVE){busy($('rcSave'),'Saving…',async()=>{await api('addExpense',{...ex,receipt:rcImg?rcImg.dataUrl:'',receiptName:rcImg?rcImg.name:''},logx);await refreshLive();clear();renderAll();toast('Receipt added to the ledger.')}).catch(()=>{});return}
   if(rcImg){if(rcImg.kind==='image')ex.img=rcImg.dataUrl;else ex.proofName=rcImg.name}
   D.exps.push(ex);addFeed(logx.k,logx.x);clear();save();renderAll();toast('Receipt added to the ledger.')});
@@ -2502,7 +2510,7 @@ function renderLedger(){
     ['','Total collected (registrations, committee and other money in)',L.gross],
     ['sub','Includes committee contributions',L.contrib],
     ...(L.oRe||L.oSchol?[['sub','Includes other money in (50/50, fundraisers, donations, interest)',L.oRe+L.oSchol]]:[]),
-    ['sub','Less: scholarship money (kept in its own fund)',-L.schol],
+    ['sub','Scholarship donations paid so far (kept separate)',-L.schol],
     ['','Reunion money collected',L.op],
     ['','Starting balance carried over',startBal()],
     ['','Expenses paid',-L.out],
@@ -3054,6 +3062,7 @@ async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||document.hidden|
   if(!$('tab-setup').hidden||setDirty)return;                       // never disturb setup
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // someone is typing
   if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
+  {const hb=$('handoffBox');if(hb&&hb.offsetParent)return;}            // someone is in the middle of asking to host: don't redraw that screen
   if(!force&&Date.now()-autoAt<25000)return;autoBusy=true;autoAt=Date.now();
   const y=window.scrollY;await refreshLive();renderSetup();renderAll(true);window.scrollTo(0,y)}catch(e){}finally{autoBusy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
