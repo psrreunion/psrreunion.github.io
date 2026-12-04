@@ -973,7 +973,7 @@ input[type=date]{cursor:pointer}
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (b)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 4, 2026 (c)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -2086,7 +2086,7 @@ function parseSched(txt){const out=[];let cur=null;
   return out}
 function schedHTML(days){return days.length?`<h2>Reunion weekend</h2>${days.map(d=>`<div class="wk-row">${d.day?`<span class="wk-day">${esc(d.day)}</span>`:'<span></span>'}<div class="wk-items">${d.items.map(t=>`<div>${esc(t)}</div>`).join('')||'<div class="muted">Details coming soon</div>'}</div></div>`).join('')}`:''}
 let previewing=false,pvNow=false;
-function handoffShown(){return LIVE&&!!(D.handoff&&D.handoff.open)&&(previewing||!isAdmin()||prStage==='handoff')}
+function handoffShown(){return LIVE&&!!(D.handoff&&D.handoff.open)&&!previewing&&(!isAdmin()||prStage==='handoff')}   // a host previewing their setup sees their registration page, never the "Get started" box
 function gateReg(){renderExtrasReg();const hb=$('handoffBox'),ho=handoffShown();hb.hidden=!ho;
   if(ho){$('regClosed').hidden=true;$('hotelClosed').hidden=true;$('regWrap').hidden=true;$('ebBanner').innerHTML='';if(!hb.dataset.step)renderHandoff();return}
   const st=regState();
