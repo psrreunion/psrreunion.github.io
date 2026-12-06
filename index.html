@@ -1211,7 +1211,7 @@ const allergyOf=p=>p.allergy!==undefined?p.allergy:(String(p.food||'').split(':'
 function foodRows(all){return FOODS.filter(Boolean).map(f=>{const ps=all.filter(p=>foodKind(p.food)===f),det=f==='Food allergy'?ps.map(p=>allergyOf(p)).filter(Boolean):[];return[f+(det.length?' ('+det.join('; ')+')':''),ps.length]}).filter(x=>x[1]>0)}
 const KEY='psr-hub-demo-v6';
 /* Paste the Google Apps Script web app URL between the quotes to turn on live mode. Empty = demo mode. */
-const API_URL='https://script.google.com/macros/s/AKfycbzTASef4ORM_agnhpPL8pmICfaLBE_KUrqY11McfRjPnM-sxNQzsdcGfDjd5DkTMPbd/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbz5-q4zaGJNI1oMIrp4zfIUwvSTAh0bKuFNYLlNZ6-yOjaNc4yUyD2xNIYdpiHsGhmp/exec';
 const LIVE=!!API_URL;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
