@@ -693,18 +693,19 @@ input[type=date]{cursor:pointer}
 </div></div>
 <div class="adminbar" id="adminBar" hidden><div class="wrap">
   <span><b id="viewName">Host view.</b> Families only see the Register page.</span>
-  <span class="row" style="gap:8px"><a class="btn sm ghost" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Open Sheet</a><button class="btn sm ghost" id="testBtn" type="button" aria-pressed="false">Test mode <span class="sw"><i></i></span> <b>Off</b></button><button class="btn sm ghost" id="refreshBtn" type="button">Refresh</button><button class="btn sm ghost" id="signOut" type="button">Sign out</button></span>
+  <span class="row" style="gap:8px"><a class="btn sm ghost" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Open Sheet</a><button class="btn sm ghost" id="testBtn" type="button" aria-pressed="false">Test mode <span class="sw"><i></i></span> <b>Off</b></button><button class="btn sm ghost" id="refreshBtn" type="button" title="Loads the latest information without deleting or changing your records.">Refresh data</button><button class="btn sm ghost" id="signOut" type="button">Sign out</button></span>
 </div></div>
 
 <nav class="tabs" id="tabsNav" aria-label="Sections"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-tab="home" aria-selected="false">Home</button>
-  <button class="tab" role="tab" data-tab="register" aria-selected="true">Register</button>
+  <button class="tab" role="tab" data-tab="register" aria-selected="true">Register a family member</button>
   <button class="tab" role="tab" data-tab="overview" aria-selected="false">Overview</button>
   <button class="tab" role="tab" data-tab="payments" aria-selected="false">Payments</button>
   <button class="tab" role="tab" data-tab="expenses" aria-selected="false">Expenses</button>
   <button class="tab" role="tab" data-tab="ledger" aria-selected="false">Ledger</button>
   <button class="tab" role="tab" data-tab="checkin" aria-selected="false">Check-in</button>
   <button class="tab" role="tab" data-tab="records" aria-selected="false">Records</button>
+  <button class="tab" role="tab" data-tab="communications" aria-selected="false" hidden>Communications</button>
   <button class="tab" role="tab" data-tab="setup" aria-selected="false">Setup</button>
 </div></nav>
 
@@ -821,7 +822,7 @@ input[type=date]{cursor:pointer}
     <div class="panel go" role="button" tabindex="0" data-go="spent"><div class="panel-head"><div><h2>Budget vs. spent</h2><p class="muted small">Budgets are set in Setup.</p></div></div><div class="bars" id="budgetBars"></div><span class="gohint">See expenses →</span></div>
     <div class="panel"><div class="panel-head"><div><h2>Orders received</h2><p class="muted small">How many of each item families have ordered, so you know what to order from the vendor.</p></div></div><div class="stack" id="orders"></div></div>
   </div>
-  <div class="panel"><div class="panel-head"><div><h2>What the system did by itself</h2><p class="muted small">Every automatic action is listed here, so the hosting committee can see it working.</p></div></div><ul class="feed" id="feed"></ul></div>
+  <div class="panel" id="zeffyPanel" hidden><div class="panel-head"><div><h2>Zeffy integration check</h2><p class="muted small">Read-only preview. No payments or registrations are imported or charged by this check.</p></div><button class="btn sm" id="zeffyCheck" type="button">Check Zeffy connection</button></div><div id="zeffyStatus" role="status" class="small"></div></div><div class="panel" id="activityPanel"><div class="panel-head"><div><h2>What the system did by itself</h2><p class="muted small">Every automatic action is listed here, so the hosting committee can see it working.</p></div></div><ul class="feed" id="feed"></ul></div>
 </section>
 
 <!-- PAYMENTS -->
@@ -837,7 +838,7 @@ input[type=date]{cursor:pointer}
       <div class="fields">
         <label class="f">Amount<input data-money id="mpAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
         <label class="f">Paid by<select id="mpVia"><option>Cash</option><option>Zelle</option><option>Cash App</option><option>Card (Zeffy)</option><option>Check</option><option>Other</option></select></label>
-        <label class="f">Date<input id="mpDate" type="date"></label>
+        <label class="f">Date received<input id="mpDate" type="date"></label><label class="f">Time received (ET, optional)<input id="mpTime" type="time"></label>
       </div>
       <label class="f">Who sent it (if not the household contact)<input id="mpFrom" autocomplete="off" placeholder="Leave blank if it was them"></label>
       <label class="f">Note (optional)<input id="mpNote" autocomplete="off" placeholder="e.g. paid at the door Saturday"></label>
@@ -865,7 +866,7 @@ input[type=date]{cursor:pointer}
       </div>
       <div class="fields">
         <label class="f">Received by<input id="ctTo" autocomplete="off" placeholder="Who got the money"></label>
-        <label class="f">Date<input id="ctDate" type="date"></label>
+        <label class="f">Date received<input id="ctDate" type="date"></label><label class="f">Time received (ET, optional)<input id="ctTime" type="time"></label>
       </div>
       <label class="f">Note (optional)<input id="ctNote" autocomplete="off" placeholder="e.g. passed on to Leon by Cash App"></label>
       <label class="drop" for="ctFile"><span id="ctFileTxt"><b>Add a screenshot (optional)</b><br><span class="muted small">Image or PDF</span></span></label>
@@ -889,7 +890,7 @@ input[type=date]{cursor:pointer}
       <button class="btn sm" type="button" id="dlRegs">Download as Excel</button>
       <div class="filters" id="regFilters">
         <button class="filter" data-f="all" aria-pressed="true">All</button>
-        <button class="filter" data-f="owe" aria-pressed="false">Still owes</button>
+        <button class="filter" data-f="owe" aria-pressed="false">Still owes</button> <button class="filter" data-f="overpaid" aria-pressed="false">Overpaid</button>
         <button class="filter" data-f="paid" aria-pressed="false">Paid</button>
         <button class="filter" data-f="partial" aria-pressed="false">Partial payment</button>
         <button class="filter" data-f="waiting" aria-pressed="false">No payment</button>
@@ -919,7 +920,7 @@ input[type=date]{cursor:pointer}
         </div>
         <div class="fields">
           <label class="f">What was it for?<select id="rcCat"></select><span class="sub note-red" id="rcCatHint" hidden>Bar &amp; restaurant · counts toward $6,000</span></label>
-          <label class="f">Date on the receipt (optional)<input id="rcDate" type="date"></label>
+          <label class="f">Date on the receipt (optional)<input id="rcDate" type="date"></label><label class="f">Time paid (ET, optional)<input id="rcTime" type="time"></label>
         </div>
         <label class="f">Note (optional)<input id="rcNote" placeholder="e.g. snacks for the meet and greet"></label>
         <span class="err" id="rcErr" hidden></span>
@@ -973,17 +974,23 @@ input[type=date]{cursor:pointer}
     <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Conf. #</th><th style="text-align:center">Stop emails</th></tr></thead><tbody id="recContRows"></tbody></table></div>
     <p class="muted small" style="margin-top:10px">If someone asks to stop getting reunion emails, check <b>Stop emails</b> next to their name. They won’t get emails sent to the whole family, like news and reminders. They’ll still get the confirmation and receipt for their own registration. Checked one by mistake? Click it again to uncheck it.</p>
   </div>
-  <div class="panel">
+  <div class="panel" id="mailHistoryPanel">
     <div class="panel-head"><div><h2>Emails sent and received</h2><p class="muted small" id="recMailSub"></p></div>
       <span class="row" style="gap:10px;flex-wrap:wrap"><span class="filters" id="mailFilters"><button class="filter" data-f="all" aria-pressed="true">All</button><button class="filter" data-f="Sent" aria-pressed="false">Sent</button><button class="filter" data-f="Received" aria-pressed="false">Received</button><button class="filter" data-f="Bounced" aria-pressed="false">Didn’t go through</button></span><button class="btn sm" type="button" id="dlEmails">Download as Excel</button></span></div>
     <div class="tw"><table><thead><tr><th>Date</th><th>Time</th><th>Sent or received</th><th>To / From</th><th>Subject</th></tr></thead><tbody id="recMailRows"></tbody></table></div>
   </div>
 </section>
 
+<section role="tabpanel" id="tab-communications" hidden>
+<div class="panel" id="commPanel"><div class="panel-head"><div><h2>Communications</h2><p class="muted small">Send reunion messages through the system email account. Review recipients before sending.</p></div></div>
+<form id="commForm"><div class="grid2"><label class="f">Recipients<select name="mode" id="commMode"><option value="individual">One contact</option><option value="all">All eligible family contacts</option><option value="registered">Registered households</option><option value="paid">Paid in full</option><option value="unpaid">Outstanding balances</option></select></label><label class="f" id="commToWrap">Email<input type="email" name="to" id="commTo" list="commContacts"><datalist id="commContacts"></datalist></label></div>
+<label class="f">Template<select id="commTemplate"><option value="">Blank message</option><option>Save the date</option><option>Reunion announcement</option><option>Hotel information</option><option>Registration deadline</option><option>Itinerary</option></select></label>
+<label class="f">Subject<input name="subject" required maxlength="160"></label><label class="f">Message<textarea name="body" rows="8" required maxlength="20000"></textarea></label><p class="muted small">Opt-outs, duplicate addresses and known failed addresses are excluded from group mail. Practice messages are labeled.</p><button class="btn primary" type="submit">Preview recipients and message</button><p id="commStatus" role="status" class="small"></p></form></div>
+<div class="panel" id="commInbox"><h2>Inbox and message history</h2><p class="muted small">Use Reply on an incoming message to respond directly.</p><div id="commMessages"></div></div></section>
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 5, 2026 (PSR correction candidate 1)</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 6, 2026 (PSR correction candidate 4 — 2026-12-06.03)</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1211,8 +1218,12 @@ const allergyOf=p=>p.allergy!==undefined?p.allergy:(String(p.food||'').split(':'
 function foodRows(all){return FOODS.filter(Boolean).map(f=>{const ps=all.filter(p=>foodKind(p.food)===f),det=f==='Food allergy'?ps.map(p=>allergyOf(p)).filter(Boolean):[];return[f+(det.length?' ('+det.join('; ')+')':''),ps.length]}).filter(x=>x[1]>0)}
 const KEY='psr-hub-demo-v6';
 /* Paste the Google Apps Script web app URL between the quotes to turn on live mode. Empty = demo mode. */
-const API_URL='https://script.google.com/macros/s/AKfycbz5-q4zaGJNI1oMIrp4zfIUwvSTAh0bKuFNYLlNZ6-yOjaNc4yUyD2xNIYdpiHsGhmp/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbzTASef4ORM_agnhpPL8pmICfaLBE_KUrqY11McfRjPnM-sxNQzsdcGfDjd5DkTMPbd/exec';
 const LIVE=!!API_URL;
+const RELEASE_REVISION='2026-12-06.03';let backendVerified=false;
+function verifyBackend(j){if(!j||j.revision!==RELEASE_REVISION)throw new Error('The website is not connected to the matching reunion backend. Contact the host; no new transaction was submitted by this check.');backendVerified=true;return j;}
+async function ensureBackend(){if(!LIVE||backendVerified)return;const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'releaseStatus'})});verifyBackend(await res.json());}
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1325,15 +1336,17 @@ async function setTest(on){if(sessionSwitch||!canLeaveSettings())return;const pr
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 async function api(action,data,log){
   const context=contextKey();let res;
-  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice()||action==='clearPractice',try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
+  if(!['all','public'].includes(action))await ensureBackend();
+  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice()||action==='clearPractice',try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
   catch(e){throw new Error('Could not reach the reunion system. Check your internet connection and try again.')}
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again in a minute.')}
+  verifyBackend(j);
   if(context!==contextKey())throw new Error('That request belonged to a previous session.');
   if(j.auth===false){if(!pendingSettings()&&!sessionSwitch)signOut(true);throw new Error('Please sign in again. Your unsaved changes have not been erased.')}
   if(j.tryEnded){showTryEnded();throw new Error(j.error)}
   if(!j.ok&&(j.testOff||/Test mode is turned off/.test(j.error||''))&&testOn)throw new Error('Test mode is unavailable. No request was retried in Live mode.');
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
-  if(/^(register|addPayment|addExpense|addContribution|updatePayment|updateExpense|delete|updateReg|ciPay|ciAdd|ciSave|ciUndo|ciEmail|setOptOut|importContacts)$/.test(action)){saveEpoch++;ldSeq++;}
+  if(/^(register|addPayment|addExpense|addContribution|updatePayment|correctPayment|correctContribution|resolveOverpayment|correctRegistration|updateExpense|delete|updateReg|ciPay|ciAdd|ciSave|ciUndo|ciEmail|setOptOut|importContacts)$/.test(action)){saveEpoch++;ldSeq++;}
   return j;
 }
 const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':'main'));
@@ -1454,32 +1467,37 @@ const ST={paid:['ok','Paid in full'],partial:['warn','Partial payment'],waiting:
 const regName=r=>`${r.first} ${r.last}`;
 const findReg=c=>D.regs.find(r=>r.code===c);
 
+function receiptDisplay(v){const m=String(v||'').match(/^(\d{2}):(\d{2})$/);return m?`${+m[1]%12||12}:${m[2]} ${+m[1]>=12?'PM':'AM'}`:''}
+function txnDateHTML(r){const actual=receiptDisplay(r.receivedTime),entered=enteredTime(r.created);return esc(nice(r.date))+(actual?`<span class="sub">${actual} ET</span>`:entered?`<span class="sub">Entered ${entered} ET</span>`:'');}
+function makeDialog(title,content){const d=document.createElement('dialog');d.style.cssText='border:1px solid var(--line);border-radius:14px;width:min(680px,94vw);max-height:88vh;padding:20px;color:var(--ink);background:var(--paper,#fff)';d.innerHTML=`<div class="spread"><h2>${esc(title)}</h2><button class="btn sm" type="button" data-dialog-close>Close</button></div><div style="margin-top:14px">${content}</div>`;document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-dialog-close]').onclick=()=>d.close();d.showModal();return d;}
+function showHelperPayments(rows){const totals={};rows.forEach(p=>totals[p.via]=(totals[p.via]||0)+Number(p.amount||0));makeDialog('Payments collected on this device',`<p><b>${money(rows.reduce((n,p)=>n+Number(p.amount||0),0))}</b> total</p><p class="muted small">Only payments saved using this device’s private check-in session appear here. A different device or cleared browser storage has a separate history.</p><p>${Object.entries(totals).map(([k,v])=>esc(k)+': '+money(v)).join(' · ')}</p><div class="tw"><table><thead><tr><th>Date</th><th>Household</th><th>Method</th><th>Amount</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${txnDateHTML(p)}</td><td>${esc(p.household)} · ${esc(p.code)}</td><td>${esc(p.via)}</td><td>${money(p.amount)}</td></tr>`).join('')||'<tr><td colspan="4">No recorded payments on this device.</td></tr>'}</tbody></table></div>`);}
 function enteredTime(x){const m=String(x||'').match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)\b/i);return m?`${+m[1]}:${m[2]} ${m[3].toUpperCase()}`:''}
 function enteredMinutes(x){const m=enteredTime(x).match(/(\d+):(\d+) (AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+(+m[2]):-1}
 function transactionCompare(a,b){return String(a.date||'').localeCompare(String(b.date||''))||enteredMinutes(a.created)-enteredMinutes(b.created)||(+a.id||0)-(+b.id||0)}
 function ledger(){
   const opPaid={},schPaid={};let bal=startBal(),op=0,schol=0,out=0;
-  let contrib=0;
+  let contrib=0,refunds=0,transfers=0;
   let oSchol=0,oRe=0;
   const ev=D.pays.map(p=>({...p,t:'in'})).concat((D.contribs||[]).map(c=>({...c,t:(!c.type||c.type==='Committee contribution')&&!isSchol(c)?'cin':'oin'}))).concat(realExps().map(e=>({...e,t:'out'})))
     .sort(transactionCompare);
   const rows=[];
   ev.forEach(e=>{
     if(e.t==='in'){
+      if(e.method==='Refund'||e.method==='Scholarship allocation'){const a=-Number(e.amount);if(!(a>0))throw Error('Invalid adjustment');bal-=a;const refund=e.method==='Refund';if(refund){refunds+=a;out+=a;}else{transfers+=a;schol+=a;op-=a;oSchol+=a;}rows.push({t:'out',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:e.method+' · '+(e.household||e.from)+' ('+e.code+')',cat:refund?'Refund':'Internal transfer',outA:a,bal,note:e.note||''});return;}
       let o=+e.amount,s=0,credit=0;const r=e.code&&findReg(e.code);
       if(r){const need=regTotal(r)-(+r.donation||0),had=opPaid[e.code]||0;o=Math.min(+e.amount,Math.max(0,need-had));s=Math.min(Math.max(0,+e.amount-o),Math.max(0,(+r.donation||0)-(schPaid[e.code]||0)));schPaid[e.code]=(schPaid[e.code]||0)+s;opPaid[e.code]=had+o;credit=Math.max(0,+e.amount-o-s);o=+e.amount-s}
       bal+=o;op+=o;schol+=s;
-      rows.push({t:'in',date:e.date,created:e.created,desc:r?`${e.via} · ${regName(r)} (${r.code})`:`${e.via} · ${e.from}`,cat:r?'Registration & extras':'Unmatched payment',inA:o,grossIn:o+s,bal,note:[s>0?`${money(s)} went to the scholarship fund`:'',credit>0?`${money(credit)} overpayment – review allocation`:''].filter(Boolean).join(' · ') ,flag:!r});
+      rows.push({t:'in',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:r?`${e.via} · ${e.from||regName(r)}${e.from&&norm(e.from)!==norm(regName(r))?' · Paid for '+regName(r):''} (${r.code})`:`${e.via} · ${e.from}`,cat:r?'Registration & extras':'Unmatched payment',inA:o,grossIn:o+s,bal,note:[s>0?`${money(s)} went to the scholarship fund`:'',credit>0?`${money(credit)} overpayment – review allocation`:''].filter(Boolean).join(' · ') ,flag:!r});
     }else if(e.t==='oin'){const a=+e.amount;
       const d=`${e.via?e.via+' · ':''}${e.type||'Other'}${e.name?' · '+e.name:''}`;
-      if(isSchol(e)){schol+=a;oSchol+=a;rows.push({t:'in',date:e.date,created:e.created,desc:d,cat:'Scholarship fund',inA:0,grossIn:a,bal,note:`${money(a)} went to the scholarship fund`})}
-      else{bal+=a;op+=a;oRe+=a;rows.push({t:'in',date:e.date,created:e.created,desc:d,cat:e.type||'Other money in',inA:a,bal,note:e.note||''})}
-    }else if(e.t==='cin'){bal+=+e.amount;op+=+e.amount;contrib+=+e.amount;rows.push({t:'in',date:e.date,created:e.created,desc:`${e.via} · ${e.name}`,cat:e.type||'Committee contribution',inA:+e.amount,bal,note:e.receivedBy?`Received by ${e.receivedBy}`:''});
-    }else{bal-=+e.amount;out+=+e.amount;rows.push({t:'out',date:e.date,created:e.created,desc:e.vendor+(e.note?` · ${e.note}`:''),cat:catName(e.category),outA:+e.amount,bal,rc:!!(e.receiptUrl||e.img)})}
+      if(isSchol(e)){schol+=a;oSchol+=a;rows.push({t:'in',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:d,cat:'Scholarship fund',inA:0,grossIn:a,bal,note:`${money(a)} went to the scholarship fund`})}
+      else{bal+=a;op+=a;oRe+=a;rows.push({t:'in',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:d,cat:e.type||'Other money in',inA:a,bal,note:e.note||''})}
+    }else if(e.t==='cin'){bal+=+e.amount;op+=+e.amount;contrib+=+e.amount;rows.push({t:'in',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:e.id<0?'Committee contributions (total)':`${e.via} · ${e.name}`,cat:e.type||'Committee contribution',inA:+e.amount,bal,note:e.receivedBy?`Received by ${e.receivedBy}`:''});
+    }else{bal-=+e.amount;out+=+e.amount;rows.push({t:'out',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:e.vendor+(e.note?` · ${e.note}`:''),cat:catName(e.category),outA:+e.amount,bal,rc:!!(e.receiptUrl||e.img)})}
   });
   const owed=D.regs.reduce((s,r)=>s+balOf(r),0);
   const owedOperating=D.regs.reduce((s,r)=>s+Math.max(0,regTotal(r)-(+r.donation||0)-paidFor(r.code)),0);
-  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed,owedOperating};
+  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed,owedOperating,refunds,transfers,available:bal-D.regs.reduce((n,r)=>n+Math.max(0,paidFor(r.code)-regTotal(r)),0)-D.pays.filter(p=>!p.code).reduce((n,p)=>n+Number(p.amount||0),0)};
 }
 
 /* ---------- matching (what the email script does) ---------- */
@@ -1833,9 +1851,9 @@ function dollarize(root){(root||document).querySelectorAll('input[data-money]').
 new MutationObserver(()=>dollarize()).observe(document.querySelector('main'),{childList:true,subtree:true});dollarize();
 /* ---------- Tabs ---------- */
 const PAYQ=(()=>{const m=(location.hash||'').match(/^#pay=([^&]+)(?:&amt=([\d.]+))?/);return m?{code:decodeURIComponent(m[1]),amt:+m[2]||0}:null})();
-const TABS=['home','register','overview','payments','expenses','ledger','checkin','records','setup'];
-function openTab(t){if(t==='checkin'&&LIVE&&(!isAdmin()||CIHELP)){/* helper check-in screen */}else if(!TABS.includes(t)||!isAdmin())t='register';
-  document.body.classList.toggle('ci-only',t==='checkin'&&(!isAdmin()||CIHELP));if(t==='records')renderRecords();
+const TABS=['home','register','overview','payments','expenses','ledger','checkin','records','communications','setup'];
+function openTab(t){if(isReadOnly()&&['register','communications'].includes(t))t='home';if(t==='checkin'&&LIVE&&(!isAdmin()||CIHELP)){/* helper check-in screen */}else if(!TABS.includes(t)||!isAdmin())t='register';
+  document.body.classList.toggle('ci-only',t==='checkin'&&(!isAdmin()||CIHELP));if(t==='records')renderRecords();if(t==='communications')renderCommunications();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   TABS.forEach(x=>$('tab-'+x).hidden=x!==t);try{tabsGate()}catch(e){}if(t==='home')try{renderStartBox()}catch(e){}if(t==='home'||t==='register')showBack(false);if(t==='checkin')renderCheckin();
   if(!PAYQ&&!CIHELP&&!PRPUB)try{history.replaceState(null,'','#'+t)}catch(e){}
@@ -1879,7 +1897,7 @@ function renderHotel(){const S=D.S,c=$('hotelCard');
 function caterSpent(){return D.exps.filter(e=>e.category==='Hotel catering & bar').reduce((s,e)=>s+(+e.amount),0)}
 function guestSpent(){return D.exps.filter(e=>e.category===GUEST).reduce((s,e)=>s+(+e.amount),0)}
 function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=depPSR;
-  $('commit').hidden=!min&&!dep;if(!min&&!dep)return;
+  $('commit').hidden=false;
   const f=(1+(+S.serviceCharge||0)/100)*(1+(+S.salesTax||0)/100);
   const depPaid=D.exps.filter(e=>e.category==='Venue & deposits').reduce((s,e)=>s+(+e.amount),0);
   // When the deposit counts toward catering, count the greater of deposit funding or actual deposit paid, capped at the deposit amount.
@@ -1894,15 +1912,15 @@ function renderCommit(){const S=D.S,min=+S.caterMin||0,depPSR=+S.depPSR||0,dep=d
   const depLeft=Math.max(0,dep-depPaid);
   const taxNote=(+S.serviceCharge||0)||(+S.salesTax||0)?`<br>Includes the ${+S.serviceCharge||0}% service charge and ${+S.salesTax||0}% tax.`:'';
   $('commit').innerHTML=`<div class="panel-head"><div><h2>Venue and catering costs</h2></div>
-    <span class="chip ${still<=0?'ok':'warn'}">${still<=0?(depCount>0||guestCredit>0?'Covered':'Covered by registrations'):money0(still)+' still needed'}</span></div>
+    <span class="chip ${still<=0?'ok':'warn'}">${!min?'Not yet configured':still<=0?(depCount>0||guestCredit>0?'Covered':'Covered by registrations'):money0(still)+' still needed'}</span></div>
   <div class="kpis two" style="margin-bottom:16px">
     ${min?`<div class="kpi"><div class="l">Catering</div><div class="v">${money(need)}</div><div class="h">
-      Registration fees collected: <b>${money(foodIn)}</b><br><span class="muted small">Payments received toward registration fees first. T-shirts, extras, unpaid balances and donations aren’t counted here.</span><br>
-      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`, about ${more} additional fully paying ${more===1?'person':'people'}`:''}`:(depCount>0||guestCredit>0?'<b style="color:var(--ok)">Covered ✓</b>':'<b style="color:var(--ok)">Covered by registrations ✓</b>')}<br>
-      Raised toward catering so far: <b>${money0(counted)}</b> of ${money0(need)}${depCount>0?' (includes deposit funding once, per Setup)':''}${guestCredit>0?' (includes '+money(guestCredit)+' in direct guest spending)':''}${taxNote}</div></div>`:''}
+      Registration fees collected: <b>${money(foodIn)}</b><br>
+      ${still>0?`Still needed: <b style="color:var(--red)">${money(still)}</b>${avg?`. About ${more} more ${more===1?'person needs':'people need'} to pay the estimated ${money(avg)} average registration fee to cover catering`:''}`:(depCount>0||guestCredit>0?'<b style="color:var(--ok)">Covered ✓</b>':'<b style="color:var(--ok)">Covered by registrations ✓</b>')}<br>
+      ${depCount>0?'Includes '+money(depCount)+' of deposit funding. ':''}${guestCredit>0?'Includes '+money(guestCredit)+' of direct guest spending. ':''}${taxNote}</div></div>`:'<div class="kpi"><div class="l">Catering</div><div class="h">Not yet configured</div></div>'}
     ${dep?`<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="v">${money(dep)}</div><div class="h">
-      ${raised>=dep||depPaid>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} · <b style="color:var(--red)">${money0(dep-raised)} still to raise</b>`}<br>
-      ${depPaid>=dep?'<b style="color:var(--ok)">Paid to the hotel ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid to the hotel`:'Not paid to the hotel yet'}</div></div>`:''}
+      ${raised>=dep?'<span style="color:var(--ok)">Committee has raised it ✓</span>':`Committee has raised ${money0(raised)} · <b style="color:var(--red)">${money0(dep-raised)} still to raise</b>`}<br>
+      ${depPaid>=dep?'<b style="color:var(--ok)">Paid to the hotel ✓</b>':depPaid>0?`${money0(depPaid)} of ${money0(dep)} paid to the hotel`:'Not paid to the hotel yet'}</div></div>`:'<div class="kpi"><div class="l">Hotel/venue deposit</div><div class="h">Not yet configured</div></div>'}
   </div>
   <div class="track" style="margin-bottom:16px"><i class="${left<=0?'':'g2'}" style="width:${pct}%"></i></div>
   <div class="tw"><table class="ctable"><thead><tr><th>If this many come</th><th class="r">Cost per person</th><th class="r">With service + tax</th></tr></thead><tbody>
@@ -2046,7 +2064,7 @@ function showReview(r){const L=regLines(r),t=regTotal(r);
   window.scrollTo({top:0});
 }
 const zeffyEmbed=u=>String(u).replace(/zeffy\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?(?!embed\/)/,'zeffy.com/embed/');
-function payBlock(t){
+function payBlock(t){if(inPractice()||isTest()||PRPUB)return `<div class="tip"><b>Practice only.</b> Do not submit an actual Zeffy payment. Use Add manual payment in the host view to simulate payment.</div>`;
   const u=D.S.zeffyUrl,ok=/^https:\/\/(www\.)?zeffy\.com\//i.test(u||'');
   if(!ok)return`<div class="paysoon"><b>Online payment opens soon.</b><p class="small" style="margin-top:4px">Your spot is saved. We'll email you as soon as you can pay online.</p></div>`;
   return`<div class="paycard">
@@ -2305,7 +2323,7 @@ function reportHTML(){
   S.addons.forEach(a=>{const n=a.sized?sum(D.regs,r=>SIZES.reduce((s,k)=>s+(+r.shirts?.[k]||0),0)):sum(D.regs,r=>r.addons?.[a.id]);if(n)items.push([a.label,n,n*(+a.price||0)])});
   const don=D.regs.filter(r=>+r.donation>0);if(don.length)items.push(['Scholarship donations (with registration)',don.length,sum(don,r=>r.donation)]);
   const ordered=sum(D.regs,regTotal),adjustment=Math.round((ordered-sum(items,x=>x[2]))*100)/100;if(adjustment)items.push(['Recorded total adjustment (prices changed after registration)','',adjustment]);
-  const paidFam=sum(D.pays.filter(p=>p.code),p=>p.amount),unmatched=sum(D.pays.filter(p=>!p.code),p=>p.amount);
+  const paidFam=sum(D.pays.filter(p=>p.code&&+p.amount>0),p=>p.amount),unmatched=sum(D.pays.filter(p=>!p.code),p=>p.amount);
   const others=(D.contribs||[]).filter(c=>!v||(c.type&&c.type!=='Committee contribution'));const byType={};others.forEach(c=>{const k=(c.type||'Committee contribution')+(isSchol(c)?' (scholarship fund)':'');byType[k]=byType[k]||[0,0];byType[k][0]++;byType[k][1]+=+c.amount||0});
   // 2. expenses by category
   const totOut=Lg.out||0;const cats=CATS.map(c=>{const sp=sum(D.exps.filter(x=>x.category===c),x=>x.amount),b=+S.budgets[c]||0;return[catName(c),b,sp]}).filter(x=>x[1]||x[2]);
@@ -2338,14 +2356,14 @@ function reportHTML(){
   table.fx{table-layout:fixed}td.m,th.m{padding-right:8px}.rcpt{font-size:10.5px;color:#1c5a34;font-weight:bold}tfoot td{font-weight:bold;border-top:2px solid #1c5a34;border-bottom:0}
   tr.sum td{font-weight:bold;border-top:2px solid #1c5a34}tr.big td{font-weight:bold;font-size:14px;background:#eef5ef}tr.sub td{color:#5b6660;padding-left:18px}
   .over{color:#a3252b;font-weight:bold}.small{font-size:11px;color:#5b6660}.led td{font-size:11.5px}.led th.m{text-align:center}tfoot td:nth-child(3){text-align:right}
-  tr,.k,.rc{break-inside:avoid}.pb{break-before:page}
+  tr,.k,.rc{break-inside:avoid}.pb{break-before:page}thead{display:table-header-group}tfoot{display:table-row-group}
   .rcs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rc{border:1px solid #dfe4de;border-radius:10px;padding:10px}.rc img{width:100%;max-height:420px;object-fit:contain;display:block;margin-top:8px;background:#fafafa}
   .ft{margin-top:26px;padding-top:10px;border-top:1px solid #dfe4de;color:#5b6660;font-size:10.5px;display:flex;justify-content:space-between}
   .test{background:#fde8e8;color:#7a1414;border-radius:6px;padding:6px 10px;margin-top:10px;font-size:11.5px}</style></head><body>
   <div class="hd"><div><div class="ey">Financial report</div><div class="t">${e(title)}</div><div class="sub">${[S.when,S.hotelName,hostLine(S.host)].filter(Boolean).map(e).join(' · ')}</div></div><div class="asof">As of<b>${today}</b></div></div>
-  ${isTest()?'<div class="test"><b>TEST DATA:</b> practice records, not real numbers.</div>':''}
+  ${isTest()||inPractice()?'<div class="test"><b>SAMPLE REPORT:</b> '+(isTest()?'TEST':'PRACTICE')+' records, not real numbers.</div>':''}
   <div class="note">This report is for family and reunion planning. It is not an audited financial statement. It shows what was recorded in the reunion system on the date it was printed, and it may change if more information comes in.</div>
-  <div class="ks">${box('Money collected',money(Lg.gross),'Registrations and other money in')}${box('Expenses paid',money(Lg.out),`${exps.length} expenses`)}${box('Reunion balance',money(endNow),'Starting balance + collected − spent')}${box('Final balance (when all is paid)',money(proj),`Includes ${money(Lg.owedOperating)} still owed to the reunion`)}</div>
+  <div class="ks">${box('Money collected',money(Lg.gross),'Registrations and other money in')}${box('Expenses paid',money(Lg.out),`${exps.length} expenses`)}${box('Reunion balance',money(endNow),'Available after reserving unmatched and overpaid money: '+money(Lg.available))}${box('Final balance (when all is paid)',money(proj),`Includes ${money(Lg.owedOperating)} still owed to the reunion`)}</div>
 
   ${H('Money in')}
   <h3>What families signed up for</h3>
@@ -2357,18 +2375,18 @@ function reportHTML(){
   ${cats.length?T(['Category','Budget','Spent','% of total spent','Left'],cats.map(([c,b,sp])=>[e(c),money(b),money(sp),totOut?Math.round(sp/totOut*1000)/10+'%':'—',b&&sp>b?`<span class="over">${money(sp-b)} over</span>`:money(b-sp)]),['Total',money(sum(cats,x=>x[1])),money(sum(cats,x=>x[2])),totOut?'100%':'—',money(sum(cats,x=>x[1]-x[2]))],'lmmcm',['32%','17%','17%','16%','18%']):'<p class="small">No expenses or budget yet.</p>'}
 
   ${H('Reunion balance, start to finish')}
-  <table><tbody>${R('Starting balance',money(start))}${R('Plus: reunion money received (not counting scholarship money)',money(opIn))}${R('Less: expenses paid',money(-Lg.out))}${R('Reunion balance',money(endNow),'sum')}${R('Still owed to the reunion (excluding scholarship)',money(Lg.owedOperating))}${R('Final balance (when all is paid)',money(proj),'big')}${R('Money gained or lost this reunion',(proj-start<0?'−':'+')+money(Math.abs(proj-start)).replace('−',''),'sub')}</tbody></table>
+  <table><tbody>${R('Starting balance',money(start))}${R('Plus: reunion money received (not counting scholarship money)',money(opIn))}${R('Less: expenses paid',money(-(Lg.out-Lg.refunds)))}${Lg.refunds?R('Less: refunds recorded',money(-Lg.refunds)):''}${Lg.transfers?R('Includes internal scholarship transfers',money(Lg.transfers)):''}${R('Reunion balance',money(endNow),'sum')}${R('Still owed to the reunion (excluding scholarship)',money(Lg.owedOperating))}${R('Final balance (when all is paid)',money(proj),'big')}${R('Money gained or lost this reunion',(proj-start<0?'−':'+')+money(Math.abs(proj-start)).replace('−',''),'sub')}</tbody></table>
 
   ${H('Scholarship fund')}
   <table><tbody>${R('Starting balance',money(schStart))}${R('Plus: donations received with registrations',money(schDon))}${Lg.oSchol?R('Plus: other money for the scholarship fund (for example, interest)',money(Lg.oSchol)):''}${R('Scholarship fund balance',money(schStart+Lg.schol),'sum')}</tbody></table>
   <p class="small" style="margin-top:6px">Scholarship money is kept separate from the reunion money.</p>
 
-  <div style="break-inside:avoid">${H('Who came')}
+  <div style="break-inside:avoid">${H("Who's registered")}
   <div class="two"><div>${T(['Age group','People'],groups,['Total',all.length],'lc',['70%','30%'])}<p class="small" style="margin-top:6px">${D.regs.length} households registered${ci.total?` · ${ci.total} people checked in (${ci.Friday} Friday, ${ci.Saturday} Saturday${ci.walkins?`, including ${ci.walkins} walk-ins`:''})`:''}.</p></div>
   <div>${shirts.length?T(['T-shirt size','Count'],shirts,['Total',sum(shirts,x=>x[1])],'lc',['70%','30%']):''}${extras.length?'<div style="height:10px"></div>'+T(['Extras','Count'],extras.map(x=>[e(x[0]),x[1]]),null,'lc',['70%','30%']):''}${foods.length?'<div style="height:10px"></div>'+T(['Food needs','People'],foods,null,'lc',['70%','30%']):''}${!shirts.length&&!extras.length&&!foods.length?'<p class="small">No orders yet.</p>':''}</div></div></div>
 
   <div class="pb"></div>${H('The ledger: every dollar in and out')}
-  <div class="led">${T(['Date','Description','Category','In','Out','Balance'],[[ '','Starting balance','','','',money(start)]].concat(Lg.rows.map(r=>[e(nice(r.date))+(enteredTime(r.created)?`<div class="small">${e(enteredTime(r.created))} ET</div>`:''),e(r.desc)+(r.note?`<div class="small">${e(r.note)}</div>`:'')+(r.t==='out'?`<div class="${r.rc?'rcpt':'small'}">${r.rc?'Receipt attached':'No receipt'}</div>`:''),r.flag?'Unmatched':e(r.cat),r.inA?money(r.inA):'',r.outA!=null?money(r.outA):'',money(r.bal)])),['','','Total',money(Lg.op),money(sum(Lg.rows,r=>r.outA||0)),money(endNow)],'lllmmm',['12%','36%','16%','12%','12%','12%'])}</div>
+  <div class="led">${T(['Date','Description','Category','In','Out','Balance'],[[ '','Starting balance','','','',money(start)]].concat(Lg.rows.map(r=>[txnDateHTML(r),e(r.desc)+(r.note?`<div class="small">${e(r.note)}</div>`:'')+(r.t==='out'?`<div class="${r.rc?'rcpt':'small'}">${r.rc?'Receipt attached':'No receipt'}</div>`:''),r.flag?'Unmatched':e(r.cat),r.inA?money(r.inA):'',r.outA!=null?money(r.outA):'',money(r.bal)])),['','','Total',money(Lg.op),money(sum(Lg.rows,r=>r.outA||0)),money(endNow)],'lllmmm',['12%','36%','16%','12%','12%','12%'])}</div>
   <p class="small" style="margin-top:6px">Scholarship money is noted on its line but kept in its own fund, so it isn’t counted in the In column.</p>
 
   ${rcpts.length?`<div class="pb"></div>${H('Receipts')}<div class="rcs">${rcpts.map(x=>{const id=driveId(x.receiptUrl),src=x.img||(id?'https://drive.google.com/thumbnail?id='+id+'&sz=w1200':'');
@@ -2395,7 +2413,7 @@ function renderOverview(){
   $('kpis').innerHTML=[
     ['hl','Reunion balance',money(Lg.end),'Starting balance + collected − spent','ledger','See the ledger'],
     ['','Collected',money(Lg.gross),`Includes ${money(Lg.contrib)} from the hosting committee`,'collected','See money in'],
-    ['','Spent',money(Lg.out),`${realExps().length} expenses logged`,'spent','See expenses'],
+    ['','Spent',money(Lg.out),`${realExps().length} expenses logged${Lg.refunds?' · includes '+money(Lg.refunds)+' refunds':''}`,'spent','See expenses'],
     ['','Still owed',money(Lg.owed),(n=>`${n} ${n===1?'household':'households'} with a balance`)(D.regs.filter(r=>statusOf(r)!=='paid').length),'owed','See who owes'],
     ['','Scholarship fund',money(schFund),`${money(Lg.schol)} donated this year`,'ledger','See the ledger']
   ].map(([c,l,v,h,go,t])=>`<div class="kpi go ${c}" role="button" tabindex="0" data-go="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div><span class="gohint">${t} →</span></div>`).join('');
@@ -2419,19 +2437,19 @@ let regFilter='all';
 function putSaved(list,entry){if(!entry)return;const i=list.findIndex(x=>String(x.id)===String(entry.id));if(i>=0)list[i]=entry;else list.push(entry);}
 function renderPayments(){
   const qv=norm($('regSearch').value),qc=$('regSearch').value.trim().toUpperCase().replace(/\s/g,'');
-  const rows=D.regs.slice().reverse().filter(r=>regFilter==='all'||(regFilter==='owe'?statusOf(r)!=='paid':statusOf(r)===regFilter)).filter(r=>!qc||r.code.includes(qc)||norm([regName(r),r.email,r.payer||'',...r.people.map(x=>x.name)].join(' ')).includes(qv));
+  const rows=D.regs.slice().reverse().filter(r=>regFilter==='all'||(regFilter==='owe'?statusOf(r)!=='paid':regFilter==='overpaid'?paidFor(r.code)-regTotal(r)>0.005:statusOf(r)===regFilter)).filter(r=>!qc||r.code.includes(qc)||norm([regName(r),r.email,r.payer||'',...r.people.map(x=>x.name)].join(' ')).includes(qv));
   $('regCountSub').textContent=`${D.regs.length} households registered.`;
   $('regRows').innerHTML=rows.map(r=>{const s=statusOf(r),t=regTotal(r),p=paidFor(r.code);
     return`<tr><td class="mono">${r.code}</td><td>${esc(regName(r))}<span class="sub">${r.people.length} ${r.people.length===1?'person':'people'} · ${esc(r.people.map(x=>x.name.split(' ')[0]).join(', '))}</span></td>
-    <td class="num">${money(t)}</td><td class="num">${money(p)}</td><td class="num">${money(Math.max(0,t-p))}${p-t>0.005?`<span class="sub">${money(p-t)} overpaid</span>`:''}</td><td><span class="chip ${ST[s][0]}">${ST[s][1]}</span></td><td>${isReadOnly()?'':`<button class="btn sm" type="button" data-resend="${r.code}">Resend receipt</button>`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No households match.</td></tr>';
+    <td class="num">${money(t)}</td><td class="num">${money(p)}</td><td class="num">${money(Math.max(0,t-p))}${p-t>0.005?`<span class="sub overtxt">${money(p-t)} overpaid</span>`:''}</td><td><span class="chip ${ST[s][0]}">${ST[s][1]}</span></td><td>${isReadOnly()?'':`<button class="btn sm" type="button" data-resend="${r.code}">Resend receipt</button> ${LIVE?`<button class="btn sm" data-reg-edit="${esc(r.code)}">Edit registration</button>${p-t>0.005?` <button class="btn sm" data-resolve="${esc(r.code)}">Resolve overpayment</button>`:''}`:''}`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No households match.</td></tr>';
   $('payRows').innerHTML=D.pays.slice().reverse().map(p=>{const r=p.code&&findReg(p.code);
-    return`<tr><td>${nice(p.date)}</td><td>${esc(p.from)}<span class="sub">${esc(p.via)}</span></td><td class="small">${esc(p.note||p.memo)||'<span class="muted">—</span>'}${proofCell(p)}</td>
+    return`<tr><td>${txnDateHTML(p)}</td><td>${esc(p.from)}<span class="sub">${esc(p.via)}</span></td><td class="small">${esc(p.note||p.memo)||'<span class="muted">—</span>'}${proofCell(p)}</td>
     <td>${r?`${esc(regName(r))} <span class="sub mono">${r.code}</span>`:'<span class="chip warn">Needs a look</span>'}</td>
-    <td>${p.method?`<span class="chip plain">${esc(p.method)}</span>`:''}</td><td class="num in">${money(p.amount)}</td><td>${!isReadOnly()&&(p.method==='Manual entry'||LIVE)?delBtn('pays',p.id):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No payments yet.</td></tr>';
+    <td>${p.method?`<span class="chip plain">${esc(p.method)}</span>`:''}</td><td class="num in">${money(p.amount)}</td><td>${!isReadOnly()&&p.method==='Manual entry'?editTxnBtn('pays',p.id):''}${!isReadOnly()&&!p.externalId&&!['Refund','Scholarship allocation'].includes(p.method)&&(p.method==='Manual entry'||LIVE)?delBtn('pays',p.id):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No payments yet.</td></tr>';
   const ct=D.contribs||[],ctot=ct.reduce((s,c)=>s+(+c.amount),0);
   $('ctSub').textContent=(ct.length?`${ct.length} ${ct.length===1?'entry':'entries'} · ${money(ctot)} total. `:'')+'Money given outside of registration, like donations from people not registering, committee contributions, a 50/50 drawing or a fundraiser.';
-  $('ctRows').innerHTML=ct.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).map(c=>`<tr><td>${nice(c.date)}</td><td>${esc(c.type||'Committee contribution')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}${proofCell(c)}</td><td>${esc(c.name||'')}${c.receivedBy?`<span class="sub">Received by ${esc(c.receivedBy)}</span>`:''}</td>
-    <td>${isSchol(c)?'Scholarship fund':'Reunion money'}</td><td><span class="chip plain">${esc(c.via||'')}</span></td><td class="num in">${money(c.amount)}</td><td>${isReadOnly()?'':delBtn('contribs',c.id)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nothing recorded yet.</td></tr>';
+  $('ctRows').innerHTML=ct.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).map(c=>`<tr><td>${txnDateHTML(c)}</td><td>${esc(c.type||'Committee contribution')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}${proofCell(c)}</td><td>${esc(c.name||'')}${c.receivedBy?`<span class="sub">Received by ${esc(c.receivedBy)}</span>`:''}</td>
+    <td>${isSchol(c)?'Scholarship fund':'Reunion money'}</td><td><span class="chip plain">${esc(c.via||'')}</span></td><td class="num in">${money(c.amount)}</td><td>${isReadOnly()?'':editTxnBtn('contribs',c.id)+delBtn('contribs',c.id)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nothing recorded yet.</td></tr>';
   fillMpReg();
   const un=isReadOnly()?[]:D.pays.filter(p=>!p.code);
   $('reviewBox').innerHTML=un.length?`<div class="review"><div><h3>Needs a look (${un.length})</h3><p class="small">The system couldn't tell who sent these, so it set them aside instead of guessing. Pick the household and it's done.</p></div>
@@ -2509,7 +2527,7 @@ $('runPay').addEventListener('click',()=>{
 /* ---------- Manual payment ---------- */
 let mpUp=null,ctUp=null;
 function fillMpReg(sel){const el=$('mpReg'),cur=sel||el.value;
-  el.innerHTML='<option value="">Choose household…</option>'+D.regs.slice().sort((a,b)=>regName(a).localeCompare(regName(b))).map(r=>`<option value="${r.code}"${r.code===cur?' selected':''}>${esc(regName(r))} · ${r.code} (owes ${money(balOf(r))})</option>`).join('')}
+  el.innerHTML='<option value="">Choose household…</option><option value="__unmatched">Not matched yet</option>'+D.regs.slice().sort((a,b)=>regName(a).localeCompare(regName(b))).map(r=>`<option value="${r.code}"${r.code===cur?' selected':''}>${esc(regName(r))} · ${r.code} (owes ${money(balOf(r))})</option>`).join('')}
 function openManual(code){const f=$('mpForm');f.hidden=false;$('mpOpen').hidden=true;fillMpReg(code);$('mpDate').value=TODAY;$('mpErr').hidden=true;
   setTimeout(()=>(code?$('mpAmt'):$('mpReg')).focus(),50)}
 function closeManual(){$('mpForm').reset();$('mpForm').hidden=true;$('mpOpen').hidden=false;mpUp=null;$('mpFileTxt').innerHTML='<b>Add a screenshot or photo (optional)</b><br><span class="muted small">Zelle or Cash App screenshot, check photo, or PDF</span>'}
@@ -2524,14 +2542,15 @@ async function pickFile(input,txtId,setter){const f=input.files[0];if(!f)return;
 $('mpFile').addEventListener('change',e=>pickFile(e.target,'mpFileTxt',u=>mpUp=u));
 $('ctFile').addEventListener('change',e=>pickFile(e.target,'ctFileTxt',u=>ctUp=u));
 $('mpForm').addEventListener('submit',e=>{e.preventDefault();
-  const code=$('mpReg').value,a=Math.round(parseFloat($('mpAmt').value)*100)/100,er=$('mpErr'),r=findReg(code);
-  if(!r){er.textContent='Choose the household this payment is for.';er.hidden=false;return}
+  const selected=$('mpReg').value,code=selected==='__unmatched'?'':selected,a=Math.round(parseFloat($('mpAmt').value)*100)/100,er=$('mpErr'),r=findReg(code);
+  if(!r&&selected!=='__unmatched'){er.textContent='Choose a household or Not matched yet.';er.hidden=false;return}
+  if(!r&&!$('mpFrom').value.trim()){er.textContent='Enter who sent the unmatched payment.';er.hidden=false;return}
   if(!(a>0)){er.textContent='Enter the amount they paid.';er.hidden=false;return}
   er.hidden=true;
-  const via=$('mpVia').value,p={id:uid(),date:$('mpDate').value||TODAY,from:$('mpFrom').value.trim()||regName(r),via,memo:'',amount:a,code,method:'Manual entry',note:$('mpNote').value.trim()};
-  const mail=$('mpEmail').checked,logx={k:'ok',x:`Recorded a ${money(a)} ${via} payment for ${regName(r)} (${code}) by hand${mpUp?' with a screenshot':''}.`};
+  const via=$('mpVia').value,p={id:uid(),date:$('mpDate').value||TODAY,receivedTime:$('mpTime').value,from:$('mpFrom').value.trim()||(r?regName(r):''),via,memo:'',amount:a,code,method:'Manual entry',note:$('mpNote').value.trim()};
+  const mail=!!r&&$('mpEmail').checked,logx={k:'ok',x:`Recorded a ${money(a)} ${via} payment ${r?'for '+regName(r)+' ('+code+')':'as unmatched'} by hand${mpUp?' with a screenshot':''}.`};
   if(LIVE){   // close the form right away and finish saving in the background
-    const body={...p,total:regTotal(r),takenBy:'Committee',proof:mpUp?mpUp.dataUrl:'',proofName:mpUp?mpUp.name:''};
+    const body={...p,total:r?regTotal(r):0,takenBy:'Committee',proof:mpUp?mpUp.dataUrl:'',proofName:mpUp?mpUp.name:''};
     closeManual();toast('Saving the payment…');
     (async()=>{const ctx=contextKey();let j;try{j=await api('addPayment',body,logx)}catch(err){if(ctx===contextKey())toast('Payment could not be confirmed. Refresh and check before recording it again.');return}
       if(ctx!==contextKey())return;putSaved(D.pays,j.payment);renderAll();toast('Payment saved.');
@@ -2552,13 +2571,27 @@ $('ctForm').addEventListener('submit',e=>{e.preventDefault();
   if(!name&&$('ctType').value==='Committee contribution'){er.textContent='Enter who the contribution is from.';er.hidden=false;return}
   if(!(a>0)){er.textContent='Enter the amount.';er.hidden=false;return}
   er.hidden=true;
-  const c={id:uid(),date:$('ctDate').value||TODAY,type:$('ctType').value,name,amount:a,fund:$('ctFund').value,via:$('ctVia').value,receivedBy:$('ctTo').value.trim(),note:$('ctNote').value.trim()};
+  const c={id:uid(),date:$('ctDate').value||TODAY,receivedTime:$('ctTime').value,type:$('ctType').value,name,amount:a,fund:$('ctFund').value,via:$('ctVia').value,receivedBy:$('ctTo').value.trim(),note:$('ctNote').value.trim()};
   const logx={k:'ok',x:`Recorded ${money(a)}: ${c.type.toLowerCase()}${name?' from '+name:''} (${c.via})${c.fund==='scholarship'?', for the scholarship fund':''}.`};
   if(LIVE){busy($('ctSave'),'Saving…',async()=>{const j=await api('addContribution',{...c,proof:ctUp?ctUp.dataUrl:'',proofName:ctUp?ctUp.name:''},logx);putSaved(D.contribs,j.contribution);closeCt();renderAll();toast('Saved.');autoRefresh(true)}).catch(()=>{});return}
   if(ctUp){if(ctUp.kind==='image')c.proof=ctUp.dataUrl;else c.proofName=ctUp.name}c.fund=c.fund==='scholarship'?'Scholarship fund':'Reunion money';
   D.contribs.push(c);addFeed(logx.k,logx.x);save();closeCt();renderAll();toast('Saved.');
 });
 const isSchol=o=>/scholar/i.test(o.fund||'');
+function editTxnBtn(kind,id){return `<button class="btn sm" type="button" data-correct="${kind}:${id}">Edit</button> `;}
+function editTxn(kind,id){
+  if(isReadOnly()||!LIVE)return;const old=(D[kind]||[]).find(x=>String(x.id)===String(id));if(!old)return;
+  const pay=kind==='pays';if(pay&&old.method!=='Manual entry')return;
+  const dlg=document.createElement('dialog');dlg.className='panel';dlg.style.cssText='width:min(94vw,540px);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px';
+  const field=(k,label,value,type='text')=>`<label class="f">${label}<input name="${k}" type="${type}" value="${esc(value||'')}" ${type==='number'?'min="0.01" step="0.01" required':''}></label>`;
+  const select=(k,label,values,value)=>`<label class="f">${label}<select name="${k}">${values.map(v=>`<option ${v===value?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`;
+  dlg.innerHTML=`<form><h2>Edit ${pay?'manual payment':'other money in'}</h2><p class="muted small">Correct this existing transaction. The previous values are retained in the activity log. This does not issue a refund or move money.</p>${field('date','Date received',old.date,'date')}${field('receivedTime','Time received (ET, optional)',old.receivedTime,'time')}${field('amount','Amount',old.amount,'number')}${field(pay?'from':'name',pay?'Payer':'Contributor',pay?old.from:old.name)}${field('via','Payment method',old.via)}${pay?`<label class="f">Household<select name="code"><option value="">Unmatched — review later</option>${D.regs.map(r=>`<option value="${esc(r.code)}" ${r.code===old.code?'selected':''}>${esc(regName(r))} · ${esc(r.code)}</option>`).join('')}</select></label>`:select('type','Category',['Committee contribution','50/50 drawing','Fundraiser','Donation','Bank interest','Other'],old.type||'Committee contribution')+select('fund','Fund',['Reunion money','Scholarship fund'],isSchol(old)?'Scholarship fund':'Reunion money')+field('receivedBy','Received by',old.receivedBy)}${field('note','Notes',old.note)}<label class="f">Reason for correction<input name="reason" required></label><p class="small overtxt" role="alert"></p><div class="row"><button type="submit" class="btn primary">Save correction</button><button type="button" class="btn" data-cancel>Cancel</button></div></form>`;
+  document.body.appendChild(dlg);dlg.addEventListener('close',()=>dlg.remove());dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
+  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type=submit]');if(btn.disabled)return;const d=Object.fromEntries(new FormData(form));d.id=old.id;d.expected=JSON.stringify([old.date,old.amount,old.code||'',old.from||old.name||'',old.via||'',old.note||'',old.type||'',old.fund||'',old.receivedBy||'',old.receivedTime||'']);btn.disabled=true;try{await api(pay?'correctPayment':'correctContribution',d);dlg.close();try{await refreshLive();renderAll();toast('Correction saved.')}catch(_){toast('Correction saved. Refresh data to see the latest records.')}}catch(err){form.querySelector('[role=alert]').textContent=err.message;btn.disabled=false;}};
+  dlg.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-correct]');if(b){const [k,id]=b.dataset.correct.split(':');editTxn(k,id);}});
+
 /* ---------- Remove entries (two taps) ---------- */
 const SHEET={pays:'Payments',exps:'Expenses',contribs:'Other Money In'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');
@@ -2622,14 +2655,14 @@ function renderLedger(){
     ['sub','Scholarship donations paid so far (kept separate)',-L.schol],
     ['','Reunion money collected',L.op],
     ['','Starting balance carried over',startBal()],
-    ['','Expenses paid',-L.out],
-    ['sum','Reunion balance now',L.end],
+    ['','Expenses paid',-(L.out-L.refunds)],...(L.refunds?[['','Refunds recorded',-L.refunds]]:[]),
+    ['sum','Reunion balance now',L.end],['sub','Available after reserving overpayments and unmatched payments',L.available],
     ['sub','Still owed by registered households',L.owed],
     ['sum','Projected reunion balance (excludes scholarship amounts)',L.end+L.owedOperating],
     ['sub','Scholarship fund balance',startSchol()+L.schol]
   ].map(([c,l,v])=>`<tr class="${c}"><td>${l}</td><td class="num">${money(v)}</td></tr>`).join('');
   const rows=L.rows.filter(r=>ledFilter==='all'||r.t===ledFilter).slice().reverse();
-  $('ledRows').innerHTML=rows.map(r=>`<tr><td>${nice(r.date)}${enteredTime(r.created)?`<span class="sub">${esc(enteredTime(r.created))} ET</span>`:''}</td><td>${esc(r.desc)}${r.note?`<span class="sub">${esc(r.note)}</span>`:''}</td>
+  $('ledRows').innerHTML=rows.map(r=>`<tr><td>${txnDateHTML(r)}</td><td>${esc(r.desc)}${r.note?`<span class="sub">${esc(r.note)}</span>`:''}</td>
     <td>${r.flag?'<span class="chip warn">Unmatched</span>':esc(r.cat)}</td><td class="num in">${r.inA?money(r.inA):''}</td><td class="num out">${r.outA!=null?money(r.outA):''}</td><td class="num">${money(r.bal)}</td></tr>`).join('')
     +(ledFilter==='all'?`<tr class="start"><td></td><td>Starting balance</td><td>Carried over from 2026</td><td></td><td></td><td class="num">${money(startBal())}</td></tr>`:'');
 }
@@ -2647,7 +2680,7 @@ function alertList(){return String(D.S.alertEmails||'').split(/[,;\s]+/).filter(
 function renderAlertRows(){const box=$('alertRows');if(!box)return;const l=alertList();box.hidden=!l.length;
   box.innerHTML=l.map((v,i)=>`<div class="alert-row"><input type="email" data-alert="${i}" value="${esc(v)}" placeholder="name@gmail.com" autocomplete="off" aria-label="Alert email ${i+1}"><button class="trash" type="button" data-alertdel="${i}" aria-label="Remove this email">${TRASH}<span>Remove</span></button></div>`).join('')}
 // PSR Reunion Board email: hosts only see it. The board (board PIN) or the tech PIN can change it.
-function renderBoardRows(){const box=$('boardBox');if(!box)return;const b=D.board||'portersanfordreid@gmail.com',can=LIVE&&!isTest()&&!inPractice()&&(isCommittee()||isTech());
+function renderBoardRows(){const box=$('boardBox');if(!box)return;const b=D.board||'portersanfordreid@gmail.com',can=LIVE&&!isTest()&&!inPractice()&&isTech();
   box.innerHTML=can?`<label class="f">PSR Reunion Board email<input id="boardIn" data-bd type="email" value="${esc(b)}" autocomplete="off"></label><div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="boardSave" data-bd>Save board email</button></div><p class="tip" style="margin-top:10px!important">When someone asks to host the next reunion, this email gets a request to accept or deny. Only the PSR Reunion Board can change this email. If it changes, the old address gets a notice.</p>`
     :`<div class="f"><span>PSR Reunion Board email</span><div style="padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)"><b>${esc(b)}</b></div></div><p class="tip" style="margin-top:10px!important">When someone asks to host the next reunion, this email gets a request to accept or deny. Only the PSR Reunion Board can change this email.</p>`}
 function readAlertRows(){D.S.alertEmails=[...document.querySelectorAll('[data-alert]')].map(i=>i.value.trim()).filter(Boolean).join(', ')}
@@ -2770,17 +2803,20 @@ const okEmail=e=>/^\S+@\S+\.\S+$/.test(e||'');
 /* ---------- check-in keeps working without internet ----------
    The device keeps a copy of every household. If the internet drops, check-ins and payments are saved
    on the device and sent by themselves when the internet comes back. */
-const CIQ_KEY='psr-ci-queue',CIC_KEY='psr-ci-cache',OFFLINE_OK=['ciSave','ciPay','ciUndo','ciEmail'];
+const CIQ_KEY='psr-ci-queue-v2',CIC_KEY='psr-ci-cache-v2',OFFLINE_OK=['ciSave','ciPay','ciUndo','ciEmail'];
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const ciMode=()=>inPractice()?'practice':isTest()?'test':'live';
-function ciQueue(){return lsGet(CIQ_KEY,[])}
+const ciMode=()=>JSON.stringify([inPractice()?'practice':isTest()?'test':'live',TRYID||'',CI||D.S.checkinCode||'',settingsScope||'']);
+const ciKey=()=>CIQ_KEY+':'+ciMode();function ciQueue(){return lsGet(ciKey(),[])}
+function helperToken(){const key='psr-helper:'+ciMode();let token='';try{token=localStorage.getItem(key)||'';if(!/^[a-f0-9-]{36}$/i.test(token)){token=crypto.randomUUID();localStorage.setItem(key,token);}}catch(e){throw new Error('This device cannot keep a private check-in payment session. Enable local storage.');}return token;}
+function receiptTimeNow(){return new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}
+
 function ciCache(){const c=lsGet(CIC_KEY,null);return c&&c.mode===ciMode()?c:null}
 let ciOffline=false,ciFlushing=false,ciCacheAt=0;
 function ciOfflineBar(){const el=$('ciOffline');if(!el)return;const n=ciQueue().length;
   el.hidden=!ciOffline&&!n;
   el.innerHTML=ciOffline?`<b>No internet right now.</b> Keep checking people in. Everything is saved on this device and will send by itself when the internet is back.${n?` (${n} waiting to send)`:''}`
     :`<b>Sending saved check-ins…</b> ${n} left to send.`}
-async function ciFetch(action,data){const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest(),practice:inPractice(),try:TRYID||undefined,data:data||{}})});return res.json()}
+async function ciFetch(action,data){await ensureBackend();const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest(),practice:inPractice(),try:TRYID||undefined,data:data||{}})});return verifyBackend(await res.json())}
 async function ciRefreshCache(){if(!LIVE||Date.now()-ciCacheAt<120000)return;ciCacheAt=Date.now();
   try{const j=await ciFetch('ciFind',{all:true});if(j&&j.ok&&j.all)lsSet(CIC_KEY,{mode:ciMode(),at:Date.now(),all:j.all,stats:j.stats})}catch(e){}}
 function ciLocal(action,data){const c=ciCache()||{mode:ciMode(),all:[],stats:{total:0,Friday:0,Saturday:0,walkins:0}};const st=c.stats||(c.stats={total:0,Friday:0,Saturday:0,walkins:0});
@@ -2799,24 +2835,25 @@ function ciLocal(action,data){const c=ciCache()||{mode:ciMode(),all:[],stats:{to
 async function ciFlush(){if(ciFlushing||!LIVE)return;let q=ciQueue();if(!q.length){ciOfflineBar();return}ciFlushing=true;let sent=0;
   try{while(q.length){const it=q[0];let j;
       try{j=await ciFetch(it.action,{...it.data,late:true})}catch(e){ciOffline=true;break}
-      ciOffline=false;if(!j||!j.ok)toast('One saved item couldn’t be sent: '+((j&&j.error)||'unknown problem')+' Please check it by hand.');else sent++;
-      q=ciQueue();q.shift();lsSet(CIQ_KEY,q);ciOfflineBar()}
+      ciOffline=false;if(!j||!j.ok){toast('A saved check-in could not be sent: '+((j&&j.error)||'unknown problem')+'. It remains on this device for review.');break;}else sent++;
+      q=ciQueue();q.shift();lsSet(ciKey(),q);ciOfflineBar()}
   }finally{ciFlushing=false;ciOfflineBar()}
   if(sent&&!ciQueue().length){toast(`Back online. Sent ${sent} saved ${sent===1?'item':'items'}.`);ciCacheAt=0;ciRefreshCache();liveSync()}}
 window.addEventListener('online',()=>{ciOffline=false;ciOfflineBar();ciFlush()});setInterval(()=>{if(ciQueue().length)ciFlush()},20000);
 async function ciApi(action,data){
   if(LIVE&&OFFLINE_OK.indexOf(action)>=0&&ciQueue().length){            // keep things in order while older items are still waiting
-    if(action==='ciPay')data={...data,qid:Date.now()};const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(CIQ_KEY,q);const r=ciLocal(action,data);ciOfflineBar();ciFlush();return r}
-  if(action==='ciPay')data={...data,qid:Date.now()};
-  let res;try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,pin:PIN,ci:CI,test:isTest(),practice:inPractice(),try:TRYID||undefined,data:data||{}})})}
+    if(action==='ciPay')data={...data,qid:uid(),helperToken:helperToken(),receivedTime:receiptTimeNow()};const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q);const r=ciLocal(action,data);ciOfflineBar();ciFlush();return r}
+  if(action==='ciPay')data={...data,qid:uid(),helperToken:helperToken(),receivedTime:receiptTimeNow()};
+  let res;try{await ensureBackend();res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest(),practice:inPractice(),try:TRYID||undefined,data:data||{}})})}
   catch(e){
     if(LIVE&&ciCache()&&(action==='ciFind'||OFFLINE_OK.indexOf(action)>=0)){ciOffline=true;
-      if(action!=='ciFind'){const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(CIQ_KEY,q)}
+      if(action!=='ciFind'){const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q)}
       const r=ciLocal(action,data);ciOfflineBar();return r}
     throw new Error(ciCache()?'This part needs the internet. Write it down and add it when the internet is back.':'Could not reach the reunion system. Check the internet connection and try again.')}
   if(ciOffline){ciOffline=false;ciOfflineBar();ciFlush()}
   ciRefreshCache();
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again.')}
+  verifyBackend(j);
   if(j.ciAuth===false){CI='';try{sessionStorage.removeItem('psr-ci')}catch(e){}renderCheckin();throw new Error(j.error)}
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
@@ -2824,7 +2861,7 @@ async function ciApi(action,data){
 const liveSync=()=>{if(LIVE&&isAdmin())refreshLive().then(()=>renderAll()).catch(()=>{})};
 const ciRegObj=r=>({...r,donation:+r.donation||0,people:r.people||[],shirts:sh(r.shirts||{}),addons:r.addons||{}});
 const ciLines=r=>regLines(r).map(l=>({label:l.label,q:l.q,a:l.a,don:!!l.don}));
-function ciLocalStats(){const s={total:0,Friday:0,Saturday:0,walkins:0};(D.checkins||[]).forEach(c=>{s.total++;if(s[c.day]!=null)s[c.day]++;if(c.walkin)s.walkins++});return s}
+function ciLocalStats(){const s={total:0,Friday:0,Saturday:0,walkins:0,FridayWalkins:0,SaturdayWalkins:0};(D.checkins||[]).forEach(c=>{s.total++;if(s[c.day]!=null)s[c.day]++;if(c.walkin){s.walkins++;if(c.day==='Friday'||c.day==='Saturday')s[c.day+'Walkins']++}});return s}
 function ciHH(r){return{code:r.code,household:regName(r),people:r.people.map(p=>p.name).filter(Boolean),reg:ciRegObj(r),paid:paidFor(r.code),
   done:(D.checkins||[]).filter(c=>c.code===r.code).map(c=>c.name),doneDay:Object.fromEntries((D.checkins||[]).filter(c=>c.code===r.code).map(c=>[c.name,c.day]))}}
 function ciLocalFind(q){const toks=norm(q).split(' ').filter(Boolean);if(!toks.length)return[];
@@ -2833,7 +2870,7 @@ function ciLocalFind(q){const toks=norm(q).split(' ').filter(Boolean);if(!toks.l
     .filter(Boolean).sort((a,b)=>(b.exact-a.exact)||a.household.localeCompare(b.household)).slice(0,12)}
 function ciReset(keepWelcome){ciScanStop();ciView='start';ciRes=null;ciOpen=null;ciPick={};ciQ='';ciNew=null;if(!keepWelcome)ciWelcome=null}
 function ciStatLine(){const st=ciStats||(isAdmin()||!LIVE?ciLocalStats():null);if(!st)return'';
-  return`<p class="ci-stats"><b>${st.total??(st.Friday+st.Saturday)}</b> checked in so far · ${st.Friday} on Friday · ${st.Saturday} on Saturday${st.walkins?` · includes ${st.walkins} walk-in${st.walkins===1?'':'s'}`:''}</p>`}
+  return`<p class="ci-stats"><b>${st.total??(st.Friday+st.Saturday)}</b> checked in so far · Friday: ${st.Friday} (${st.FridayWalkins||0} walk-ins) · Saturday: ${st.Saturday} (${st.SaturdayWalkins||0} walk-ins)</p>`}
 const ciGroupOpts=sel=>D.S.groups.map(g=>`<option value="${esc(g.id)}"${g.id===sel?' selected':''}>${esc(g.label)} (${esc(g.ages)})</option>`).join('');
 function ciOpenH(h){ciOpen={...h,reg:ciRegObj(h.reg||{people:[]}),emailOK:!!(h.reg&&h.reg.emailOK),editEmail:false,adding:false,paying:false,via:'Cash'};ciPick={};}
 const ciBal=h=>Math.max(0,regTotal(h.reg)-(+h.paid||0));
@@ -2861,11 +2898,11 @@ function ciHouseholdHTML(){const h=ciOpen,picked=h.people.filter((n,i)=>ciPick[i
         </div>`
       :`<div class="ci-pay"><span>Still owes <b>${money(bal)}</b></span><button class="btn sm gold" type="button" id="ciPayOpen">Pay now</button></div>`)
     :(+h.paid>0?`<div class="ci-pay paid">✓ Paid in full</div>`:'');
-  return`<div class="spread" style="margin-top:4px"><h3 class="ci-hh">${esc(h.household)} household</h3><span class="row" style="gap:14px">${ciRes&&ciRes.length>1?'<button class="linkbtn" type="button" id="ciToList">← Back to list</button>':''}<button class="linkbtn" type="button" id="ciBack">Start over</button></span></div>
+  return`<div class="spread" style="margin-top:4px"><h3 class="ci-hh">${esc(h.household)} household</h3><span class="row" style="gap:14px">${ciRes&&ciRes.length>1?'<button class="linkbtn" type="button" id="ciToList">← Back to list</button>':''}<button class="linkbtn" type="button" id="ciBack">Check in another household</button></span></div>
     ${emailBox}
     ${allDone?`<p class="ci-alldone">Everyone in this household is already checked in.</p>`:''}
     <div class="ci-list">${rows}</div>${addBox}${payBox}
-    ${allDone&&!picked?`<button class="btn ci-go" type="button" id="ciDone">Done</button>`:`<button class="btn ci-go" type="button" id="ciGo"${picked?'':' disabled'}>${picked?`Check in ${picked} ${picked===1?'person':'people'}`:'Tap the people who are here'}</button>`}`}
+    ${allDone&&!picked?`<button class="btn ci-go" type="button" id="ciDone">Check in another household</button>`:`<button class="btn ci-go" type="button" id="ciGo"${picked?'':' disabled'}>${picked?`Check in ${picked} ${picked===1?'person':'people'}`:'Tap the people who are here'}</button>`}`}
 function ciNewHTML(){const n=ciNew,st=($('rState')||{}).innerHTML||'';
   return`<div class="spread" style="margin-top:4px"><h3 class="ci-hh">Register now</h3><button class="linkbtn" type="button" id="ciBack">← Start over</button></div>
   <form id="ciNewForm" novalidate>
@@ -2909,7 +2946,8 @@ function renderCheckin(){const box=$('ciBox');if(!box||$('tab-checkin').hidden&&
     +`<p style="margin-top:14px"><button class="linkbtn" type="button" id="ciBack">← Start over</button></p>`}
   else body=`<div class="ci-start"><button type="button" class="ci-big" data-ci-go="find">Already registered<span>Find your name and check in</span></button><button type="button" class="ci-big alt" data-ci-go="new">Not registered yet<span>Sign up here and check in</span></button></div>`
     +(isAdmin()&&D.regs.length?`<p style="margin-top:14px;text-align:center"><button class="linkbtn" type="button" id="ciPrintList">Print a paper check-in list (backup if the Wi-Fi goes down)</button></p>`:'');
-  box.innerHTML=`<div class="spread"><h2>Check-in</h2><div class="ci-days" role="group" aria-label="Day">${days}</div></div>${ciStatLine()}${body}`;
+  box.innerHTML=`<div class="spread"><h2>Check-in</h2><div class="ci-days" role="group" aria-label="Day">${days}</div></div>${ciStatLine()}${body}${!ciOpen&&ciView==='start'&&!ciWelcome?'<p style="margin-top:12px"><button class="btn sm" type="button" id="ciMyPayments">Payments collected on this device</button></p>':''}`;
+  if($('ciMyPayments'))$('ciMyPayments').onclick=()=>busy($('ciMyPayments'),'Loading…',async()=>{const j=await ciApi('ciPaymentList',{helperToken:helperToken()});showHelperPayments(j.rows||[])}).catch(()=>{});
   if(ciView==='new'&&$('cnState'))$('cnState').value=ciNew.state||'';
   if(ciOpen&&ciOpen.paying&&ciOpen.via==='Card'&&$('ciQR'))ciQR($('ciQR'),payLink(ciOpen.code,ciBal(ciOpen)));
 }
@@ -2948,12 +2986,13 @@ async function ciSearch(btn,live,code){
   await busy(btn,'Finding…',run).catch(()=>{});
 }
 async function ciSave(btn){const h=ciOpen,names=h.people.filter((n,i)=>ciPick[i]),n=names.length;if(!n)return;
+  const balance=ciBal(h);const acknowledgeUnpaid=balance>0.005;if(acknowledgeUnpaid&&!confirm('This household still owes '+money(balance)+'. Select OK to check in without collecting the balance, or Cancel to collect payment now.')){h.paying=true;renderCheckin();return}
   const first=String(names[0]).split(' ')[0];
   const done=added=>{ciWelcome={first,n:added??n,day:ciDay};ciReset(true);renderCheckin();clearTimeout(ciTimer);
     ciTimer=setTimeout(()=>{ciWelcome=null;renderCheckin()},4000)};
   if(!LIVE){D.checkins.push(...names.map((x,i)=>({id:Date.now()+i,day:ciDay,code:h.code,household:h.household,name:x,walkin:!!h.door,by:'Committee'})));
     addFeed('ok',`Checked in ${n} ${n===1?'person':'people'} from the ${h.household} household for ${ciDay}.`);save();ciStats=null;done();return}
-  await busy(btn,'Checking in…',async()=>{const j=await ciApi('ciSave',{code:h.code,household:h.household,day:ciDay,names,walkin:!!h.door});ciStats=j.stats;
+  await busy(btn,'Checking in…',async()=>{const j=await ciApi('ciSave',{code:h.code,household:h.household,day:ciDay,names,walkin:!!h.door,acknowledgeUnpaid});ciStats=j.stats;
     if(isAdmin())D.checkins.push(...names.map((x,i)=>({id:Date.now()+i,day:ciDay,code:h.code,household:h.household,name:x,walkin:!!h.door})));done(j.added)}).catch(()=>{});
 }
 async function ciRegister(btn){ciCaptureNew();const n=ciNew,er=$('cnErr');
@@ -2974,9 +3013,9 @@ $('tab-checkin').addEventListener('click',e=>{const t=e.target;
   const o=t.closest('[data-ci-open]');if(o){ciScanStop();ciOpenH(ciRes[+o.dataset.ciOpen]);renderCheckin();return}
   if(t.closest('#ciToList')){ciOpen=null;ciPick={};ciView='find';renderCheckin();return}
   if(t.closest('#ciScan')){ciScanStart();return}
-  const u=t.closest('[data-ci-undo]');if(u){const h=ciOpen,name=h.people[+u.dataset.ciUndo];
+  const u=t.closest('[data-ci-undo]');if(u){const h=ciOpen,name=h.people[+u.dataset.ciUndo];if(u.disabled||!confirm("Undo check-in for "+name+"?"))return;
     if(!LIVE){h.done=h.done.filter(n=>n!==name);renderCheckin();toast('Undid check-in for '+name+'.');return}
-    u.disabled=true;ciApi('ciUndo',{code:h.code,name:name}).then(j=>{if(j.stats)ciStats=j.stats;h.done=h.done.filter(n=>n!==name);if(h.doneDay)delete h.doneDay[name];renderCheckin();toast('Undid check-in for '+name+'.')}).catch(e=>{u.disabled=false;toast(e.message)});return}
+    u.disabled=true;u.textContent='Undoing…';ciApi('ciUndo',{code:h.code,name:name}).then(j=>{if(j.stats)ciStats=j.stats;h.done=h.done.filter(n=>n!==name);if(h.doneDay)delete h.doneDay[name];renderCheckin();toast('Undid check-in for '+name+'.')}).catch(e=>{u.disabled=false;u.textContent='Undo';toast(e.message)});return}
   const p=t.closest('[data-ci-p]');if(p){const i=+p.dataset.ciP;ciPick[i]=!ciPick[i];renderCheckin();return}
   const v=t.closest('[data-ci-via]');if(v){ciOpen.via=v.dataset.ciVia;renderCheckin();return}
   if(t.closest('[data-cn-del]')){ciCaptureNew();ciNew.party.splice(+t.closest('[data-cn-del]').dataset.cnDel,1);renderCheckin();return}
@@ -3053,7 +3092,8 @@ function renderCiOverview(){const el=$('ciOverview');if(!el)return;const st=ciLo
   $('ciOpenTab').onclick=()=>{openTab('checkin');window.scrollTo({top:0})};
 }
 function renderAlerts(){const el=$('alerts');if(!el)return;const a=D.alerts||[];
-  el.innerHTML=a.length?`<div class="panel alertbox"><h2>Things to check</h2><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted small">New financial discrepancies trigger an email to the designated recipient; the daily check reviews remaining issues.</p></div>`:''}
+  el.innerHTML=isReadOnly()?'':`<div class="panel alertbox"><div class="spread"><div><h2>Things to check</h2><p class="muted small">${a.length?`${a.length} outstanding ${a.length===1?'issue':'issues'}`:'All clear'}</p></div>${a.length?'<button class="btn sm" id="seeAlerts" type="button">See more</button>':''}</div></div>`;
+  if($('seeAlerts'))$('seeAlerts').onclick=()=>{const d=makeDialog('Things to check',`<p class="muted small">Resolve the items in Payments, Records or Setup. Warnings update automatically.</p><ul>${a.map(x=>{const code=(String(x).match(/PSR-\d+/i)||[])[0];return `<li style="margin:10px 0">${esc(x)} ${code?`<button class="linkbtn" type="button" data-alert-code="${esc(code)}">Open household</button>`:''}</li>`}).join('')}</ul><button class="btn" data-close type="button">Close</button>`);d.querySelectorAll('[data-alert-code]').forEach(b=>b.onclick=()=>{d.close();regFilter='all';setFilter('regFilters','all');$('regSearch').value=b.dataset.alertCode;openTab('payments');renderPayments();spot($('regRows').closest('.panel'))})};} 
 /* reminders to households with a balance */
 let remArm=0;
 function owing(){return D.regs.filter(r=>balOf(r)>0.005&&/^\S+@\S+\.\S+$/.test(r.email||''))}
@@ -3071,24 +3111,24 @@ $('ciLinkCopy').addEventListener('click',e=>{const l=helperLink();if(!l){toast('
 let mailFilter='all',recQ='',REC_LIST=[];
 function contactKey(c){const e=String(c.email||'').trim().toLowerCase(),name=(String(c.first||'')+' '+String(c.last||'')).trim().toLowerCase().replace(/\s+/g,' ');return e?'email:'+e+'|'+name:'name:'+name}
 function contactsList(){const m=new Map(),used=new Set(),rows=[];
-  (D.contacts||[]).forEach(c=>m.set(contactKey(c),{...c}));
+  (D.contacts||[]).filter(c=>c.inactive!=='Yes').forEach(c=>m.set(contactKey(c),{...c}));
   D.regs.forEach(r=>{const k=contactKey(r),o=m.get(k)||{source:'Registration'};used.add(k);rows.push({...o,first:r.first,last:r.last,email:r.email,phone:r.phone||o.phone,city:r.city||o.city,state:r.state||o.state,code:r.code})});
   m.forEach((c,k)=>{if(!used.has(k))rows.push(c)});return rows.sort((a,b)=>(String(a.last)+a.first).localeCompare(String(b.last)+b.first))}
 function renderRecords(){const el=$('recContRows');if(!el)return;const all=contactsList(),q=norm(recQ);
   const list=all.filter(c=>!q||norm([c.first,c.last,c.email,c.city,c.state,c.code].join(' ')).includes(q));
   $('recContSub').textContent=`${all.length} ${all.length===1?'contact':'contacts'}. Families who register are added by themselves, and the list carries over to the next host.`;
   const ro=isReadOnly();
-  el.innerHTML=list.map((c,i)=>`<tr><td>${esc(c.first)} ${esc(c.last)}</td><td>${esc(c.email||'')}</td><td class="mono">${esc(c.phone||'')}</td><td>${esc(c.city||'')}${c.state?', '+esc(c.state):''}</td><td class="mono">${esc(c.code||'')}</td><td style="text-align:center"><input type="checkbox" class="optbox" data-opt="${all.indexOf(c)}" aria-label="Stop emails for ${esc(c.first)} ${esc(c.last)}"${c.optOut==='Yes'?' checked':''}${ro?' disabled':''}></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No contacts yet.</td></tr>';
+  el.innerHTML=list.map((c,i)=>`<tr><td>${esc(c.first)} ${esc(c.last)}</td><td>${esc(c.email||'')}</td><td class="mono">${esc(c.phone||'')}</td><td>${esc(c.city||'')}${c.state?', '+esc(c.state):''}</td><td class="mono">${esc(c.code||'')}</td><td style="text-align:center"><input type="checkbox" class="optbox" data-opt="${all.indexOf(c)}" aria-label="Stop emails for ${esc(c.first)} ${esc(c.last)}"${c.optOut==='Yes'?' checked':''}${ro&&(!isCommittee()||c.optOut==='Yes')?' disabled':''}></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No contacts yet.</td></tr>';
   REC_LIST=all;
   const em=(D.emails||[]).filter(m=>mailFilter==='all'||m.direction===mailFilter);
   $('recMailSub').textContent=`${(D.emails||[]).length} emails. Every email the system sends, and every reply that comes back.`;
   $('recMailRows').innerHTML=em.map(m=>`<tr class="recmail"><td>${nice(m.date)}</td><td>${esc(m.time||'')}</td><td><span class="chip ${m.direction==='Received'?'info':m.direction==='Bounced'?'warn':'plain'}">${m.direction==='Bounced'?'Didn’t go through':esc(m.direction||'')}</span></td><td>${esc(m.who||'')}<span class="sub">${esc(m.email||'')}</span></td><td>${esc(m.subject||'')}${m.note?`<span class="sub">${esc(String(m.note).slice(0,140))}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No emails yet.</td></tr>';
   const imp=$('impBox');if(imp)imp.hidden=isReadOnly()}
 $('recSearch').addEventListener('input',e=>{recQ=e.target.value;renderRecords()});
-$('recContRows').addEventListener('change',e=>{const b=e.target.closest('[data-opt]');if(!b||isReadOnly())return;const c=REC_LIST[+b.dataset.opt];if(!c)return;const on=b.checked;
+$('recContRows').addEventListener('change',e=>{const b=e.target.closest('[data-opt]');if(!b||(isReadOnly()&&!isCommittee()))return;const c=REC_LIST[+b.dataset.opt];if(!c)return;const on=b.checked;const reason=prompt('Reason for changing communication preference:');if(!reason||!reason.trim()||(isCommittee()&&!on)){b.checked=!on;return;}
   const fin=()=>{const k=contactKey(c);let x=(D.contacts||[]).find(y=>contactKey(y)===k);if(!x){x={...c};D.contacts.push(x)}x.optOut=on?'Yes':'';toast(on?`${c.first} ${c.last} won’t get group emails.`:`${c.first} ${c.last} will get group emails again.`)};
   if(!LIVE){fin();save();return}
-  b.disabled=true;api('setOptOut',{email:c.email,first:c.first,last:c.last,phone:c.phone,city:c.city,state:c.state,optOut:on}).then(()=>{fin();b.disabled=false}).catch(err=>{b.checked=!on;b.disabled=false;toast(err.message)})});
+  b.disabled=true;api('setOptOut',{email:c.email,first:c.first,last:c.last,phone:c.phone,city:c.city,state:c.state,optOut:on,reason:reason.trim()}).then(()=>{fin();b.disabled=false}).catch(err=>{b.checked=!on;b.disabled=false;toast(err.message)})});
 $('mailFilters').addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;mailFilter=b.dataset.f;$('mailFilters').querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRecords()});
 // "Download as Excel": a .csv file, which opens in Excel or Google Sheets.
 function downloadCSV(name,head,rows){const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -3117,7 +3157,7 @@ $('impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   busy(b,'Bringing in '+rows.length+'…',async()=>{const j=await api('importContacts',{rows,source:'Zeffy'});await refreshLive();renderRecords();
     toast(`Done: ${j.added} new ${j.added===1?'contact':'contacts'}${j.updated?`, ${j.updated} updated`:''}${j.skipped?`, ${j.skipped} skipped`:''}.`)}).catch(()=>{})});
 function renderAll(settingsChanged){
-  {const eb=$('eraseBox');if(eb)eb.hidden=!(isTech()&&!inPractice()&&!isTest())}
+  {const eb=$('eraseBox');if(eb)eb.hidden=true}
   renderHero();
   if(settingsChanged){
     F.people.forEach(p=>{if(p.group&&!grp(p.group))p.group=''});
@@ -3148,7 +3188,7 @@ function applyMode(){const adm=isAdmin();
   const t=isTest(),tb=$('testBtn');$('testStrip').hidden=!t;$('testClear').hidden=!(t&&adm);
   tb.hidden=!LIVE||!isTech()||inPractice();tb.innerHTML='Test mode <span class="sw'+(t?' on':'')+'"><i></i></span> <b>'+(t?'On':'Off')+'</b>';tb.setAttribute('aria-pressed',String(t));tb.title=t?'Click to turn test mode off':'Click to turn test mode on';tb.classList.toggle('testing',t);
   // Test PIN: Test mode only, no Setup, no committee contributions.
-  const v=isViewer(),co=isCommittee(),ro=v||co;if(ro){tb.hidden=true;$('testClear').hidden=true}
+  const v=isViewer(),co=isCommittee(),ro=v||co;['activityPanel','mailHistoryPanel','commPanel','commInbox','zeffyPanel'].forEach(id=>{if($(id))$(id).hidden=ro});$('zeffyPanel').hidden=!isTech()||inPractice()||isTest();$('signOut').hidden=inPractice();document.querySelector('[data-tab="register"]').hidden=co;document.querySelector('[data-tab="communications"]').hidden=ro||!adm;if(ro){tb.hidden=true;$('testClear').hidden=true}
   $('testOff').hidden=ro;$('contribPanel').hidden=false;document.body.classList.toggle('viewer',ro);document.body.classList.toggle('committee',co);
   document.querySelectorAll('#tab-setup input:not([data-bd]),#tab-setup select,#tab-setup textarea,#tab-setup button:not([data-wnav]):not([data-wgo]):not([data-bd])').forEach(el=>{if(ro&&!el.disabled){el.disabled=true;el.dataset.vd='1'}else if(!ro&&el.dataset.vd){el.disabled=false;delete el.dataset.vd}});
   ['sBegin','sSchol'].forEach(id=>{const l=$(id)&&$(id).closest('label');if(l)l.hidden=v});
@@ -3210,6 +3250,29 @@ $('pinForm').addEventListener('submit',e=>{e.preventDefault();const pin=$('pinIn
     if(practicing&&!isReadOnly()){await practiceStart(true);toast(prStage==='setup'?'Welcome back! Your saved practice is ready.':'Signed in. This is practice only.');return}
     renderSetup();renderPeople();renderAddonFields();renderAll();openTab('home');showLoading(false);window.scrollTo({top:0});toast('Signed in.');showWelcome()}).catch(()=>showLoading(false));
 });
+
+/* Revision 03 — host editing, explicit previews, and role-restricted communications. */
+function editRegistration(code){
+ if(!LIVE||isReadOnly()||!isAdmin())return;const r=findReg(code);if(!r||!r.editSignature){toast('Refresh data before editing this registration.');return;}
+ const fields=[['first','First name'],['last','Last name (include suffix if applicable)'],['email','Email'],['phone','Phone'],['address','Street address'],['city','City'],['state','State'],['zip','ZIP code'],['payer','Paid by']];
+ const input=(key,label,value,type='text')=>`<label class="f">${esc(label)}<input name="${esc(key)}" type="${type}" value="${esc(value??'')}" ${['first','last','email'].includes(key)?'required':''} ${type==='number'?'min="0" step="0.01"':''}></label>`;
+ const groupOpts=id=>D.S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===id?'selected':''}>${esc(g.label)}</option>`).join('');
+ const person=(p={})=>`<div class="panel" data-person style="margin:8px 0;padding:10px"><label class="f">Attendee name<input data-name required value="${esc(p.name||'')}"></label><label class="f">Age group<select data-group>${groupOpts(p.group)}</select></label><label class="f">Food allergies or needs<input data-food value="${esc(p.food||'')}"></label><button type="button" class="btn sm" data-remove-person>Remove attendee</button></div>`;
+ const sizes=[...new Set([...SIZES,...Object.keys(r.shirts||{})])],addons=[...new Set([...D.S.addons.filter(a=>!a.sized).map(a=>a.id),...Object.keys(r.addons||{})])];
+ const d=makeDialog('Edit registration '+code,`<form><p class="muted small">Changes to an order are priced by the backend. Review the revised total before saving. Check-ins must be undone before changing attendees.</p>${fields.map(([k,l])=>input(k,l,r[k],k==='email'?'email':'text')).join('')}<h3>Attendees</h3><div data-people>${r.people.map(person).join('')}</div><button class="btn sm" type="button" data-add-person>Add attendee</button><h3>T-shirts and extras</h3>${(D.S.addons.some(a=>a.sized)||Object.values(r.shirts||{}).some(Number))?sizes.map(k=>input('shirt:'+k,'Size '+k,r.shirts?.[k]||0,'number')).join(''):''}${addons.map(k=>input('addon:'+k,D.S.addons.find(a=>a.id===k)?.label||k,r.addons?.[k]||0,'number')).join('')}${input('donation','Scholarship donation',r.donation||0,'number')}<label class="f">Reason for correction<input name="reason" required></label><p data-error role="alert" class="overtxt small"></p><button class="btn primary" type="submit">Review correction</button></form>`);
+ const f=d.querySelector('form');f.querySelector('[data-add-person]').onclick=()=>f.querySelector('[data-people]').insertAdjacentHTML('beforeend',person());f.onclick=e=>{if(e.target.closest('[data-remove-person]')&&f.querySelectorAll('[data-person]').length>1)e.target.closest('[data-person]').remove();};
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const values=Object.fromEntries(new FormData(f)),reg={people:[...f.querySelectorAll('[data-person]')].map(p=>({name:p.querySelector('[data-name]').value,group:p.querySelector('[data-group]').value,food:p.querySelector('[data-food]').value})),shirts:{},addons:{},donation:Number(values.donation)};fields.forEach(([k])=>reg[k]=values[k]);sizes.forEach(k=>{if(Number(values['shirt:'+k]))reg.shirts[k]=Number(values['shirt:'+k]);});addons.forEach(k=>{if(Number(values['addon:'+k]))reg.addons[k]=Number(values['addon:'+k]);});const data={code,expected:r.editSignature,reg,reason:values.reason};try{const q=await api('quoteRegistrationCorrection',data);if(!confirm('Original total: '+money(q.oldTotal)+'\nCorrected total: '+money(q.total)+'\nPaid: '+money(q.paid)+'\nRemaining balance: '+money(q.balance)+'\nSave this correction?'))return;await api('correctRegistration',{...data,confirmedTotal:q.total});d.close();toast('Registration corrected.');await refreshLive();renderAll();}catch(err){if(d.open)f.querySelector('[data-error]').textContent=err.message;else toast(err.message);}finally{b.disabled=false;}};
+}
+function resolveOverpayment(code){if(!LIVE||isReadOnly()||!isAdmin())return;const r=findReg(code),max=r&&Math.round((paidFor(code)-regTotal(r))*100)/100;if(!(max>0))return;const d=makeDialog('Resolve overpayment '+code,`<form><p>Unresolved overpayment: <b>${money(max)}</b></p><p class="muted small">This records an actual refund or an authorized internal scholarship transfer. It does not send money or charge a card.</p><label class="f">Resolution<select name="kind"><option value="refund">Record refund already issued</option><option value="scholarship">Allocate to scholarship (authorized)</option></select></label><label class="f">Amount<input name="amount" type="number" min="0.01" max="${max}" step="0.01" value="${max}" required></label><label class="f">Refund method (if refund)<input name="via"></label><label class="f">Reason or authorization<input name="reason" required></label><label><input type="checkbox" name="confirmed" required> I confirm this refund was made or this transfer was authorized.</label><p class="overtxt small" role="alert"></p><button class="btn primary" type="submit">Record resolution</button></form>`);const f=d.querySelector('form'),id=uid();f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const v=Object.fromEntries(new FormData(f));try{await api('resolveOverpayment',{...v,id,code,confirmed:v.confirmed==='on',receivedTime:receiptTimeNow()});d.close();toast('Resolution recorded.');await refreshLive();renderAll();}catch(err){if(d.open)f.querySelector('[role=alert]').textContent=err.message;else toast(err.message);}finally{b.disabled=false;}};}
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-reg-edit]'),res=e.target.closest('[data-resolve]');if(ed)editRegistration(ed.dataset.regEdit);if(res)resolveOverpayment(res.dataset.resolve);});
+let commReplyId='';
+function renderCommunications(){if(isReadOnly()||!isAdmin())return;const contacts=contactsList().filter(c=>c.email&&c.optOut!=='Yes'&&c.inactive!=='Yes');$('commContacts').innerHTML=[...new Set(contacts.map(c=>c.email))].map(e=>`<option value="${esc(e)}"></option>`).join('');$('commMessages').innerHTML=(D.emails||[]).map((m,i)=>`<div style="border-bottom:1px solid var(--line);padding:10px 0"><div class="spread"><b>${esc(m.subject||'(No subject)')}</b><span class="chip plain">${esc(m.direction)}</span></div><p class="muted small">${esc(m.email||'')} · ${esc(nice(m.date))} ${esc(m.time||'')}</p><details><summary>Read recorded message</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'')}</p></details>${m.direction==='Received'&&m.messageId?`<button class="btn sm" data-comm-reply="${i}">Reply</button>`:''}</div>`).join('')||'<p class="muted">No messages recorded yet.</p>';}
+$('commMode').onchange=()=>{commReplyId='';$('commToWrap').hidden=$('commMode').value!=='individual';};
+$('commTemplate').onchange=e=>{const subject=e.target.value;if(!subject)return;const f=$('commForm');f.elements.subject.value=subject;const s=D.S;const messages={'Save the date':`Hello family!\n\nSave the date for our reunion: ${s.when||'[dates]'}.\nLocation: ${s.hotelName||'[location]'}.\n\nWe look forward to seeing you!`,'Reunion announcement':'Hello family!\n\n[Add reunion announcement here.]','Hotel information':`Hello family!\n\nHotel: ${s.hotelName||'[hotel]'}\n${s.bookUrl||'[booking link]'}`,'Registration deadline':`Hello family!\n\nPlease register by ${s.lastDay||'[deadline]'}.`,'Itinerary':'Hello family!\n\n[Add Friday and Saturday activities here.]'};f.elements.body.value=messages[subject]||'';};
+$('commMessages').onclick=e=>{const b=e.target.closest('[data-comm-reply]');if(!b||isReadOnly())return;const m=(D.emails||[])[Number(b.dataset.commReply)];if(!m||m.direction!=='Received'||!m.messageId)return;commReplyId=m.messageId;$('commMode').value='individual';$('commToWrap').hidden=false;$('commTo').value=m.email;const f=$('commForm');f.elements.subject.value='Re: '+String(m.subject||'').replace(/^Re:\s*/i,'');f.elements.body.value='';f.scrollIntoView({behavior:'smooth'});};
+$('commForm').onsubmit=async e=>{e.preventDefault();if(!LIVE||isReadOnly()||!isAdmin())return;const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const data=Object.fromEntries(new FormData(f));if(commReplyId){data.mode='reply';data.replyId=commReplyId;}try{const q=await api('communicationPreview',data);const d=makeDialog('Review message',`<p><b>${q.count} eligible ${q.count===1?'recipient':'recipients'}</b></p><details><summary>Recipient addresses</summary><p style="overflow-wrap:anywhere">${q.addresses.map(esc).join('<br>')}</p></details><h3>${esc(q.subject)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.body)}</p><p class="muted small">Each recipient receives a separate email. Practice and Test messages may still be delivered to the selected test recipients.</p><button class="btn primary" data-send>Confirm and send</button><p role="status" class="small"></p>`);const batchId=crypto.randomUUID();d.querySelector('[data-send]').onclick=async ev=>{const sb=ev.currentTarget;sb.disabled=true;try{const j=await api('sendCommunication',{...data,token:q.token,batchId,confirmed:true});d.close();$('commStatus').textContent=`${j.sent} sent, ${j.queued} queued, ${j.failed} failed.`;commReplyId='';await refreshLive();renderCommunications();}catch(err){d.querySelector('[role=status]').textContent=err.message+' Review email history before attempting another send.';}};}catch(err){$('commStatus').textContent=err.message;}finally{b.disabled=false;}};
+$('zeffyCheck').onclick=()=>busy($('zeffyCheck'),'Checking…',async()=>{const j=await api('zeffyPreview');$('zeffyStatus').innerHTML=`<p>${esc(j.message||'')}</p>${j.configured?`<p>Account: ${esc(j.environment)} · ${esc(j.checkedAt)} · ${j.count} transactions found · ${j.known} recognized IDs</p><p>${(j.rows||[]).map(r=>esc(r.id)+' · '+esc(r.status)+' · '+esc(r.currency)+' · '+esc(r.amount)).join('<br>')}</p>`:''}`;}).catch(e=>{$('zeffyStatus').textContent=e.message;});
+
 loadDraft();renderSetup();renderPeople();renderAddonFields();renderAll();
 openTab(CIHELP?'checkin':PAYQ||PAIDQ||PRPUB?'register':(location.hash||'').slice(1));if(PRPUB)try{prShow()}catch(e){}showPayPage();showPaidPage();
 if(!LIVE)showLoading(false);
