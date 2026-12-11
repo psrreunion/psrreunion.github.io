@@ -113,7 +113,7 @@ section[role=tabpanel]{display:flex;flex-direction:column;gap:20px}
 
 /* Forms */
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
-label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+label.f{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
 input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
 input.bad-field{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:.6}
@@ -643,6 +643,31 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
 #activityRecords .tw{max-height:420px;overflow:auto}#activityRecords .grid2{margin-bottom:12px}
 @media(max-width:650px){#commPanel{padding:16px}#commPanel .btn,#commPanel .filter{font-size:14px;padding:8px 12px}.c7-registration{padding:12px!important}.c7-reg-footer{font-size:14px}.c7-registration .edit-section{padding:10px}}
 
+ .money-step8{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;align-items:center}.dollar{display:block}.dollar input{padding-right:35px!important}.dollar input[type=number]{appearance:textfield;-moz-appearance:textfield}.dollar input[type=number]::-webkit-inner-spin-button,.dollar input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.dollar input:read-only+.money-step8,.dollar input:disabled+.money-step8{visibility:hidden}.money-step8 button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:5px;cursor:pointer;padding:0 7px;font-size:10px;line-height:15px;font-weight:700}.dollar input{flex:1;min-width:0}.comm-nav8{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}.comm-nav8 button[aria-current="page"]{background:var(--green-2);color:#fff}.comm-tools8{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}.comm-tools8 label{flex:1;min-width:180px} #commPanel{min-height:460px}html{scrollbar-gutter:stable}
+
+/* Candidate 8 review refinements */
+.c7-payment .edit-grid{align-items:start}
+.c7-payment .edit-grid>.f{align-content:start;min-height:0}
+.c7-payment .edit-grid>.f input,.c7-payment .edit-grid>.f select{height:46px;min-height:46px}
+.c7-payment .edit-grid>.f .dollar{height:46px;min-height:46px;align-self:start}
+
+/* Lock the background while any modal dialog is open; keep nested review dialogs safe. */
+html:has(dialog:modal),html:has(dialog:modal) body{overflow:hidden;overscroll-behavior:none}
+dialog:modal{overscroll-behavior:contain}
+dialog:modal::backdrop{background:rgba(15,22,18,.48)}
+
+.hub-pages8{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:12px}
+.hub-pages8[hidden],.hub-page-controls8[hidden]{display:none!important}
+.hub-page-controls8{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hub-page-controls8 .comm-nav8{margin-top:0}
+#activityRecords .tw{max-height:none;overflow-x:auto}
+.c7-payment .f,.c7-registration .f{font-weight:700;color:var(--ink)}
+.c7-payment .f input,.c7-payment .f select,.c7-registration .f input,.c7-registration .f select{font-weight:400;color:var(--ink)}
+.c7-registration .edit-section>h3{font-size:18px;font-weight:700;color:var(--green-2);padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.c7-registration [data-dialog-close]{background:var(--surface-2);border:1px solid var(--muted);color:var(--ink);font-weight:700;padding:8px 14px}
+.c7-registration [data-dialog-close]:hover{background:var(--ink);color:var(--surface)}
+.c7-registration [data-dialog-close]:disabled{opacity:.55;cursor:not-allowed}
+
 </style>
 </head><body>
 
@@ -862,8 +887,7 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
     <div class="panel go" role="button" tabindex="0" data-go="spent"><div class="panel-head"><div><h2>Budget vs. spent</h2><p class="muted small">Budgets are set in Setup.</p></div></div><div class="bars" id="budgetBars"></div><span class="gohint">See expenses →</span></div>
     <div class="panel"><div class="panel-head"><div><h2>Orders received</h2><p class="muted small">How many of each item families have ordered, so you know what to order from the vendor.</p></div></div><div class="stack" id="orders"></div></div>
   </div>
-  <div class="panel" id="zeffyPanel" hidden><div class="panel-head"><div><h2>Zeffy integration check</h2><p class="muted small">Read-only preview. No payments or registrations are imported or charged by this check.</p></div><button class="btn sm" id="zeffyCheck" type="button">Check Zeffy connection</button></div><div id="zeffyStatus" role="status" class="small"></div></div><div class="panel" id="activityPanel"><div class="panel-head"><div><h2>What the system did by itself</h2><p class="muted small">Every automatic action is listed here, so the hosting committee can see it working.</p></div></div><ul class="feed" id="feed"></ul></div>
-</section>
+  <div class="panel" id="zeffyPanel" hidden><div class="panel-head"><div><h2>Zeffy integration check</h2><p class="muted small">Read-only preview. No payments or registrations are imported or charged by this check.</p></div><button class="btn sm" id="zeffyCheck" type="button">Check Zeffy connection</button></div><div id="zeffyStatus" role="status" class="small"></div></div></section>
 
 <!-- PAYMENTS -->
 <section role="tabpanel" id="tab-payments" hidden>
@@ -878,7 +902,7 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
       <div class="fields">
         <label class="f">Amount<input data-money id="mpAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
         <label class="f">Paid by<select id="mpVia"><option>Cash</option><option>Zelle</option><option>Cash App</option><option>Card (Zeffy)</option><option>Check</option><option>Other</option></select></label>
-        <label class="f">Scholarship portion of payment (optional)<input id="mpScholarship" type="number" min="0" step="0.01" placeholder="Blank = automatic"><span class="sub">Enter 0 for reunion only, or the amount designated for scholarship. Blank uses the existing automatic allocation.</span></label><label class="f">Date received<input id="mpDate" type="date"></label><label class="f">Time received (ET, optional)<input id="mpTime" type="time"></label>
+        <label class="f" id="mpScholarshipWrap" hidden>Scholarship portion of this payment<input data-money id="mpScholarship" type="number" min="0" step="0.01" value="0"><span class="sub" id="mpScholarshipHint"></span></label><label class="f">Date received<input id="mpDate" type="date"></label><label class="f">Time received (ET, optional)<input id="mpTime" type="time"></label>
       </div>
       <label class="f">Who sent it (if not the household contact)<input id="mpFrom" autocomplete="off" placeholder="Leave blank if it was them"></label>
       <label class="f">Note (optional)<input id="mpNote" autocomplete="off" placeholder="e.g. paid at the door Saturday"></label>
@@ -1007,18 +1031,18 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
   <div class="panel ci" id="ciBox"></div>
 </section>
 <section role="tabpanel" id="tab-records" hidden>
-<div class="panel" id="activityRecords" hidden><div class="panel-head"><div><h2>Activity Log</h2><p class="muted small">Read-only history of the most recent 80 recorded actions. Open Details for the original audit record.</p></div></div><div class="grid2"><label class="f">Search activity<input id="activitySearch" type="search" placeholder="Household, reason, person or activity"></label><label class="f">Status<select id="activityStatus"><option value="">All</option><option value="ok">Completed</option><option value="info">Note / requested</option><option value="warn">Check this</option><option value="bad">Problem</option></select></label></div><div class="tw"><table class="activity-table"><thead><tr><th>Date / time</th><th>Activity</th><th>Who / reason</th><th>Status</th><th>Details</th></tr></thead><tbody id="activityRows"></tbody></table></div><button class="btn sm" type="button" id="activityMore" aria-expanded="false" hidden style="margin-top:12px">See more</button></div>
+<div class="panel" id="activityRecords" hidden><div class="panel-head"><div><h2>Activity Log</h2><p class="muted small">Read-only history of manual and automated actions. Open Details for the original audit record.</p></div></div><div class="grid2"><label class="f">Search activity<input id="activitySearch" type="search" placeholder="Household, reason, person or activity"></label><label class="f">Status<select id="activityStatus"><option value="">All</option><option value="ok">Completed</option><option value="info">Note / requested</option><option value="warn">Check this</option><option value="bad">Problem</option></select></label></div><div class="tw"><table class="activity-table"><thead><tr><th>Date / time</th><th>Activity</th><th>Who / reason</th><th>Status</th><th>Details</th></tr></thead><tbody id="activityRows"></tbody></table></div><button class="btn sm" type="button" id="activityMore" aria-expanded="false" hidden style="margin-top:12px">See more</button></div>
   <p class="tip" style="margin-bottom:18px!important">These lists are for looking and downloading. The only thing you can change here is the <b>Stop emails</b> box. <b>Download as Excel</b> saves a file that opens in Excel or Google Sheets.</p>
   <div class="panel">
     <div class="panel-head"><div><h2>Contacts</h2><p class="muted small" id="recContSub"></p></div><span class="row" style="gap:10px;flex-wrap:wrap"><span id="impBox"><label class="btn sm" id="impBtn" for="impFile">Add contacts from a Zeffy file</label><input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden></span><button class="btn sm" type="button" id="dlContacts">Download as Excel</button></span></div>
     <label class="f" style="margin-bottom:12px">Look up a contact<input id="recSearch" type="search" placeholder="Name, email, city or confirmation #" autocomplete="off"></label>
-    <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Conf. #</th><th style="text-align:center">Stop emails</th></tr></thead><tbody id="recContRows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Conf. #</th><th style="text-align:center">Stop emails</th></tr></thead><tbody id="recContRows"></tbody></table></div><button class="btn sm" type="button" id="recContMore8" aria-expanded="false" hidden>See all</button>
     <p class="muted small" style="margin-top:10px">If someone asks to stop getting reunion emails, check <b>Stop emails</b> next to their name. They won’t get emails sent to the whole family, like news and reminders. They’ll still get the confirmation and receipt for their own registration. Checked one by mistake? Click it again to uncheck it.</p>
   </div>
   <div class="panel" id="mailHistoryPanel">
     <div class="panel-head"><div><h2>Emails sent and received</h2><p class="muted small" id="recMailSub"></p></div>
       <span class="row" style="gap:10px;flex-wrap:wrap"><span class="filters" id="mailFilters"><button class="filter" data-f="all" aria-pressed="true">All</button><button class="filter" data-f="Sent" aria-pressed="false">Sent</button><button class="filter" data-f="Received" aria-pressed="false">Received</button><button class="filter" data-f="Bounced" aria-pressed="false">Didn’t go through</button></span><button class="btn sm" type="button" id="dlEmails">Download as Excel</button></span></div>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Time</th><th>Sent or received</th><th>To / From</th><th>Subject</th></tr></thead><tbody id="recMailRows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Time</th><th>Sent or received</th><th>To / From</th><th>Subject</th></tr></thead><tbody id="recMailRows"></tbody></table></div><button class="btn sm" type="button" id="recMailMore8" aria-expanded="false" hidden>See all</button>
   </div>
 </section>
 
@@ -1030,11 +1054,11 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
 <div id="commToWrap"><label class="f">To<input name="to" id="commTo" type="text" autocomplete="off" placeholder="Type a name or email address"></label><div id="commContacts" class="comm-contacts" hidden></div></div><div id="commGroup" hidden></div>
 <label class="f">Subject<input name="subject" required maxlength="160"></label><label class="f">Message<textarea name="body" rows="8" required maxlength="20000"></textarea></label>
 <div class="row" style="flex-wrap:wrap"><label class="btn sm" for="commFiles">📎 Attach files</label><input type="file" id="commFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.csv,.docx,.xlsx,.pptx" hidden><button class="btn sm" id="commClearFiles" type="button" hidden>Remove attachments</button></div><p class="muted small">Up to three files, 5 MB total. Group emails are sent individually.</p><div id="commFileList"></div><p class="muted small">Opt-outs, duplicate addresses and known failed addresses are excluded from group mail. Practice and Test messages are labeled.</p><button class="btn primary" type="submit">Preview recipients and message</button><p id="commStatus" role="status" class="small"></p></form>
-<div id="commInbox" hidden><h3 id="commListTitle">Inbox</h3><p class="muted small" id="commListHelp">Open a message to read it. Click Reply to open a prefilled reply.</p><div id="commMessages"></div></div></div></section>
+<div id="commInbox" hidden><h3 id="commListTitle">Inbox</h3><p class="muted small" id="commListHelp">Open a message to read it. Click Reply to open a prefilled reply.</p><div class="comm-tools8"><label class="f">Search all messages in this view<input id="commSearch8" type="search" placeholder="Name, email, subject, message or confirmation #"></label><span id="commCount8" class="muted small" role="status"></span></div><div id="commMessages"></div><nav id="commPages8" class="comm-nav8" aria-label="Message pages"></nav></div></div></section>
 <section role="tabpanel" id="tab-setup" hidden>
   <p class="panel" id="setupViewNote" hidden><b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can't be saved with the test PIN.</p>
   <p class="tip setup-intro">Set up your reunion one step at a time. Click the button at the bottom of each step to keep going. You can come back and change anything later.</p>
-  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 8, 2026 (PSR candidate 7 — cosmetic update (backend 2026-12-08.02))</p>
+  <p class="small muted" id="pageVer" style="margin:-8px 0 0;opacity:.75">Page version: Dec 10, 2026 · PSR Candidate 8 · 2026-12-10.08.2</p>
   <div class="savebar"><span class="savestate saved" data-savestate>All changes saved</span><span class="wprog" aria-hidden="true"><i id="wBar"></i></span><button class="btn" type="button" id="previewReg" hidden>Preview registration page</button></div>
   <div class="wiz">
     <nav class="wlist" aria-label="Setup steps">
@@ -1252,6 +1276,7 @@ main.wrap:has(#tab-communications:not([hidden])){max-width:1400px}
 (function(){
 const GUEST='Guest spending at hotel';
 const realExps=()=>D.exps.filter(e=>e.category!==GUEST);
+const customCats8=()=>[...new Set([...CATS,...(D.expenseCategories||[]),...(D.S.customExpenseCategories||[]),...D.exps.map(e=>e.category),...Object.keys(D.S.budgets||{})])].filter(c=>c&&c!==GUEST&&!['__proto__','constructor','prototype'].includes(c));
 const catName=c=>c==='Hotel catering & bar'?'Catering':c==='Venue & deposits'?'Hotel/venue deposit':c;
 const CATS=['Hotel catering & bar','Venue & deposits','Activities','T-shirts & merchandise','Printing & postage','Food & hospitality','Supplies & decor'];   // Zeffy charges no card fees, so there's no card-fee line
 const SIZES=['S','M','L','XL','2XL','3XL','4XL'];
@@ -1264,7 +1289,7 @@ const KEY='psr-hub-demo-v6';
 /* Paste the Google Apps Script web app URL between the quotes to turn on live mode. Empty = demo mode. */
 const API_URL='https://script.google.com/macros/s/AKfycbz5-q4zaGJNI1oMIrp4zfIUwvSTAh0bKuFNYLlNZ6-yOjaNc4yUyD2xNIYdpiHsGhmp/exec';
 const LIVE=!!API_URL;
-const RELEASE_REVISION='2026-12-08.02';let backendVerified=false;
+const RELEASE_REVISION='2026-12-10.08.2';let backendVerified=false;
 function verifyBackend(j){if(!j||j.revision!==RELEASE_REVISION)throw new Error('The website is not connected to the matching reunion backend. Contact the host; no new transaction was submitted by this check.');backendVerified=true;return j;}
 async function ensureBackend(){if(!LIVE||backendVerified)return;const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'releaseStatus'})});verifyBackend(await res.json());}
 
@@ -1344,7 +1369,7 @@ const mergeSettings=x=>{const d=LIVE?blankSettings():defaults();return{...d,...(
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){try{const c=JSON.parse(JSON.stringify(D));c.exps.forEach(x=>delete x.img);localStorage.setItem(KEY,JSON.stringify(c))}catch(_){}}};
 
 /* ---------- live data (Google Sheet) ---------- */
-let PIN='';try{PIN=/[#&]try=/i.test(location.hash||'')?'':(sessionStorage.getItem('psr-pin')||'')}catch(e){}   // the practice page families see is never signed in, even when opened from the host's tab
+let PIN='';try{PIN=/[#&]try=|^#checkin=/i.test(location.hash||'')?'':(sessionStorage.getItem('psr-pin')||'')}catch(e){}   // the practice page families see is never signed in, even when opened from the host's tab
 const isAdmin=()=>!LIVE||!!PIN;
 let testOn=false;try{testOn=localStorage.getItem('psr-test-mode')==='1'}catch(e){}
 let practicing=false,prStage='',prSnap=null;try{practicing=sessionStorage.getItem('psr-practicing')==='1'&&!!PIN}catch(e){}
@@ -1355,10 +1380,10 @@ const inPractice=()=>practicing||PRPUB;
 // A PIN authenticates a host; it is not a cache key or a practice-run identifier.
 let sessionEpoch=0,settingsScope='',settingsRev=0,savedSetup=null,sessionSwitch=false,saveEpoch=0;
 function contextKey(){return JSON.stringify([sessionEpoch,PIN,practicing,testOn])}
-function invalidateSession(){sessionEpoch++;settingsScope='';settingsRev=0;savedSetup=null;ldDone=++ldSeq}
+function invalidateSession(){if(typeof mpAttempt8!=='undefined'){mpAttempt8=null;rcAttempt8=null;ctAttempt8=null;}sessionEpoch++;settingsScope='';settingsRev=0;savedSetup=null;ldDone=++ldSeq}
 function rememberPractice(){try{if(practicing)sessionStorage.setItem('psr-practicing','1');else sessionStorage.removeItem('psr-practicing')}catch(e){}}
 function pendingSettings(){return setDirty||savingNow>0}
-function canLeaveSettings(){if(pendingSettings()){toast('Save your setup changes before leaving or switching practice.');return false}return true}
+function canLeaveSettings(){if(mpSaving8||commSending||$('rcSave').disabled||$('ctSave').disabled){toast('A transaction or message is still saving. Please finish it before switching modes.');return false;}if(pendingSettings()){toast('Save your setup changes before leaving or switching practice.');return false}return true}
 function copySettings(s){return JSON.parse(JSON.stringify(s))}
 function mergePractice(s){const base=blankSettings();return {...base,...(s||{}),budgets:{...base.budgets,...((s||{}).budgets||{})}}}
 
@@ -1367,7 +1392,8 @@ const isCommittee=()=>LIVE&&D.role==='committee';
 const isReadOnly=()=>isViewer()||isCommittee();
 const isTrial=()=>LIVE&&D.role==='trial';   // the practice PIN: practice only, never the real reunion
 const isTech=()=>LIVE&&D.role==='tech';      // the tech PIN: the only one that can use Test mode
-const isTest=()=>LIVE&&!inPractice()&&(isViewer()||(testOn&&isTech()));
+const helperTest8=()=>/^#checkin=/.test(location.hash)&&/[&]test=1(?:&|$)/.test(location.hash);
+const isTest=()=>LIVE&&!inPractice()&&(helperTest8()||isViewer()||(testOn&&isTech()));
 const startBal=()=>+D.S.begin||0,startSchol=()=>+D.S.scholStart||0;
 function showLoading(on,msg){const el=$('loadingScreen');if(!el)return;if(on){$('loadingMsg').textContent=msg||'Loading…';el.hidden=false}else el.hidden=true}
 async function setTest(on){if(sessionSwitch||!canLeaveSettings())return;const previous=testOn;sessionSwitch=true;invalidateSession();testOn=!!on;
@@ -1381,11 +1407,12 @@ const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 async function api(action,data,log){
   const context=contextKey();let res;
   if(!['all','public'].includes(action))await ensureBackend();
-  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest()||(LIVE&&testOn&&!inPractice()&&!D.role),practice:inPractice()||action==='clearPractice',try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
+  try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest(),practice:inPractice()||action==='clearPractice',try:TRYID||undefined,scope:settingsScope||undefined,data:data||{},log:log||null})})}
   catch(e){throw new Error('Could not reach the reunion system. Check your internet connection and try again.')}
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again in a minute.')}
   verifyBackend(j);
   if(context!==contextKey())throw new Error('That request belonged to a previous session.');
+  if(j.ciAuth===false){CI='';ciOpen=null;ciRes=null;try{sessionStorage.removeItem('psr-ci')}catch(e){}renderCheckin();throw new Error(j.error||'Invalid check-in link.');}
   if(j.auth===false){if(!pendingSettings()&&!sessionSwitch)signOut(true);throw new Error('Please sign in again. Your unsaved changes have not been erased.')}
   if(j.tryEnded){showTryEnded();throw new Error(j.error)}
   if(!j.ok&&(j.testOff||/Test mode is turned off/.test(j.error||''))&&testOn)throw new Error('Test mode is unavailable. No request was retried in Live mode.');
@@ -1393,7 +1420,7 @@ async function api(action,data,log){
   if(/^(register|addPayment|addExpense|addContribution|updatePayment|correctPayment|correctContribution|resolveOverpayment|correctRegistration|updateExpense|delete|updateReg|ciPay|ciAdd|ciSave|ciUndo|ciEmail|setOptOut|importContacts)$/.test(action)){saveEpoch++;ldSeq++;}
   return j;
 }
-const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':'main'));
+const PUBKEY='psr-pubsnap-'+(TRYID||(PRPUB?'prac':helperTest8()?'test-helper':'main'));
 async function loadPublic(pre){const j=pre||await api('public');if(!pre&&!inPractice()&&!isTest())try{localStorage.setItem(PUBKEY,JSON.stringify({t:Date.now(),j:{settings:j.settings,people:j.people,households:j.households,handoff:j.handoff}}))}catch(e){}D.S=(PRPUB||j.practice)?mergePractice(j.settings):mergeSettings(j.settings);D.pub={people:j.people||0,households:j.households||0};D.handoff=j.handoff||null;
   // Practice family link before the practice host has signed up: show what families see after a reunion ("Is your family hosting the next reunion?")
   if(PRPUB&&!j.practiceInitialized&&!(j.settings&&j.settings.practiceHost)){const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}
@@ -1417,7 +1444,7 @@ async function loadAll(again,cached){
   savedSetup=copySettings(D.S);
   D.regs=(j.regs||[]).map(r=>({...r,donation:+r.donation||0,people:r.people||[],shirts:sh(r.shirts||{}),addons:r.addons||{}}));
   D.pays=(j.pays||[]).map(p=>({...p,id:+p.id,amount:+p.amount||0,fee:+p.fee||0,code:p.code||null}));
-  D.exps=(j.exps||[]).map(e=>({...e,id:+e.id,amount:+e.amount||0}));
+  D.exps=(j.exps||[]).map(e=>({...e,id:+e.id,amount:+e.amount||0}));D.expenseCategories=j.expenseCategories||[];
   D.contribs=(j.contribs||[]).map(c=>({...c,id:+c.id,amount:+c.amount||0}));D.role=j.role||'';D.tryEnds=j.tryEnds||'';D.prHostName=j.prHostName||'';D.prLink=j.prLink||'';if(j.tryouts)D.tryouts=j.tryouts;if(j.handoff)D.handoff=j.handoff;D.host=j.host||null;
   D.emails=j.emails||[];D.board=j.board||'';D.contacts=j.contacts||[];D.isTestData=!!j.test;
   if(practicing){if(!j.practiceInitialized){prStage='handoff';const yr=String(new Date().getFullYear());D.handoff={open:true,year:yr,nextYear:String(+yr+1)}}else{prStage='setup';D.handoff={open:false};if(D.S.practiceHost)D.host=D.S.practiceHost}}
@@ -1503,10 +1530,20 @@ function regLines(r){
 }
 const regTotal=r=>r.total!==undefined&&r.total!==null&&r.total!==''&&Number.isFinite(+r.total)?+r.total:regLines(r).reduce((s,l)=>s+l.a,0);
 const registrationCharge=r=>r.people.reduce((sum,p)=>{const g=grp(p.group);return sum+(g?Math.max(0,priceFor(g,r.date)):0)},0);
-const registrationCollected=r=>Math.min(registrationCharge(r),Math.max(0,paidFor(r.code)));
+function allocation8(r,payments,compare){
+  const cents=v=>Math.round((Number(v)||0)*100), dollars=v=>v/100;
+  const pledge=Math.max(0,cents(r.donation)), required=Math.max(0,cents(r.total)-pledge);
+  const explicit=p=>p.scholarshipAmount!==undefined&&p.scholarshipAmount!==null&&String(p.scholarshipAmount).trim()!=='';
+  const rows=payments.slice().sort(compare);let reserved=rows.reduce((n,p)=>n+(cents(p.amount)>0&&explicit(p)?Math.max(0,Math.min(cents(p.amount),cents(p.scholarshipAmount))):0),0);
+  let op=0,sch=0,auto=0,gross=0;const details=[];
+  rows.forEach(p=>{const a=cents(p.amount);let s=0;if(a>0){s=explicit(p)?Math.max(0,Math.min(a,cents(p.scholarshipAmount))):Math.min(Math.max(0,a-Math.max(0,required-op)),Math.max(0,pledge-reserved-auto));if(!explicit(p))auto+=s;}op+=a-s;sch+=s;gross+=a;details.push({id:p.id,scholarship:dollars(s),operating:dollars(a-s),balance:dollars(Math.max(0,required-op)),overpayment:dollars(Math.max(0,op-required))});});
+  return {required:dollars(required),pledge:dollars(pledge),paid:dollars(gross),operating:dollars(op),scholarship:dollars(sch),balance:dollars(Math.max(0,required-op)),scholarshipDue:dollars(Math.max(0,pledge-sch)),overpayment:dollars(Math.max(0,op-required)),details};
+}
+let renderAccounts8=null,renderLedger8=null;const account8=(r,pays=D.pays)=>{if(pays===D.pays&&renderAccounts8&&renderAccounts8.has(r))return renderAccounts8.get(r);const a=allocation8({...r,total:regTotal(r)},pays.filter(p=>p.code===r.code),transactionCompare);if(pays===D.pays&&renderAccounts8)renderAccounts8.set(r,a);return a;};
+const registrationCollected=r=>Math.min(registrationCharge(r),Math.max(0,account8(r).operating));
 const paidFor=code=>D.pays.filter(p=>p.code===code).reduce((s,p)=>s+(+p.amount),0);
-const balOf=r=>Math.max(0,regTotal(r)-paidFor(r.code));
-function statusOf(r){const t=regTotal(r),p=paidFor(r.code);if(p>=t-0.005)return'paid';if(p>0)return'partial';return'waiting'}
+const balOf=r=>account8(r).balance;
+function statusOf(r){const a=account8(r);if(a.balance<0.005)return'paid';if(a.operating>0)return'partial';return'waiting'}
 const ST={paid:['ok','Paid in full'],partial:['warn','Partial payment'],waiting:['info','No payment']};
 const regName=r=>`${r.first} ${r.last}`;
 const findReg=c=>D.regs.find(r=>r.code===c);
@@ -1518,8 +1555,9 @@ function showHelperPayments(rows){const totals={};rows.forEach(p=>totals[p.via]=
 function enteredTime(x){const m=String(x||'').match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)\b/i);return m?`${+m[1]}:${m[2]} ${m[3].toUpperCase()}`:''}
 function enteredMinutes(x){const m=enteredTime(x).match(/(\d+):(\d+) (AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+(+m[2]):-1}
 function transactionCompare(a,b){return String(a.date||'').localeCompare(String(b.date||''))||enteredMinutes(a.created)-enteredMinutes(b.created)||(+a.id||0)-(+b.id||0)}
-function ledger(){
-  const opPaid={},schPaid={},autoSchol={},explicitTotals={};const explicit=p=>p.scholarshipAmount!==undefined&&p.scholarshipAmount!==null&&String(p.scholarshipAmount)!=='';D.pays.filter(p=>p.amount>0&&explicit(p)).forEach(p=>explicitTotals[p.code]=(explicitTotals[p.code]||0)+Number(p.scholarshipAmount||0));let bal=startBal(),op=0,schol=0,out=0;
+function ledger(){if(renderAccounts8&&renderLedger8)return renderLedger8;const result=ledgerCompute8();if(renderAccounts8)renderLedger8=result;return result;}
+function ledgerCompute8(){
+  const allocations=new Map(),schPaid={};D.regs.forEach(r=>{const a=account8(r);schPaid[r.code]=a.scholarship;a.details.forEach(p=>allocations.set(String(p.id),p));});let bal=startBal(),op=0,schol=0,out=0;
   let contrib=0,refunds=0,transfers=0;
   let oSchol=0,oRe=0;
   const ev=D.pays.map(p=>({...p,t:'in'})).concat((D.contribs||[]).map(c=>({...c,t:(!c.type||c.type==='Committee contribution')&&!isSchol(c)?'cin':'oin'}))).concat(realExps().map(e=>({...e,t:'out'})))
@@ -1529,7 +1567,7 @@ function ledger(){
     if(e.t==='in'){
       if(e.method==='Refund'||e.method==='Scholarship allocation'){const a=-Number(e.amount);if(!(a>0))throw Error('Invalid adjustment');bal-=a;const refund=e.method==='Refund';if(refund){refunds+=a;out+=a;}else{transfers+=a;schol+=a;op-=a;oSchol+=a;}rows.push({t:'out',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:e.method+' · '+(e.household||e.from)+' ('+e.code+')',cat:refund?'Refund':'Internal transfer',outA:a,bal,note:e.note||''});return;}
       let o=+e.amount,s=0,credit=0;const r=e.code&&findReg(e.code);
-      if(r){const need=regTotal(r)-(+r.donation||0),had=opPaid[e.code]||0;o=Math.min(+e.amount,Math.max(0,need-had));s=explicit(e)?Number(e.scholarshipAmount):Math.min(Math.max(0,+e.amount-o),Math.max(0,(+r.donation||0)-(explicitTotals[e.code]||0)-(autoSchol[e.code]||0)));if(!explicit(e))autoSchol[e.code]=(autoSchol[e.code]||0)+s;schPaid[e.code]=(schPaid[e.code]||0)+s;o=Math.min(Math.max(0,+e.amount-s),Math.max(0,need-had));opPaid[e.code]=had+o;credit=Math.max(0,+e.amount-o-s);o=+e.amount-s}
+      if(r){const a=allocations.get(String(e.id));s=a?.scholarship||0;o=+e.amount-s;credit=a?.overpayment||0;}
       bal+=o;op+=o;schol+=s;
       rows.push({t:'in',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:r?`${e.via} · ${e.from||regName(r)}${e.from&&norm(e.from)!==norm(regName(r))?' · Paid for '+regName(r):''} (${r.code})`:`${e.via} · ${e.from}`,cat:r?'Registration & extras':'Unmatched payment',inA:o,grossIn:o+s,bal,note:[s>0?`${money(s)} went to the scholarship fund`:'',credit>0?`${money(credit)} overpayment – review allocation`:''].filter(Boolean).join(' · ') ,flag:!r});
     }else if(e.t==='oin'){const a=+e.amount;
@@ -1540,8 +1578,8 @@ function ledger(){
     }else{bal-=+e.amount;out+=+e.amount;rows.push({t:'out',date:e.date,created:e.created,receivedTime:e.receivedTime,desc:e.vendor+(e.note?` · ${e.note}`:''),cat:catName(e.category),outA:+e.amount,bal,rc:!!(e.receiptUrl||e.img)})}
   });
   const owed=D.regs.reduce((s,r)=>s+balOf(r),0);
-  const owedOperating=D.regs.reduce((s,r)=>s+Math.max(0,regTotal(r)-(+r.donation||0)-(opPaid[r.code]||0)),0);
-  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed,owedOperating,scholarshipPledged:D.regs.reduce((n,r)=>n+(+r.donation||0),0),scholarshipReceived:Object.values(schPaid).reduce((n,v)=>n+v,0),refunds,transfers,available:bal-D.regs.reduce((n,r)=>n+Math.max(0,paidFor(r.code)-regTotal(r)),0)-D.pays.filter(p=>!p.code).reduce((n,p)=>n+Number(p.amount||0),0)};
+  const owedOperating=owed;
+  return{rows,op,schol,out,contrib,oSchol,oRe,end:bal,gross:op+schol,owed,owedOperating,scholarshipPledged:D.regs.reduce((n,r)=>n+(+r.donation||0),0),scholarshipReceived:Object.values(schPaid).reduce((n,v)=>n+v,0),refunds,transfers,available:bal-D.regs.reduce((n,r)=>n+account8(r).overpayment,0)-D.pays.filter(p=>!p.code).reduce((n,p)=>n+Number(p.amount||0),0)};
 }
 
 /* ---------- matching (what the email script does) ---------- */
@@ -1891,7 +1929,7 @@ showStep(wStep);
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('input[data-money],input[type=number]')&&el.value!==''){setTimeout(()=>{try{el.select()}catch(_){}},0)}});
 document.addEventListener('wheel',e=>{const el=e.target;if(el&&el.matches&&el.matches('input[type=number]')&&document.activeElement===el)el.blur()},{passive:true});
 document.addEventListener('input',e=>{const el=e.target;if(el&&el.matches&&el.matches('input[data-money]')&&el.type!=='number'&&/[$,]/.test(el.value)){const v=el.value.replace(/[$,\s]/g,'');el.value=v}},true);
-function dollarize(root){(root||document).querySelectorAll('input[data-money]').forEach(i=>{if(i.parentElement.classList.contains('dollar'))return;const w=document.createElement('span');w.className='dollar';i.parentElement.insertBefore(w,i);w.appendChild(i)})}
+function dollarize(root){(root||document).querySelectorAll('input[data-money]').forEach(i=>{if(i.parentElement.classList.contains('dollar'))return;const w=document.createElement('span');w.className='dollar';i.parentElement.insertBefore(w,i);w.appendChild(i);if(i.type==='number')i.step='0.01';const controls=document.createElement('span');controls.className='money-step8';[1,-1].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v<0?'▼':'▲';b.setAttribute('aria-label',v<0?'Decrease by one dollar':'Increase by one dollar');b.onclick=()=>{if(i.disabled||i.readOnly)return;const min=i.min!==''?Number(i.min):0,max=i.max!==''?Number(i.max):Infinity;i.value=Math.min(max,Math.max(min,(Number(i.value)||0)+v)).toFixed(2);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));};controls.append(b)});i.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();controls.children[e.key==='ArrowUp'?0:1].click();}});w.append(controls)})}
 new MutationObserver(()=>dollarize()).observe(document.querySelector('main'),{childList:true,subtree:true});dollarize();
 /* ---------- Tabs ---------- */
 const PAYQ=(()=>{const m=(location.hash||'').match(/^#pay=([^&]+)(?:&amt=([\d.]+))?/);return m?{code:decodeURIComponent(m[1]),amt:+m[2]||0}:null})();
@@ -1899,7 +1937,7 @@ const TABS=['home','register','overview','payments','expenses','ledger','checkin
 function openTab(t){if(isReadOnly()&&['register','communications'].includes(t))t='home';if(t==='checkin'&&LIVE&&(!isAdmin()||CIHELP)){/* helper check-in screen */}else if(!TABS.includes(t)||!isAdmin())t='register';
   document.body.classList.toggle('ci-only',t==='checkin'&&(!isAdmin()||CIHELP));if(t==='records')renderRecords();if(t==='communications')renderCommunications();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  TABS.forEach(x=>$('tab-'+x).hidden=x!==t);try{tabsGate()}catch(e){}if(t==='home')try{renderStartBox()}catch(e){}if(t==='home'||t==='register')showBack(false);if(t==='checkin')renderCheckin();
+  TABS.forEach(x=>$('tab-'+x).hidden=x!==t);try{tabsGate()}catch(e){}if(t==='home')try{renderStartBox()}catch(e){}if(t==='home'||t==='register')showBack(false);if(t==='checkin')renderCheckin();if(t==='communications'&&LIVE)commSync();
   if(!PAYQ&&!CIHELP&&!PRPUB)try{history.replaceState(null,'','#'+t)}catch(e){}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{showBack(false);openTab(b.dataset.tab);window.scrollTo({top:0})}));
@@ -2315,7 +2353,7 @@ function summaryHTML(){
   const foods=foodRows(all);
   const byVia={};D.pays.forEach(p=>{const k=p.via||p.method||'Other';byVia[k]=(byVia[k]||0)+(+p.amount||0)});
   const contrib=isViewer()?0:sum(D.contribs||[],c=>c.amount);
-  const cats=CATS.map(c=>{const sp=sum(D.exps.filter(x=>x.category===c),x=>x.amount),b=+S.budgets[c]||0;return[catName(c),b,sp]}).filter(x=>x[1]||x[2]);
+  const cats=customCats8().map(c=>{const sp=sum(D.exps.filter(x=>x.category===c),x=>x.amount),b=+S.budgets[c]||0;return[catName(c),b,sp]}).filter(x=>x[1]||x[2]);
   const exps=realExps().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const tbl=(head,rows,foot,num=1)=>`<table><thead><tr>${head.map((h,i)=>`<th${i>=num?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i>=num?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((c,i)=>`<td${i>=num?' class="n"':''}>${c}</td>`).join('')}</tr></tfoot>`:''}</table>`;
   const kpi=(l,v)=>`<div class="k"><div class="l">${l}</div><div class="v">${v}</div></div>`;
@@ -2370,7 +2408,7 @@ function reportHTML(){
   const paidFam=sum(D.pays.filter(p=>p.code&&+p.amount>0),p=>p.amount),unmatched=sum(D.pays.filter(p=>!p.code),p=>p.amount);
   const others=(D.contribs||[]).filter(c=>!v||(c.type&&c.type!=='Committee contribution'));const byType={};others.forEach(c=>{const k=(c.type||'Committee contribution')+(isSchol(c)?' (scholarship fund)':'');byType[k]=byType[k]||[0,0];byType[k][0]++;byType[k][1]+=+c.amount||0});
   // 2. expenses by category
-  const totOut=Lg.out||0;const cats=CATS.map(c=>{const sp=sum(D.exps.filter(x=>x.category===c),x=>x.amount),b=+S.budgets[c]||0;return[catName(c),b,sp]}).filter(x=>x[1]||x[2]);
+  const totOut=Lg.out-Lg.refunds||0;const cats=customCats8().map(c=>{const sp=sum(D.exps.filter(x=>x.category===c),x=>x.amount),b=+S.budgets[c]||0;return[catName(c),b,sp]}).filter(x=>x[1]||x[2]);
   const exps=realExps().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   // 3. attendance and orders
   const groups=S.groups.map(g=>[`${g.label}${g.ages?` (${g.ages})`:''}`,all.filter(p=>p.group===g.id).length]);
@@ -2399,9 +2437,9 @@ function reportHTML(){
   td{padding:5px 5px;border-bottom:1px solid #edf0ec;vertical-align:top}.n,.m{text-align:right;white-space:nowrap}.m{font-variant-numeric:tabular-nums}th.c,td.c{text-align:center}
   table.fx{table-layout:fixed}td.m,th.m{padding-right:8px}.rcpt{font-size:10.5px;color:#1c5a34;font-weight:bold}tfoot td{font-weight:bold;border-top:2px solid #1c5a34;border-bottom:0}
   tr.sum td{font-weight:bold;border-top:2px solid #1c5a34}tr.big td{font-weight:bold;font-size:14px;background:#eef5ef}tr.sub td{color:#5b6660;padding-left:18px}
-  .over{color:#a3252b;font-weight:bold}.small{font-size:11px;color:#5b6660}.led td{font-size:11.5px}.led th.m{text-align:center}tfoot td:nth-child(3){text-align:right}
+  .over{color:#a3252b;font-weight:bold}.small{font-size:11px;color:#5b6660}.led td{font-size:11.5px}.led td:first-child .sub{display:block;margin-top:4px;font-size:10px;line-height:1.45;white-space:normal}.led th.m{text-align:center}tfoot td:nth-child(3){text-align:right}
   tr,.k,.rc{break-inside:avoid}.pb{break-before:page}thead{display:table-header-group}tfoot{display:table-row-group}
-  .rcs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rc{border:1px solid #dfe4de;border-radius:10px;padding:10px}.rc img{width:100%;max-height:420px;object-fit:contain;display:block;margin-top:8px;background:#fafafa}
+  .rcs{display:grid;grid-template-columns:1fr;gap:16px}.rc{border:1px solid #dfe4de;border-radius:10px;padding:10px}.rc img{width:100%;max-height:740px;object-fit:contain;display:block;margin-top:8px;background:#fafafa}
   .ft{margin-top:26px;padding-top:10px;border-top:1px solid #dfe4de;color:#5b6660;font-size:10.5px;display:flex;justify-content:space-between}
   .test{background:#fde8e8;color:#7a1414;border-radius:6px;padding:6px 10px;margin-top:10px;font-size:11.5px}</style></head><body>
   <div class="hd"><div><div class="ey">Financial report</div><div class="t">${e(title)}</div><div class="sub">${[S.when,S.hotelName,hostLine(S.host)].filter(Boolean).map(e).join(' · ')}</div></div><div class="asof">As of<b>${today}</b></div></div>
@@ -2422,7 +2460,7 @@ function reportHTML(){
   <table><tbody>${R('Starting balance',money(start))}${R('Plus: reunion money received (not counting scholarship money)',money(opIn))}${R('Less: expenses paid',money(-(Lg.out-Lg.refunds)))}${Lg.refunds?R('Less: refunds recorded',money(-Lg.refunds)):''}${Lg.transfers?R('Includes internal scholarship transfers',money(Lg.transfers)):''}${R('Reunion balance',money(endNow),'sum')}${R('Still owed to the reunion (excluding scholarship)',money(Lg.owedOperating))}${R('Final balance (when all is paid)',money(proj),'big')}${R('Money gained or lost this reunion',(proj-start<0?'−':'+')+money(Math.abs(proj-start)).replace('−',''),'sub')}</tbody></table>
 
   ${H('Scholarship fund')}
-  <table><tbody>${R('Starting balance',money(schStart))}${R('Plus: donations received with registrations',money(schDon))}${Lg.oSchol?R('Plus: other money for the scholarship fund (for example, interest)',money(Lg.oSchol)):''}${R('Scholarship fund balance',money(schStart+Lg.schol),'sum')}</tbody></table>
+  <table><tbody>${R('Starting balance',money(schStart))}${R('Optional pledges with registrations',money(Lg.scholarshipPledged),'sub')}${R('Plus: donations received with registrations',money(schDon))}${R('Optional pledges remaining',money(Math.max(0,Lg.scholarshipPledged-Lg.scholarshipReceived)),'sub')}${Lg.oSchol?R('Plus: other money for the scholarship fund (for example, interest)',money(Lg.oSchol)):''}${R('Scholarship fund balance',money(schStart+Lg.schol),'sum')}</tbody></table>
   <p class="small" style="margin-top:6px">Scholarship money is kept separate from the reunion money.</p>
 
   <div style="break-inside:avoid">${H("Who's registered")}
@@ -2430,7 +2468,7 @@ function reportHTML(){
   <div>${shirts.length?T(['T-shirt size','Count'],shirts,['Total',sum(shirts,x=>x[1])],'lc',['70%','30%']):''}${extras.length?'<div style="height:10px"></div>'+T(['Extras','Count'],extras.map(x=>[e(x[0]),x[1]]),null,'lc',['70%','30%']):''}${foods.length?'<div style="height:10px"></div>'+T(['Food needs','People'],foods,null,'lc',['70%','30%']):''}${!shirts.length&&!extras.length&&!foods.length?'<p class="small">No orders yet.</p>':''}</div></div></div>
 
   <div class="pb"></div>${H('The ledger: every dollar in and out')}
-  <div class="led">${T(['Date','Description','Category','In','Out','Balance'],[[ '','Starting balance','','','',money(start)]].concat(Lg.rows.map(r=>[txnDateHTML(r),e(r.desc)+(r.note?`<div class="small">${e(r.note)}</div>`:'')+(r.t==='out'?`<div class="${r.rc?'rcpt':'small'}">${r.rc?'Receipt attached':'No receipt'}</div>`:''),r.flag?'Unmatched':e(r.cat),r.inA?money(r.inA):'',r.outA!=null?money(r.outA):'',money(r.bal)])),['','','Total',money(Lg.op),money(sum(Lg.rows,r=>r.outA||0)),money(endNow)],'lllmmm',['12%','36%','16%','12%','12%','12%'])}</div>
+  <div class="led">${T(['Date','Description','Category','In','Out','Balance'],[[ '','Starting balance','','','',money(start)]].concat(Lg.rows.map(r=>[txnDateHTML(r),e(r.desc)+(r.note?`<div class="small">${e(r.note)}</div>`:'')+(r.t==='out'?`<div class="${r.rc?'rcpt':'small'}">${r.rc?'Receipt attached':'No receipt'}</div>`:''),r.flag?'Unmatched':e(r.cat),r.inA?money(r.inA):'',r.outA!=null?money(r.outA):'',money(r.bal)])),['','','Total',money(sum(Lg.rows,r=>r.inA||0)),money(sum(Lg.rows,r=>r.outA||0)),money(endNow)],'lllmmm',['17%','31%','16%','12%','12%','12%'])}</div>
   <p class="small" style="margin-top:6px">Scholarship money is noted on its line but kept in its own fund, so it isn’t counted in the In column.</p>
 
   ${rcpts.length?`<div class="pb"></div>${H('Receipts')}<div class="rcs">${rcpts.map(x=>{const id=driveId(x.receiptUrl),src=x.img||(id?'https://drive.google.com/thumbnail?id='+id+'&sz=w1200':'');
@@ -2466,33 +2504,65 @@ function renderOverview(){
   $('attBars').innerHTML=S.groups.map(g=>{const n=all.filter(p=>p.group===g.id).length;return bar(`${esc(g.label)} <span class="muted small">(${esc(g.ages)})</span>`,n,n/tot*100)}).join('');
   const hh=D.regs.length||1;
   $('statusBars').innerHTML=['paid','partial','waiting'].map(s=>{const n=D.regs.filter(r=>statusOf(r)===s).length;return bar(`<span class="chip ${ST[s][0]}">${ST[s][1]}</span>`,`${n} of ${D.regs.length}`,n/hh*100,s==='paid'?'':'g2')}).join('');
-  $('budgetBars').innerHTML=CATS.map(c=>{const sp=D.exps.filter(e=>e.category===c).reduce((s,e)=>s+(+e.amount),0),b=+S.budgets[c]||0;
+  $('budgetBars').innerHTML=customCats8().map(c=>{const sp=D.exps.filter(e=>e.category===c).reduce((s,e)=>s+(+e.amount),0),b=+S.budgets[c]||0;
     return bar(esc(catName(c)),`${money0(sp)} of ${money0(b)}${b&&sp>b?` · <b class="overtxt">${money0(sp-b)} over</b>`:''}`,b?sp/b*100:(sp?100:0),b&&sp>b?'over':'')}).join('');
   const shirts=SIZES.map(k=>[k,D.regs.reduce((s,r)=>s+(+r.shirts?.[k]||0),0)]),stot=shirts.reduce((s,x)=>s+x[1],0);
   const tsh=S.addons.find(a=>a.sized);
   $('orders').innerHTML=(tsh?`<div><div class="spread" style="margin-bottom:8px"><h3>${esc(tsh.label)}s</h3><span class="muted small">${stot} total</span></div>
     <div class="size-grid">${shirts.map(([k,n])=>`<div><b>${n}</b><span>${k}</span></div>`).join('')}</div></div>`:'')+
     S.addons.filter(a=>!a.sized).map(a=>{const n=D.regs.reduce((s,r)=>s+(+r.addons?.[a.id]||0),0);return`<div class="spread" style="border-top:1px solid var(--line);padding-top:12px"><span>${esc(a.label)}</span><b class="mono">${n}</b></div>`}).join('');
-  $('feed').innerHTML=D.feed.slice(0,8).map(f=>`<li><span class="dot ${f.k}"></span><div><div>${esc(f.x)}</div><div class="t">${nice(f.d)} · ${esc(f.t)}</div></div></li>`).join('')||'<li class="empty">Nothing yet.</li>';
+
 }
 
 /* ---------- Payments ---------- */
+// Candidate 8 follow-up: compact previews and independent numbered pages.
+const hubPageState8=new Map();
+function hubPage8(id,rows,preview,noun,filter,redraw,oldButton){
+  const body=$(id),scope=contextKey(),key=JSON.stringify([scope,filter]);
+  let st=hubPageState8.get(id);
+  if(!st||st.key!==key){st={key,open:false,page:1};hubPageState8.set(id,st);}
+  const size=15,total=rows.length,pages=Math.max(1,Math.ceil(total/size));
+  if(total<=preview){st.open=false;st.page=1;}
+  st.page=Math.max(1,Math.min(st.page,pages));
+  const from=st.open?(st.page-1)*size:0,end=Math.min(total,from+(st.open?size:preview));
+  let nav=$(id+'Page8');
+  if(!nav){nav=document.createElement('nav');nav.id=id+'Page8';nav.className='hub-pages8';nav.setAttribute('aria-label',noun+' pages');body.closest('.tw').after(nav);}
+  let toggle=oldButton?$(oldButton):$(id+'More8');
+  if(!toggle){toggle=document.createElement('button');toggle.id=id+'More8';toggle.type='button';toggle.className='btn sm';}
+  if(toggle.parentNode!==nav)nav.append(toggle);
+  toggle.hidden=total<=preview;toggle.setAttribute('aria-expanded',String(st.open));toggle.setAttribute('aria-controls',id);toggle.textContent=st.open?'See less':'See more · '+total+' '+noun;
+  toggle.onclick=()=>{st.open=!st.open;st.page=1;redraw();toggle.focus({preventScroll:true});};
+  let controls=nav.querySelector('.hub-page-controls8');
+  if(!controls){controls=document.createElement('div');controls.className='hub-page-controls8';nav.append(controls);}
+  controls.replaceChildren();controls.hidden=!st.open;nav.hidden=total<=preview;
+  if(st.open){
+    const count=document.createElement('span');count.className='muted small';count.setAttribute('role','status');count.textContent='Showing '+(from+1)+'–'+end+' of '+total+' '+noun;controls.append(count);
+    const buttons=document.createElement('div');buttons.className='comm-nav8';controls.append(buttons);
+    function button(text,p,disabled=false,current=false){const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=text;b.disabled=disabled;b.dataset.hubPage=String(p);if(current)b.setAttribute('aria-current','page');b.onclick=()=>{st.page=p;redraw();const n=$(id+'Page8');const target=n?.querySelector('[aria-current="page"]');target?.focus({preventScroll:true});};buttons.append(b);}
+    button('Previous',st.page-1,st.page===1);
+    const visible=[...new Set([1,pages,st.page-2,st.page-1,st.page,st.page+1,st.page+2])].filter(p=>p>=1&&p<=pages).sort((a,b)=>a-b);
+    let last=0;for(const p of visible){if(last&&p>last+1){const dots=document.createElement('span');dots.textContent='…';dots.setAttribute('aria-hidden','true');buttons.append(dots);}button(String(p),p,false,p===st.page);last=p;}
+    button('Next',st.page+1,st.page===pages);
+  }
+  return rows.slice(from,end);
+}
+
 let regFilter='all';
 function putSaved(list,entry){if(!entry)return;const i=list.findIndex(x=>String(x.id)===String(entry.id));if(i>=0)list[i]=entry;else list.push(entry);}
 function renderPayments(){
   const qv=norm($('regSearch').value),qc=$('regSearch').value.trim().toUpperCase().replace(/\s/g,'');
-  const rows=D.regs.slice().reverse().filter(r=>regFilter==='all'||(regFilter==='owe'?statusOf(r)!=='paid':regFilter==='overpaid'?paidFor(r.code)-regTotal(r)>0.005:statusOf(r)===regFilter)).filter(r=>!qc||r.code.includes(qc)||norm([regName(r),r.email,r.payer||'',...r.people.map(x=>x.name)].join(' ')).includes(qv));
+  const rows=D.regs.slice().reverse().filter(r=>regFilter==='all'||(regFilter==='owe'?statusOf(r)!=='paid':regFilter==='overpaid'?account8(r).overpayment>0.005:statusOf(r)===regFilter)).filter(r=>!qc||r.code.includes(qc)||norm([regName(r),r.email,r.payer||'',...r.people.map(x=>x.name)].join(' ')).includes(qv));
   $('regCountSub').textContent=`${D.regs.length} households registered.`;
-  $('regRows').innerHTML=rows.map(r=>{const s=statusOf(r),t=regTotal(r),p=paidFor(r.code);
+  $('regRows').innerHTML=hubPage8('regRows',rows,10,'households',[regFilter,qc],renderPayments).map(r=>{const s=statusOf(r),t=regTotal(r),p=paidFor(r.code);
     return`<tr><td class="mono">${r.code}</td><td>${esc(regName(r))}<span class="sub">${r.people.length} ${r.people.length===1?'person':'people'} · ${esc(r.people.map(x=>x.name.split(' ')[0]).join(', '))}</span></td>
-    <td class="num">${money(t)}</td><td class="num">${money(p)}</td><td class="num">${money(Math.max(0,t-p))}${p-t>0.005?`<span class="sub overtxt">${money(p-t)} overpaid</span>`:''}</td><td><span class="chip ${ST[s][0]}">${ST[s][1]}</span></td><td>${isReadOnly()?'':`<button class="btn sm" type="button" data-resend="${r.code}">Resend receipt</button> ${LIVE?`<button class="btn sm" data-reg-edit="${esc(r.code)}">Edit registration</button>${p-t>0.005?` <button class="btn sm" data-resolve="${esc(r.code)}">Resolve overpayment</button>`:''}`:''}`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No households match.</td></tr>';
-  $('payRows').innerHTML=D.pays.slice().reverse().map(p=>{const r=p.code&&findReg(p.code);
+    <td class="num">${money(t)}${account8(r).pledge?`<span class="sub">Required ${money(account8(r).required)}<br>Optional pledge ${money(account8(r).pledge)}</span>`:''}</td><td class="num">${money(p)}${account8(r).pledge?`<span class="sub">Scholarship ${money(account8(r).scholarship)}</span>`:''}</td><td class="num">${money(balOf(r))}${account8(r).scholarshipDue?`<span class="sub">Optional ${money(account8(r).scholarshipDue)} remaining</span>`:''}${account8(r).overpayment>0.005?`<span class="sub overtxt">${money(account8(r).overpayment)} overpaid</span>`:''}</td><td><span class="chip ${ST[s][0]}">${ST[s][1]}</span></td><td>${isReadOnly()?'':`<button class="btn sm" type="button" data-resend="${r.code}">Resend receipt</button> ${LIVE?`<button class="btn sm" data-reg-edit="${esc(r.code)}">Edit registration</button>${account8(r).overpayment>0.005?` <button class="btn sm" data-resolve="${esc(r.code)}">Resolve overpayment</button>`:''}`:''}`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No households match.</td></tr>';
+  $('payRows').innerHTML=hubPage8('payRows',D.pays.slice().reverse(),10,'payments','',renderPayments).map(p=>{const r=p.code&&findReg(p.code);
     return`<tr><td>${txnDateHTML(p)}</td><td>${esc(p.from)}<span class="sub">${esc(p.via)}</span></td><td class="small">${esc(p.note||p.memo)||'<span class="muted">—</span>'}${proofCell(p)}</td>
     <td>${r?`${esc(regName(r))} <span class="sub mono">${r.code}</span>`:'<span class="chip warn">Needs a look</span>'}</td>
     <td>${p.method?`<span class="chip plain">${esc(p.method)}</span>`:''}</td><td class="num in">${money(p.amount)}</td><td>${!isReadOnly()&&p.method==='Manual entry'?editTxnBtn('pays',p.id):''}${!isReadOnly()&&!p.externalId&&!['Refund','Scholarship allocation'].includes(p.method)&&(p.method==='Manual entry'||LIVE)?delBtn('pays',p.id):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No payments yet.</td></tr>';
   const ct=D.contribs||[],ctot=ct.reduce((s,c)=>s+(+c.amount),0);
   $('ctSub').textContent=(ct.length?`${ct.length} ${ct.length===1?'entry':'entries'} · ${money(ctot)} total. `:'')+'Money given outside of registration, like donations from people not registering, committee contributions, a 50/50 drawing or a fundraiser.';
-  $('ctRows').innerHTML=ct.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).map(c=>`<tr><td>${txnDateHTML(c)}</td><td>${esc(c.type||'Committee contribution')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}${proofCell(c)}</td><td>${esc(c.name||'')}${c.receivedBy?`<span class="sub">Received by ${esc(c.receivedBy)}</span>`:''}</td>
+  $('ctRows').innerHTML=hubPage8('ctRows',ct.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id),10,'entries','',renderPayments).map(c=>`<tr><td>${txnDateHTML(c)}</td><td>${esc(c.type||'Committee contribution')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}${proofCell(c)}</td><td>${esc(c.name||'')}${c.receivedBy?`<span class="sub">Received by ${esc(c.receivedBy)}</span>`:''}</td>
     <td>${isSchol(c)?'Scholarship fund':'Reunion money'}</td><td><span class="chip plain">${esc(c.via||'')}</span></td><td class="num in">${money(c.amount)}</td><td>${isReadOnly()?'':editTxnBtn('contribs',c.id)+delBtn('contribs',c.id)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nothing recorded yet.</td></tr>';
   fillMpReg();
   const un=isReadOnly()?[]:D.pays.filter(p=>!p.code);
@@ -2504,10 +2574,7 @@ function renderPayments(){
 $('regSearch').addEventListener('input',renderPayments);
 let resendCode=null;
 function receiptSubject(r){const s=statusOf(r);return s==='paid'?'Payment received, thank you! PSR Family Reunion':s==='partial'?'Payment received, balance remaining: PSR Family Reunion':'Your PSR Family Reunion registration: payment due'}
-function receiptBody(r){const t=regTotal(r),p=paidFor(r.code),s=statusOf(r),bal=Math.max(0,t-p),u=D.S.zeffyUrl;
-  return s==='paid'?`We received ${money(p)}. You're paid in full. See you at the reunion!`
-    :s==='partial'?`We've received ${money(p)} of ${money(t)}. Remaining balance: ${money(bal)}.${u?` You can pay the rest online: ${u}`:''}`
-    :`Your total is ${money(t)}.${u?` Pay online: ${u}`:` Online payment opens soon. We'll email you when it's ready.`}`}
+function receiptBody(r){const a=account8(r),u=D.S.zeffyUrl;return `Total received: ${money(a.paid)}. ${a.balance<0.005?'Registration paid in full. Thank you!':'Required registration and extras: '+money(a.required)+'. Remaining registration balance: '+money(a.balance)+'.'}${a.pledge?' Scholarship received: '+money(a.scholarship)+'. Optional pledge remaining: '+money(a.scholarshipDue)+'.':''}${a.balance>0.005?(u?' Pay online: '+u:' Online payment opens soon.'):''}`}
 async function sendReceipt(r,to){
   const lines=regLines(r).map(l=>({label:l.label,q:l.q,a:l.a,don:!!l.don}));
   return await api('sendReceipt',{to:to||r.email,code:r.code,reg:{first:r.first,last:r.last,email:r.email,people:r.people},lines,total:regTotal(r),paid:paidFor(r.code)},
@@ -2515,7 +2582,7 @@ async function sendReceipt(r,to){
 }
 function renderResend(){const box=$('resendBox'),r=resendCode&&findReg(resendCode);
   if(!r){box.innerHTML='';return}
-  const t=regTotal(r),p=paidFor(r.code),s=statusOf(r),bal=Math.max(0,t-p);
+  const t=regTotal(r),p=paidFor(r.code),s=statusOf(r),bal=balOf(r);
   const subj=s==='paid'?'Payment received, thank you!':s==='partial'?'Payment received: balance remaining':'Your registration: payment still due';
   const body=receiptBody(r);
   box.innerHTML=`<div class="resend">
@@ -2569,55 +2636,56 @@ $('runPay').addEventListener('click',()=>{
 });
 
 /* ---------- Manual payment ---------- */
-let mpUp=null,ctUp=null;
+let mpUp=null,ctUp=null,mpAttempt8=null,mpSaving8=false,rcAttempt8=null,ctAttempt8=null;
 function fillMpReg(sel){const el=$('mpReg'),cur=sel||el.value;
   el.innerHTML='<option value="">Choose household…</option><option value="__unmatched">Not matched yet</option>'+D.regs.slice().sort((a,b)=>regName(a).localeCompare(regName(b))).map(r=>`<option value="${r.code}"${r.code===cur?' selected':''}>${esc(regName(r))} · ${r.code} (owes ${money(balOf(r))})</option>`).join('')}
-function openManual(code){const f=$('mpForm');f.hidden=false;$('mpOpen').hidden=true;fillMpReg(code);$('mpDate').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());$('mpTime').value=receiptTimeNow();$('mpErr').hidden=true;
+function mpAllocation8(reset=false){const r=findReg($('mpReg').value),a=r?account8(r):null,amt=Number($('mpAmt').value)||0,el=$('mpScholarship');$('mpScholarshipWrap').hidden=!(a&&a.scholarshipDue>0);const max=a?Math.min(amt,a.scholarshipDue):0;el.max=String(max);const full=!!(a&&amt>0&&amt+0.005>=a.balance+a.scholarshipDue);el.readOnly=full;if(full)el.value=a.scholarshipDue.toFixed(2);else if(reset||el.dataset.full==='1'||!a||!a.scholarshipDue)el.value='0';el.dataset.full=full?'1':'0';$('mpScholarshipHint').textContent=a?(full?'Full payment: '+money(a.scholarshipDue)+' to scholarship.':'Optional pledge remaining: '+money(a.scholarshipDue)+'. Enter the part of this payment for scholarship.') : '';}
+$('mpReg').addEventListener('change',()=>mpAllocation8(true));$('mpAmt').addEventListener('input',()=>mpAllocation8(false));
+function openManual(code){const f=$('mpForm');f.hidden=false;$('mpOpen').hidden=true;fillMpReg(code);mpAllocation8(true);$('mpDate').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());$('mpTime').value=receiptTimeNow();$('mpErr').hidden=true;
   setTimeout(()=>(code?$('mpAmt'):$('mpReg')).focus(),50)}
-function closeManual(){$('mpForm').reset();$('mpForm').hidden=true;$('mpOpen').hidden=false;mpUp=null;$('mpFileTxt').innerHTML='<b>Add a screenshot or photo (optional)</b><br><span class="muted small">Zelle or Cash App screenshot, check photo, or PDF</span>'}
+function closeManual(){if(mpSaving8)return;mpAttempt8=null;$('mpForm').reset();$('mpForm').hidden=true;$('mpOpen').hidden=false;mpUp=null;$('mpFileTxt').innerHTML='<b>Add a screenshot or photo (optional)</b><br><span class="muted small">Zelle or Cash App screenshot, check photo, or PDF</span>'}
 $('mpOpen').addEventListener('click',()=>openManual());
 $('mpCancel').addEventListener('click',closeManual);
 $('mpGoReg').addEventListener('click',()=>{closeManual();openTab('register');window.scrollTo({top:0})});
 $('mpAmt').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'')});
 $('ctAmt').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'')});
-async function pickFile(input,txtId,setter){const f=input.files[0];if(!f)return;
-  try{const up=await readUpload(f,UPLOAD_DIM);setter(up);$(txtId).innerHTML=up.kind==='pdf'?`<b>PDF attached:</b> ${esc(up.name)}`:`<img src="${up.dataUrl}" alt="" style="max-height:140px;border-radius:8px"><br><span class="muted small">Tap to choose a different file</span>`}
-  catch(e){toast(e.message);input.value=''}}
+async function pickFile(input,txtId,setter){const f=input.files[0];if(!f)return;const ctx=contextKey(),generation=String(Date.now())+Math.random();input.dataset.reading=generation;
+  try{const up=await readUpload(f,UPLOAD_DIM);if(input.dataset.reading!==generation||ctx!==contextKey()||input.files[0]!==f)return;setter(up);$(txtId).innerHTML=up.kind==='pdf'?`<b>PDF attached:</b> ${esc(up.name)}`:`<img src="${up.dataUrl}" alt="" style="max-height:140px;border-radius:8px"><br><span class="muted small">Tap to choose a different file</span>`}
+  catch(e){if(input.dataset.reading===generation){setter(null);toast(e.message);input.value='';$(txtId).textContent='Attachment not loaded. Select a file again.';}}finally{if(input.dataset.reading===generation)delete input.dataset.reading;}}
 $('mpFile').addEventListener('change',e=>pickFile(e.target,'mpFileTxt',u=>mpUp=u));
 $('ctFile').addEventListener('change',e=>pickFile(e.target,'ctFileTxt',u=>ctUp=u));
-$('mpForm').addEventListener('submit',e=>{e.preventDefault();
+$('mpForm').addEventListener('submit',e=>{e.preventDefault();if(mpSaving8)return;if($('mpFile').dataset.reading){toast('The attachment is still loading.');return;}
   const selected=$('mpReg').value,code=selected==='__unmatched'?'':selected,a=Math.round(parseFloat($('mpAmt').value)*100)/100,er=$('mpErr'),r=findReg(code);
   if(!r&&selected!=='__unmatched'){er.textContent='Choose a household or Not matched yet.';er.hidden=false;return}
   if(!r&&!$('mpFrom').value.trim()){er.textContent='Enter who sent the unmatched payment.';er.hidden=false;return}
   if(!(a>0)){er.textContent='Enter the amount they paid.';er.hidden=false;return}
-  const sch=$('mpScholarship').value;if(sch!==''&&(!Number.isFinite(+sch)||+sch<0||+sch>a||(!r&&+sch>0))){er.textContent='Enter a valid scholarship portion not greater than the payment, and select a household.';er.hidden=false;return;}er.hidden=true;
+  mpAllocation8();const sch=$('mpScholarship').value;if(sch!==''&&(!Number.isFinite(+sch)||+sch<0||+sch>a||(!r&&+sch>0)||(r&&+sch>account8(r).scholarshipDue+0.005))){er.textContent='Enter a valid scholarship portion not greater than the payment, and select a household.';er.hidden=false;return;}er.hidden=true;
   const via=$('mpVia').value,p={id:uid(),date:$('mpDate').value||TODAY,receivedTime:$('mpTime').value,scholarshipAmount:$('mpScholarship').value,from:$('mpFrom').value.trim()||(r?regName(r):''),via,memo:'',amount:a,code,method:'Manual entry',note:$('mpNote').value.trim()};
   const mail=!!r&&$('mpEmail').checked,logx={k:'ok',x:`Recorded a ${money(a)} ${via} payment ${r?'for '+regName(r)+' ('+code+')':'as unmatched'} by hand${mpUp?' with a screenshot':''}.`};
-  if(LIVE){   // close the form right away and finish saving in the background
+  if(LIVE){
     const body={...p,total:r?regTotal(r):0,takenBy:'Committee',proof:mpUp?mpUp.dataUrl:'',proofName:mpUp?mpUp.name:''};
-    closeManual();toast('Saving the payment…');
-    (async()=>{const ctx=contextKey();let j;try{j=await api('addPayment',body,logx)}catch(err){if(ctx===contextKey())toast('Payment could not be confirmed. Refresh and check before recording it again.');return}
-      if(ctx!==contextKey())return;putSaved(D.pays,j.payment);renderAll();toast('Payment saved.');
-      if(mail){try{const result=await sendReceipt(r);if(ctx===contextKey())toast(result.queued?'Payment saved. Receipt queued.':'Payment saved. Receipt emailed.')}catch(_){if(ctx===contextKey())toast('Payment saved. The receipt email did not send.')}}
-      if(ctx===contextKey())autoRefresh(true);})();return}
+    const signature=JSON.stringify({...body,id:null});if(mpAttempt8&&mpAttempt8.signature!==signature){er.textContent='The previous save was not confirmed. Refresh and verify whether it was recorded before changing this payment.';er.hidden=false;return;}if(!mpAttempt8)mpAttempt8={signature,id:body.id};body.id=mpAttempt8.id;
+    const ctx=contextKey();mpSaving8=true;const f=$('mpForm'),controls=[...f.querySelectorAll('input,select,button')],disabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);$('mpSave').textContent='Saving payment…';
+    (async()=>{let j;try{j=await api('addPayment',body,logx);}catch(err){if(ctx===contextKey()){er.textContent=err.message+' Refresh and verify the payment, or retry the same unchanged entry.';er.hidden=false;}}finally{mpSaving8=false;controls.forEach((c,i)=>c.disabled=disabled[i]);$('mpSave').textContent='Save payment';}if(!j||ctx!==contextKey())return;putSaved(D.pays,j.payment);mpAttempt8=null;closeManual();renderAll();toast('Payment saved.');if(mail&&!j.duplicate){try{const result=await sendReceipt(r);if(ctx===contextKey())toast(result.queued?'Payment saved. Receipt queued.':'Payment saved. Receipt emailed.')}catch(_){if(ctx===contextKey())toast('Payment saved. The receipt email did not send.')}}if(ctx===contextKey())autoRefresh(true);})();return;
+  }
   if(mpUp){if(mpUp.kind==='image')p.proof=mpUp.dataUrl;else p.proofName=mpUp.name}
   D.pays.push(p);addFeed(logx.k,logx.x);if(mail)addFeed('ok',`Emailed a receipt to ${regName(r)} (${code}).`);
   save();closeManual();renderAll();toast('Payment saved.'+(mail?' Receipt emailed.':''));
 });
 /* ---------- Committee contributions ---------- */
-$('ctOpen').addEventListener('click',()=>{$('ctForm').hidden=false;$('ctOpen').hidden=true;$('ctDate').value=TODAY;$('ctErr').hidden=true;setTimeout(()=>$('ctName').focus(),50)});
+$('ctOpen').addEventListener('click',()=>{$('ctForm').hidden=false;$('ctOpen').hidden=true;$('ctDate').value=todayET8();$('ctTime').value=receiptTimeNow();$('ctErr').hidden=true;setTimeout(()=>$('ctName').focus(),50)});
 function closeCt(){$('ctForm').reset();$('ctAmt').value='';$('ctForm').hidden=true;$('ctOpen').hidden=false;ctUp=null;$('ctFileTxt').innerHTML='<b>Add a screenshot (optional)</b><br><span class="muted small">Image or PDF</span>'}
 $('ctCancel').addEventListener('click',closeCt);
 $('ctType').addEventListener('change',()=>{const t=$('ctType').value;if(t==='Bank interest')$('ctVia').value='Bank'});
 $('ctName').addEventListener('input',e=>{const el=e.target,pos=el.selectionStart,nv=titleCase(el.value);if(nv!==el.value){el.value=nv;try{el.setSelectionRange(pos,pos)}catch(_){}}});
-$('ctForm').addEventListener('submit',e=>{e.preventDefault();
+$('ctForm').addEventListener('submit',e=>{e.preventDefault();if($('ctSave').disabled)return;if($('ctFile').dataset.reading){toast('The attachment is still loading.');return;}
   const name=$('ctName').value.trim(),a=Math.round(parseFloat($('ctAmt').value)*100)/100,er=$('ctErr');
   if(!name&&$('ctType').value==='Committee contribution'){er.textContent='Enter who the contribution is from.';er.hidden=false;return}
   if(!(a>0)){er.textContent='Enter the amount.';er.hidden=false;return}
   er.hidden=true;
   const c={id:uid(),date:$('ctDate').value||TODAY,receivedTime:$('ctTime').value,type:$('ctType').value,name,amount:a,fund:$('ctFund').value,via:$('ctVia').value,receivedBy:$('ctTo').value.trim(),note:$('ctNote').value.trim()};
   const logx={k:'ok',x:`Recorded ${money(a)}: ${c.type.toLowerCase()}${name?' from '+name:''} (${c.via})${c.fund==='scholarship'?', for the scholarship fund':''}.`};
-  if(LIVE){busy($('ctSave'),'Saving…',async()=>{const j=await api('addContribution',{...c,proof:ctUp?ctUp.dataUrl:'',proofName:ctUp?ctUp.name:''},logx);putSaved(D.contribs,j.contribution);closeCt();renderAll();toast('Saved.');autoRefresh(true)}).catch(()=>{});return}
+  if(LIVE){const body={...c,proof:ctUp?ctUp.dataUrl:'',proofName:ctUp?ctUp.name:''},sig=JSON.stringify({...body,id:null});if(ctAttempt8&&ctAttempt8.signature!==sig){toast('Verify the previous unconfirmed entry before changing it.');return;}if(!ctAttempt8)ctAttempt8={signature:sig,id:body.id};body.id=ctAttempt8.id;busy($('ctSave'),'Saving…',async()=>{const j=await api('addContribution',body,logx);putSaved(D.contribs,j.contribution);ctAttempt8=null;closeCt();renderAll();toast('Saved.');autoRefresh(true)}).catch(()=>{});return}
   if(ctUp){if(ctUp.kind==='image')c.proof=ctUp.dataUrl;else c.proofName=ctUp.name}c.fund=c.fund==='scholarship'?'Scholarship fund':'Reunion money';
   D.contribs.push(c);addFeed(logx.k,logx.x);save();closeCt();renderAll();toast('Saved.');
 });
@@ -2631,13 +2699,16 @@ function guardCorrection(dialog){dialog.addEventListener('cancel',e=>{if(dialog.
 function reviewCorrection(q){return new Promise(resolve=>{const d=makeDialog('Review correction',`<div class="stack"><div class="line"><span>Original total</span><b>${money(q.oldTotal)}</b></div><div class="line"><span>Corrected total</span><b>${money(q.total)}</b></div><div class="line"><span>Already paid</span><b>${money(q.paid)}</b></div><div class="line"><span>Remaining balance</span><b>${money(q.balance)}</b></div><div class="row"><button class="btn primary" data-confirm type="button">Save correction</button><button class="btn" data-back type="button">Back to editing</button></div></div>`);let yes=false;d.querySelector('[data-confirm]').onclick=()=>{yes=true;d.close()};d.querySelector('[data-back]').onclick=()=>d.close();d.addEventListener('close',()=>resolve(yes),{once:true});});}
 function editTxn(kind,id){
   if(isReadOnly()||!LIVE)return;const old=(D[kind]||[]).find(x=>String(x.id)===String(id));if(!old)return;
-  const pay=kind==='pays';if(pay&&old.method!=='Manual entry')return;
+  const pay=kind==='pays';if(pay&&old.method!=='Manual entry')return;const r=pay&&findReg(old.code),allocation=r?(account8(r).details.find(x=>String(x.id)===String(old.id))?.scholarship||0):0;
   const dlg=document.createElement('dialog');dlg.className='panel c7-payment';dlg.style.cssText='width:min(94vw,880px);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px';
-  const field=(k,label,value,type='text')=>`<label class="f">${label}<input name="${k}" type="${type}" value="${esc(value||'')}" ${type==='number'?'min="0.01" step="0.01" required':''}></label>`;
+  const field=(k,label,value,type='text')=>`<label class="f">${label}<input ${type==='number'?'data-money':''} name="${k}" type="${type}" value="${esc(value??'')}" ${type==='number'?'min="0.01" step="0.01" required':''}></label>`;
   const select=(k,label,values,value)=>`<label class="f">${label}<select name="${k}">${values.map(v=>`<option ${v===value?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`;
-  dlg.innerHTML=`<form><h2>Edit ${pay?'manual payment':'other money in'}</h2><p class="muted small">Correct this existing transaction. The previous values are retained in the activity log. This does not issue a refund or move money.</p><div class="edit-grid">${field('date','Date received',old.date,'date')}${field('receivedTime','Time received (ET, optional)',old.receivedTime,'time')}${field('amount','Amount',old.amount,'number')}${pay?`<label class="f">Amount of this payment for the Scholarship Fund (optional)<span class="money" style="max-width:none"><span aria-hidden="true">$</span><input name="scholarshipAmount" type="number" min="0" step="0.01" value="${esc(old.scholarshipAmount??'')}" placeholder="Automatic"></span><span class="sub">Enter 0 if none of this payment goes to scholarships. Leave blank for automatic allocation.</span></label>`:''}${field(pay?'from':'name',pay?'Payer':'Contributor',pay?old.from:old.name)}${select('via','Payment method',[...new Set(['Cash','Zelle','Cash App','Check','Card (Zeffy)','Bank','Other',old.via].filter(Boolean))],old.via)}${pay?`<label class="f">Household<select name="code"><option value="">Unmatched — review later</option>${D.regs.map(r=>`<option value="${esc(r.code)}" ${r.code===old.code?'selected':''}>${esc(regName(r))} · ${esc(r.code)}</option>`).join('')}</select></label>`:select('type','Category',['Committee contribution','50/50 drawing','Fundraiser','Donation','Bank interest','Other'],old.type||'Committee contribution')+select('fund','Fund',['Reunion money','Scholarship fund'],isSchol(old)?'Scholarship fund':'Reunion money')+field('receivedBy','Received by',old.receivedBy)}${field('note','Notes',old.note)}</div>${correctionReason()}<p class="small overtxt" role="alert"></p><div class="row"><button type="submit" class="btn primary">Save correction</button><button type="button" class="btn" data-cancel>Cancel</button></div></form>`;
+  dlg.innerHTML=`<form><h2>Edit ${pay?'manual payment':'other money in'}</h2><p class="muted small">Correct this existing transaction. The previous values are retained in the activity log. This does not issue a refund or move money.</p><div class="edit-grid">${field('date','Date received',old.date,'date')}${field('receivedTime','Time received (ET, optional)',old.receivedTime,'time')}${field('amount','Amount',old.amount,'number')}${pay?`<label class="f">Scholarship portion<input data-money name="scholarshipAmount" type="number" min="0" step="0.01" value="${allocation.toFixed(2)}"><span class="sub">Previously allocated ${money(allocation)}. Change only to correct the designation.</span></label>`:''}${field(pay?'from':'name',pay?'Payer':'Contributor',pay?old.from:old.name)}${select('via','Payment method',[...new Set(['Cash','Zelle','Cash App','Check','Card (Zeffy)','Bank','Other',old.via].filter(Boolean))],old.via)}${pay?`<label class="f">Household<select name="code"><option value="">Unmatched — review later</option>${D.regs.map(r=>`<option value="${esc(r.code)}" ${r.code===old.code?'selected':''}>${esc(regName(r))} · ${esc(r.code)}</option>`).join('')}</select></label>`:select('type','Category',['Committee contribution','50/50 drawing','Fundraiser','Donation','Bank interest','Other'],old.type||'Committee contribution')+select('fund','Fund',['Reunion money','Scholarship fund'],isSchol(old)?'Scholarship fund':'Reunion money')+field('receivedBy','Received by',old.receivedBy)}${field('note','Notes',old.note)}</div>${correctionReason()}<p class="small overtxt" role="alert"></p><div class="row"><button type="submit" class="btn primary">Save correction</button><button type="button" class="btn" data-cancel>Cancel</button></div></form>`;
   document.body.appendChild(dlg);dlg.addEventListener('close',()=>dlg.remove());dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
-  wireCorrection(dlg.querySelector('form'));guardCorrection(dlg);dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type=submit]');if(btn.disabled)return;const d=correctionValues(form);if(!d.reason){form.querySelector('[role=alert]').textContent='Enter a reason.';return;}d.id=old.id;d.expected=JSON.stringify([old.date,old.amount,old.code||'',old.from||old.name||'',old.via||'',old.note||'',old.type||'',old.fund||'',old.receivedBy||'',old.receivedTime||'',String(old.scholarshipAmount??'')]);const review=makeDialog('Review correction',`<p>Review the changes before saving. This does not move money.</p><div class="line"><span>Original amount</span><b>${money(old.amount)}</b></div><div class="line"><span>Corrected amount</span><b>${money(+d.amount)}</b></div><p>Payment method: ${esc(old.via||'')} → ${esc(d.via||'')}</p><p>Reason: ${esc(d.reason)}</p><button class="btn primary" type="button" data-confirm>Save correction</button>`);btn.disabled=true;const yes=await new Promise(resolve=>{let ok=false;review.querySelector('[data-confirm]').onclick=()=>{ok=true;review.close();};review.addEventListener('close',()=>resolve(ok),{once:true});});btn.disabled=false;if(!yes)return;correctionBusy(dlg,form,true,'Saving correction…');try{await api(pay?'correctPayment':'correctContribution',d);dlg.close();try{await refreshLive();renderAll();toast('Correction saved.')}catch(_){toast('Correction saved. Refresh data to see the latest records.')}}catch(err){form.querySelector('[role=alert]').textContent=err.message;correctionBusy(dlg,form,false,'Save correction');}};
+  if(pay){const form=dlg.querySelector('form'),sch=form.elements.scholarshipAmount,wrap=sch.closest('label'),house=form.elements.code;const original=String(old.code||'');
+    function syncScholarship8(){const chosen=String(house.value||''),reg=chosen&&findReg(chosen),relevant=!!(reg&&Number(reg.donation)>0)||(chosen===original&&allocation>0);wrap.hidden=!relevant;sch.disabled=!relevant;}
+    house.addEventListener('change',()=>{sch.value=house.value===original?allocation.toFixed(2):'';syncScholarship8();});syncScholarship8();}
+  dollarize(dlg);wireCorrection(dlg.querySelector('form'));guardCorrection(dlg);dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type=submit]');if(btn.disabled)return;const d=correctionValues(form);if(!d.reason){form.querySelector('[role=alert]').textContent='Enter a reason.';return;}d.id=old.id;d.expected=JSON.stringify([old.date,old.amount,old.code||'',old.from||old.name||'',old.via||'',old.note||'',old.type||'',old.fund||'',old.receivedBy||'',old.receivedTime||'',String(old.scholarshipAmount??'')]);const labels={date:'Date',receivedTime:'Time',amount:'Amount',scholarshipAmount:'Scholarship portion',from:'Payer',name:'Contributor',via:'Payment method',code:'Household',type:'Category',fund:'Fund',receivedBy:'Received by',note:'Notes'},prior={...old,scholarshipAmount:allocation};const display=(k,v)=>['amount','scholarshipAmount'].includes(k)?money(+v||0):String(v??'');const changed=Object.keys(labels).filter(k=>d[k]!==undefined&&display(k,d[k])!==display(k,prior[k]));const review=makeDialog('Review correction',`<p>Review the changes before saving. This does not move money.</p>${changed.length?changed.map(k=>`<div class="line"><span>${esc(labels[k])}</span><b>${esc(display(k,prior[k])||'—')} → ${esc(display(k,d[k])||'—')}</b></div>`).join(''):'<p class="muted small">No field values changed.</p>'}<p>Reason: ${esc(d.reason)}</p><button class="btn primary" type="button" data-confirm>Save correction</button>`);btn.disabled=true;const yes=await new Promise(resolve=>{let ok=false;review.querySelector('[data-confirm]').onclick=()=>{ok=true;review.close();};review.addEventListener('close',()=>resolve(ok),{once:true});});btn.disabled=false;if(!yes)return;correctionBusy(dlg,form,true,'Saving correction…');try{await api(pay?'correctPayment':'correctContribution',d);dlg.close();try{await refreshLive();renderAll();toast('Correction saved.')}catch(_){toast('Correction saved. Refresh data to see the latest records.')}}catch(err){form.querySelector('[role=alert]').textContent=err.message;correctionBusy(dlg,form,false,'Save correction');}};
   dlg.showModal();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-correct]');if(b){const [k,id]=b.dataset.correct.split(':');editTxn(k,id);}});
@@ -2657,31 +2728,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');
 
 /* ---------- Expenses ---------- */
 let rcImg=null;
-function catOptions(sel){return [...CATS,GUEST].map(c=>`<option value="${esc(c)}"${c===sel?' selected':''}>${esc(catName(c))}</option>`).join('')}
-function renderExpenses(){
+function catOptions(sel){return [...customCats8(),GUEST].map(c=>`<option value="${esc(c)}"${c===sel?' selected':''}>${esc(catName(c))}</option>`).join('')}
+function renderExpenses(){const cat=$('rcCat');if(cat){const current=cat.value;const cats=customCats8();if(current&&!cats.includes(current)&&current!==GUEST)cats.push(current);cat.innerHTML=[...cats,GUEST].map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('');cat.value=current||CATS[4];}
   const tot=realExps().reduce((s,e)=>s+(+e.amount),0);
   $('expSub').textContent=`${realExps().length} expenses · ${money(tot)} total.${isReadOnly()?'':' Change a category any time.'}`;
-  $('expRows').innerHTML=D.exps.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(e=>`<tr>
+  $('expRows').innerHTML=hubPage8('expRows',D.exps.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),10,'expenses','',renderExpenses).map(e=>`<tr>
     <td>${nice(e.date)}</td><td>${e.img?`<img class="thumb" src="${e.img}" alt="Receipt"> `:''}${esc(e.vendor)}${e.note?`<span class="sub">${esc(e.note)}</span>`:''}${proofCell(e)}</td>
     <td>${isReadOnly()?esc(catName(e.category)):`<select data-ecat="${e.id}" aria-label="Category">${catOptions(e.category)}</select>`}</td>
     <td><span class="chip ${e.source==='Card alert'||e.source==='Automatic'?'info':'plain'}">${esc(e.source)}</span></td><td class="num${e.category===GUEST?'':' out'}">${money(e.amount)}${e.category===GUEST?'<span class="sub">Toward $6,000 only</span>':''}</td><td>${isReadOnly()?'':delBtn('exps',e.id)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No expenses yet.</td></tr>';
 }
 $('rcCat').innerHTML=catOptions(CATS[4]);
+const customCategoryButton8=document.createElement('button');customCategoryButton8.type='button';customCategoryButton8.className='btn sm';customCategoryButton8.textContent='+ Custom category';$('rcCat').parentElement.append(customCategoryButton8);
+customCategoryButton8.onclick=()=>{const raw=prompt('New expense category');if(raw===null)return;const c=raw.trim();if(!c||c.length>80||['__proto__','constructor','prototype'].includes(c)||/^[=+@-]/.test(c)||/[\r\n]/.test(c)){toast('Enter a valid category (up to 80 characters).');return;}const old=[...$('rcCat').options].find(o=>o.value.toLowerCase()===c.toLowerCase()||o.textContent.toLowerCase()===c.toLowerCase());if(old){$('rcCat').value=old.value;}else{$('rcCat').add(new Option(c,c));$('rcCat').value=c;}rcHint();};
 const rcHint=()=>{$('rcCatHint').hidden=$('rcCat').value!==GUEST};
 $('rcCat').addEventListener('change',rcHint);
 $('expRows').addEventListener('change',e=>{const s=e.target.closest('[data-ecat]');if(!s||isReadOnly())return;const x=D.exps.find(v=>v.id===+s.dataset.ecat);
   if(LIVE){api('updateExpense',{id:x.id,category:s.value}).then(()=>{x.category=s.value;renderAll();toast('Category updated.');autoRefresh(true)}).catch(err=>{toast(err.message);renderAll()});return}
   x.category=s.value;save();renderAll();toast('Category updated.')});
 $('rcptFile').addEventListener('change',e=>pickFile(e.target,'dropTxt',u=>rcImg=u));
-$('rcVendor').addEventListener('change',()=>{const v=$('rcVendor').value;if(v)$('rcCat').value=guessCat(v);rcHint()});
-$('rcptForm').addEventListener('submit',e=>{e.preventDefault();
+$('rcVendor').addEventListener('change',()=>{const v=$('rcVendor').value;if(v){const current=$('rcCat').value;if(!current||CATS.includes(current))$('rcCat').value=guessCat(v);}rcHint()});
+$('rcptForm').addEventListener('submit',e=>{e.preventDefault();if($('rcSave').disabled)return;if($('rcptFile').dataset.reading){toast('The attachment is still loading.');return;}
   const v=$('rcVendor').value.trim(),a=parseFloat($('rcAmount').value),er=$('rcErr');
   if(!v||!(a>0)){er.textContent='Add the store and the total from the receipt.';er.hidden=false;return}er.hidden=true;
-  const ex={id:uid(),date:$('rcDate').value||TODAY,vendor:v,category:$('rcCat').value,amount:Math.round(a*100)/100,source:rcImg?(rcImg.kind==='pdf'?'Invoice upload':'Receipt photo'):'Typed in',note:$('rcNote').value.trim()};
+  const ex={id:uid(),date:$('rcDate').value||TODAY,vendor:v,receivedTime:$('rcTime').value,category:$('rcCat').value,amount:Math.round(a*100)/100,source:rcImg?(rcImg.kind==='pdf'?'Invoice upload':'Receipt photo'):'Typed in',note:$('rcNote').value.trim()};
   const logx={k:'info',x:`Logged a ${money(a)} expense from ${v} under ${catName(ex.category)}${rcImg?' with the receipt attached':''}.`};
-  const clear=()=>{['rcVendor','rcAmount','rcNote','rcDate'].forEach(i=>$(i).value='');rcImg=null;$('rcptFile').value='';
+  const clear=()=>{['rcVendor','rcAmount','rcNote'].forEach(i=>$(i).value='');$('rcDate').value=todayET8();$('rcTime').value=receiptTimeNow();rcImg=null;$('rcptFile').value='';
     $('dropTxt').innerHTML='<b>Attach a receipt or invoice (optional)</b><br><span class="muted small">Photo or PDF</span>';$('rcCat').value=CATS[4];rcHint()};
-  if(LIVE){busy($('rcSave'),'Saving…',async()=>{const j=await api('addExpense',{...ex,receipt:rcImg?rcImg.dataUrl:'',receiptName:rcImg?rcImg.name:''},logx);putSaved(D.exps,j.expense);clear();renderAll();toast('Receipt added to the ledger.');autoRefresh(true)}).catch(()=>{});return}
+  if(LIVE){const body={...ex,receipt:rcImg?rcImg.dataUrl:'',receiptName:rcImg?rcImg.name:''},sig=JSON.stringify({...body,id:null});if(rcAttempt8&&rcAttempt8.signature!==sig){er.textContent='An earlier save was not confirmed. Verify the ledger before changing this entry.';er.hidden=false;return;}if(!rcAttempt8)rcAttempt8={signature:sig,id:body.id};body.id=rcAttempt8.id;busy($('rcSave'),'Saving…',async()=>{const j=await api('addExpense',body,logx);putSaved(D.exps,j.expense);D.expenseCategories=[...new Set([...(D.expenseCategories||[]),j.expense.category])];rcAttempt8=null;clear();renderAll();toast('Receipt added to the ledger.');autoRefresh(true)}).catch(err=>{er.textContent=err.message+' Retry the unchanged entry or verify the ledger.';er.hidden=false});return}
   if(rcImg){if(rcImg.kind==='image')ex.img=rcImg.dataUrl;else ex.proofName=rcImg.name}
   D.exps.push(ex);addFeed(logx.k,logx.x);clear();save();renderAll();toast('Receipt added to the ledger.')});
 $('runCard').addEventListener('click',()=>{
@@ -2712,9 +2785,9 @@ function renderLedger(){
     ['sub','Scholarship pledges on registrations',L.scholarshipPledged],['sub','Scholarship payments received toward pledges',L.scholarshipReceived],['sub','Scholarship pledges still outstanding',Math.max(0,L.scholarshipPledged-L.scholarshipReceived)],['sub','Scholarship fund balance',startSchol()+L.schol]
   ].map(([c,l,v])=>`<tr class="${c}"><td>${l}</td><td class="num">${money(v)}</td></tr>`).join('');
   const rows=L.rows.filter(r=>ledFilter==='all'||r.t===ledFilter).slice().reverse();
-  $('ledRows').innerHTML=rows.map(r=>`<tr><td>${txnDateHTML(r)}</td><td>${esc(r.desc)}${r.note?`<span class="sub">${esc(r.note)}</span>`:''}</td>
-    <td>${r.flag?'<span class="chip warn">Unmatched</span>':esc(r.cat)}</td><td class="num in">${r.inA?money(r.inA):''}</td><td class="num out">${r.outA!=null?money(r.outA):''}</td><td class="num">${money(r.bal)}</td></tr>`).join('')
-    +(ledFilter==='all'?`<tr class="start"><td></td><td>Starting balance</td><td>Carried over from 2026</td><td></td><td></td><td class="num">${money(startBal())}</td></tr>`:'');
+  if(ledFilter==='all')rows.push({openingBalance8:true});
+  $('ledRows').innerHTML=hubPage8('ledRows',rows,10,'ledger entries',ledFilter,renderLedger).map(r=>r.openingBalance8?`<tr class="start"><td></td><td>Starting balance</td><td>Carried over from 2026</td><td></td><td></td><td class="num">${money(startBal())}</td></tr>`:`<tr><td>${txnDateHTML(r)}</td><td>${esc(r.desc)}${r.note?`<span class="sub">${esc(r.note)}</span>`:''}</td>
+    <td>${r.flag?'<span class="chip warn">Unmatched</span>':esc(r.cat)}</td><td class="num in">${r.inA?money(r.inA):''}</td><td class="num out">${r.outA!=null?money(r.outA):''}</td><td class="num">${money(r.bal)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No matching ledger entries.</td></tr>';
 }
 $('ledFilters').addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;ledFilter=b.dataset.f;$('ledFilters').querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderLedger()});
 
@@ -2795,7 +2868,7 @@ function renderSetup(){
   if($('ciLinkTxt'))$('ciLinkTxt').textContent=helperLink();
   renderCiCode();
   syncBudgets();
-  $('setBudgets').innerHTML=CATS.map(c=>{const auto=AUTO_B[c];return`<label class="f">${esc(catName(c))}<input data-money type="number" min="0" data-b="${esc(c)}" value="${S.budgets[c]||0}"${auto?' readonly title="Fills in from the box above" style="background:#f3f2ee"':''}></label>`}).join('');
+  $('setBudgets').innerHTML=customCats8().map(c=>{const auto=AUTO_B[c];return`<label class="f">${esc(catName(c))}<input data-money type="number" min="0" data-b="${esc(c)}" value="${S.budgets[c]||0}"${auto?' readonly title="Fills in from the box above" style="background:#f3f2ee"':''}></label>`}).join('');
   renderAlertRows();renderBoardRows();setupExtras();
   // Number boxes start blank (with a light 0 hint) instead of a real 0, so a typed amount doesn't end up as 0200.
   document.querySelectorAll('#tab-setup input[data-money],#tab-setup input[type=number]').forEach(i=>{if(i.dataset.g!==undefined)return;if(i.value!==''&&+i.value===0&&document.activeElement!==i)i.value='';if(!i.placeholder)i.placeholder='0'});
@@ -2841,14 +2914,14 @@ $('resetDemo').addEventListener('click',()=>{if(LIVE)return;D=seedData();try{loc
   $('lastEmail').innerHTML='<p class="muted small">Tap the button to see the system read the next payment email.</p>';$('lastAlert').innerHTML='<p class="muted small">Tap the button to see a card alert get logged automatically.</p>';toast('Demo reset to the sample families.')});
 
 /* ---------- Check-in (reunion weekend) ---------- */
-let CI='';try{CI=sessionStorage.getItem('psr-ci')||''}catch(e){}
+let CI='';
 // Helper link: #checkin=CODE (plus &p=1 for practice). Tapping it opens check-in with nothing to type.
 const CIHASH=(()=>{const m=(location.hash||'').match(/^#checkin=([A-Za-z0-9]+)/);return m?m[1]:''})();
 const CIHELP=!!CIHASH;if(CIHASH){CI=CIHASH;try{sessionStorage.setItem('psr-ci',CI)}catch(e){}}
 let ciStream=null,ciRAF=0;
 let ciDay=new Date().getDay()===6?'Saturday':'Friday',ciView='start',ciRes=null,ciOpen=null,ciPick={},ciStats=null,ciWelcome=null,ciTimer=0,ciQ='',ciNew=null;
 const canCI=()=>(isAdmin()&&!CIHELP)||!!CI;
-const helperLink=()=>{if(!D.S.checkinCode)return'';const tid=practicing?((D.prLink||'').match(/try=([a-z0-9]+)/i)||[])[1]:'';return location.origin+location.pathname+'#checkin='+D.S.checkinCode+(practicing?'&p=1'+(tid?'&try='+tid:''):'')};
+const helperLink=()=>{if(!D.S.checkinCode)return'';const tid=practicing?((D.prLink||'').match(/try=([a-z0-9]+)/i)||[])[1]:'';return location.origin+location.pathname+'#checkin='+D.S.checkinCode+(practicing?'&p=1'+(tid?'&try='+tid:''):isTest()?'&test=1':'')};
 const okEmail=e=>/^\S+@\S+\.\S+$/.test(e||'');
 /* ---------- check-in keeps working without internet ----------
    The device keeps a copy of every household. If the internet drops, check-ins and payments are saved
@@ -2858,6 +2931,7 @@ const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){r
 const ciMode=()=>JSON.stringify([inPractice()?'practice':isTest()?'test':'live',TRYID||'',CI||D.S.checkinCode||'',settingsScope||'']);
 const ciKey=()=>CIQ_KEY+':'+ciMode();function ciQueue(){return lsGet(ciKey(),[])}
 function helperToken(){const key='psr-helper:'+ciMode();let token='';try{token=localStorage.getItem(key)||'';if(!/^[a-f0-9-]{36}$/i.test(token)){token=crypto.randomUUID();localStorage.setItem(key,token);}}catch(e){throw new Error('This device cannot keep a private check-in payment session. Enable local storage.');}return token;}
+function todayET8(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function receiptTimeNow(){return new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}
 
 function ciCache(){const c=lsGet(CIC_KEY,null);return c&&c.mode===ciMode()?c:null}
@@ -2880,7 +2954,7 @@ function ciLocal(action,data){const c=ciCache()||{mode:ciMode(),all:[],stats:{to
   if(action==='ciSave'){(data.names||[]).forEach(n=>{if(h&&h.done.indexOf(n)<0){h.done.push(n);h.doneDay[n]=data.day;st.total++;if(st[data.day]!=null)st[data.day]++;if(data.walkin)st.walkins++}});lsSet(CIC_KEY,c);return{ok:true,stats:st,offline:true}}
   if(action==='ciUndo'){if(h&&h.done.indexOf(data.name)>=0){h.done=h.done.filter(n=>n!==data.name);const d=h.doneDay[data.name];delete h.doneDay[data.name];st.total=Math.max(0,st.total-1);if(st[d])st[d]--}lsSet(CIC_KEY,c);return{ok:true,stats:st,offline:true}}
   if(action==='ciEmail'){if(h){h.reg.email=data.email;h.reg.emailOK='yes'}lsSet(CIC_KEY,c);return{ok:true,offline:true}}
-  if(action==='ciPay'){if(h)h.paid=(+h.paid||0)+(+data.amount||0);lsSet(CIC_KEY,c);return{ok:true,paid:h?h.paid:+data.amount,emailed:false,offline:true}}
+  if(action==='ciPay'){if(!h||!h.account)throw new Error('Refresh this household online before accepting offline payments.');const a=+data.amount||0,s=+data.scholarshipAmount||0;h.paid=(+h.paid||0)+a;h.account={...h.account,paid:h.paid,operating:Math.round((h.account.operating+a-s)*100)/100,scholarship:Math.round((h.account.scholarship+s)*100)/100,scholarshipDue:Math.max(0,Math.round((h.account.scholarshipDue-s)*100)/100)};h.account.balance=ciBal(h);lsSet(CIC_KEY,c);return{ok:true,paid:h.paid,account:h.account,emailed:false,offline:true}}
 }
 async function ciFlush(){if(ciFlushing||!LIVE)return;let q=ciQueue();if(!q.length){ciOfflineBar();return}ciFlushing=true;let sent=0;
   try{while(q.length){const it=q[0];let j;
@@ -2892,19 +2966,20 @@ async function ciFlush(){if(ciFlushing||!LIVE)return;let q=ciQueue();if(!q.lengt
 window.addEventListener('online',()=>{ciOffline=false;ciOfflineBar();ciFlush()});setInterval(()=>{if(ciQueue().length)ciFlush()},20000);
 async function ciApi(action,data){
   if(LIVE&&OFFLINE_OK.indexOf(action)>=0&&ciQueue().length){            // keep things in order while older items are still waiting
-    if(action==='ciPay')data={...data,qid:uid(),helperToken:helperToken(),receivedTime:receiptTimeNow()};const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q);const r=ciLocal(action,data);ciOfflineBar();ciFlush();return r}
-  if(action==='ciPay')data={...data,qid:uid(),helperToken:helperToken(),receivedTime:receiptTimeNow()};
+    if(action==='ciPay'){if(!ciCache()?.all?.find(h=>h.code===data.code)?.account)throw new Error('Refresh the household online before accepting an offline payment.');data={...data,qid:uid(),helperToken:helperToken(),receivedDate:todayET8(),receivedTime:receiptTimeNow()};}const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q);const r=ciLocal(action,data);ciOfflineBar();ciFlush();return r}
+  if(action==='ciPay')data={...data,qid:uid(),helperToken:helperToken(),receivedDate:todayET8(),receivedTime:receiptTimeNow()};
   let res;try{await ensureBackend();res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,revision:RELEASE_REVISION,pin:PIN,ci:CI,test:isTest(),practice:inPractice(),try:TRYID||undefined,data:data||{}})})}
   catch(e){
+    if(/not connected to the matching reunion backend|previous session/.test(e.message||''))throw e;
     if(LIVE&&ciCache()&&(action==='ciFind'||OFFLINE_OK.indexOf(action)>=0)){ciOffline=true;
-      if(action!=='ciFind'){const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q)}
+      if(action!=='ciFind'){if(action==='ciPay'&&!ciCache()?.all?.find(h=>h.code===data.code)?.account)throw new Error('Refresh the household online before accepting an offline payment.');const q=ciQueue();q.push({action,data,t:Date.now()});lsSet(ciKey(),q)}
       const r=ciLocal(action,data);ciOfflineBar();return r}
     throw new Error(ciCache()?'This part needs the internet. Write it down and add it when the internet is back.':'Could not reach the reunion system. Check the internet connection and try again.')}
   if(ciOffline){ciOffline=false;ciOfflineBar();ciFlush()}
   ciRefreshCache();
   let j;try{j=await res.json()}catch(e){throw new Error('The reunion system sent back an unexpected answer. Try again.')}
   verifyBackend(j);
-  if(j.ciAuth===false){CI='';try{sessionStorage.removeItem('psr-ci')}catch(e){}renderCheckin();throw new Error(j.error)}
+  if(j.ciAuth===false){CI='';ciOpen=null;ciRes=null;try{sessionStorage.removeItem('psr-ci')}catch(e){}renderCheckin();throw new Error(j.error)}
   if(!j.ok)throw new Error(j.error||'Something went wrong. Try again.');
   return j;
 }
@@ -2912,7 +2987,7 @@ const liveSync=()=>{if(LIVE&&isAdmin())refreshLive().then(()=>renderAll()).catch
 const ciRegObj=r=>({...r,donation:+r.donation||0,people:r.people||[],shirts:sh(r.shirts||{}),addons:r.addons||{}});
 const ciLines=r=>regLines(r).map(l=>({label:l.label,q:l.q,a:l.a,don:!!l.don}));
 function ciLocalStats(){const s={total:0,Friday:0,Saturday:0,walkins:0,FridayWalkins:0,SaturdayWalkins:0};(D.checkins||[]).forEach(c=>{s.total++;if(s[c.day]!=null)s[c.day]++;if(c.walkin){s.walkins++;if(c.day==='Friday'||c.day==='Saturday')s[c.day+'Walkins']++}});return s}
-function ciHH(r){return{code:r.code,household:regName(r),people:r.people.map(p=>p.name).filter(Boolean),reg:ciRegObj(r),paid:paidFor(r.code),
+function ciHH(r){return{code:r.code,household:regName(r),people:r.people.map(p=>p.name).filter(Boolean),reg:ciRegObj(r),paid:paidFor(r.code),account:account8(r),
   done:(D.checkins||[]).filter(c=>c.code===r.code).map(c=>c.name),doneDay:Object.fromEntries((D.checkins||[]).filter(c=>c.code===r.code).map(c=>[c.name,c.day]))}}
 function ciLocalFind(q){const toks=norm(q).split(' ').filter(Boolean);if(!toks.length)return[];
   return D.regs.map(r=>{const names=r.people.map(p=>p.name).filter(Boolean),hay=norm([r.first,r.last,...names].join(' '));
@@ -2923,7 +2998,8 @@ function ciStatLine(){const st=ciStats||(isAdmin()||!LIVE?ciLocalStats():null);i
   return`<p class="ci-stats"><b>${st.total??(st.Friday+st.Saturday)}</b> checked in so far · Friday: ${st.Friday} (${st.FridayWalkins||0} walk-ins) · Saturday: ${st.Saturday} (${st.SaturdayWalkins||0} walk-ins)</p>`}
 const ciGroupOpts=sel=>D.S.groups.map(g=>`<option value="${esc(g.id)}"${g.id===sel?' selected':''}>${esc(g.label)} (${esc(g.ages)})</option>`).join('');
 function ciOpenH(h){ciOpen={...h,reg:ciRegObj(h.reg||{people:[]}),emailOK:!!(h.reg&&h.reg.emailOK),editEmail:false,adding:false,paying:false,via:'Cash'};ciPick={};}
-const ciBal=h=>Math.max(0,regTotal(h.reg)-(+h.paid||0));
+const ciAccount8=h=>h.account||{operating:+h.paid||0,scholarship:0,scholarshipDue:Math.max(0,+h.reg.donation||0),balance:Math.max(0,regTotal(h.reg)-(+h.reg.donation||0)-(+h.paid||0))};
+const ciBal=h=>h.account?Math.max(0,regTotal(h.reg)-(+h.reg.donation||0)-h.account.operating):Math.max(0,regTotal(h.reg)-(+h.reg.donation||0)-(+h.paid||0));
 function ciHouseholdHTML(){const h=ciOpen,picked=h.people.filter((n,i)=>ciPick[i]).length,bal=ciBal(h),em=h.reg.email||'';
   const rows=h.people.map((n,i)=>h.done.includes(n)
       ?`<div class="ci-row done"><span class="ci-box" aria-hidden="true">✓</span><span class="ci-name">${esc(n)}</span><span class="ci-tag">Checked in${(h.doneDay||{})[n]?' '+esc(h.doneDay[n]):''}</span><button class="linkbtn ci-undo" type="button" data-ci-undo="${i}">Undo</button></div>`
@@ -2937,16 +3013,16 @@ function ciHouseholdHTML(){const h=ciOpen,picked=h.people.filter((n,i)=>ciPick[i
     ?`<form class="ci-inline" id="ciAddForm" novalidate><label class="f">Name<input id="ciAddName" placeholder="First and last name" autocomplete="off"></label><label class="f">Age group<select id="ciAddGroup">${ciGroupOpts(D.S.groups[0]&&D.S.groups[0].id)}</select></label><button class="btn primary" type="submit">Add</button><button class="btn" type="button" id="ciAddCancel">Cancel</button></form>`
     :`<button class="linkbtn ci-addlink" type="button" id="ciAddOpen">+ Add someone to this household</button>`;
   const zok=/^https:\/\/(www\.)?zeffy\.com\//i.test(D.S.zeffyUrl||'');
-  const payBox=bal>0.005
+  const schDue=ciAccount8(h).scholarshipDue||0;const payBox=bal>0.005||schDue>0.005
     ?(h.paying
       ?`<div class="ci-pay open"><div class="spread"><b>Pay now</b><button class="linkbtn" type="button" id="ciPayCancel">Cancel</button></div>
         <div class="ci-via" role="group" aria-label="How they're paying">${['Cash','Cash App','Zelle','Card'].map(v=>`<button type="button" class="ci-day" data-ci-via="${v}" aria-pressed="${h.via===v}">${v}</button>`).join('')}</div>
         ${h.via==='Card'
           ?(zok?`<div class="ci-qr"><div id="ciQR" aria-label="QR code for the Zeffy payment page"></div><p>Have them scan this with their phone camera. It opens the payment page with the amount (<b>${money(bal)}</b>) and the steps to pay by card.</p><p class="muted small">Card payments go straight to Zeffy, so there’s nothing to record here.</p></div>`
               :`<p class="muted" style="margin-top:10px">Card payments open once the Zeffy link is added in Setup.</p>`)
-          :`<form class="ci-inline" id="ciPayForm" novalidate><label class="f">Amount<input data-money id="ciPayAmt" type="number" step="0.01" min="0" inputmode="decimal" value="${bal.toFixed(2)}"></label><button class="btn primary" type="submit" id="ciPayGo">Record payment</button></form><p class="muted small" style="margin-top:6px">They get a receipt email right away.</p>`}
+          :`<form class="ci-inline" id="ciPayForm" novalidate><label class="f">Amount<input data-money id="ciPayAmt" type="number" step="0.01" min="0" inputmode="decimal" value="${(bal+schDue).toFixed(2)}"></label>${schDue>0?`<label class="f">Scholarship portion<input data-money id="ciScholarship8" type="number" min="0" step="0.01" max="${schDue}" value="${schDue.toFixed(2)}"><span class="sub">Optional pledge: ${money(schDue)} remaining</span></label>`:''}<button class="btn primary" type="submit" id="ciPayGo">Record payment</button></form><p class="muted small" style="margin-top:6px">They get a receipt email right away.</p>`}
         </div>`
-      :`<div class="ci-pay"><span>Still owes <b>${money(bal)}</b></span><button class="btn sm gold" type="button" id="ciPayOpen">Pay now</button></div>`)
+      :`<div class="ci-pay"><span>${bal>0.005?`Registration balance <b>${money(bal)}</b>`:'✓ Registration paid in full'}${schDue>0.005?`<span class="sub">Optional scholarship remaining: ${money(schDue)}</span>`:''}</span><button class="btn sm gold" type="button" id="ciPayOpen">Pay now</button></div>`)
     :(+h.paid>0?`<div class="ci-pay paid">✓ Paid in full</div>`:'');
   return`<div class="spread" style="margin-top:4px"><h3 class="ci-hh">${esc(h.household)} household</h3><span class="row" style="gap:14px">${ciRes&&ciRes.length>1?'<button class="linkbtn" type="button" id="ciToList">← Back to list</button>':''}<button class="linkbtn" type="button" id="ciBack">Check in another household</button></span></div>
     ${emailBox}
@@ -2999,6 +3075,7 @@ function renderCheckin(){const box=$('ciBox');if(!box||$('tab-checkin').hidden&&
   box.innerHTML=`<div class="spread"><h2>Check-in</h2><div class="ci-days" role="group" aria-label="Day">${days}</div></div>${ciStatLine()}${body}${!ciOpen&&ciView==='start'&&!ciWelcome?'<p style="margin-top:12px"><button class="btn sm" type="button" id="ciMyPayments">Payments collected on this device</button></p>':''}`;
   if($('ciMyPayments'))$('ciMyPayments').onclick=()=>busy($('ciMyPayments'),'Loading…',async()=>{const j=await ciApi('ciPaymentList',{helperToken:helperToken()});showHelperPayments(j.rows||[])}).catch(()=>{});
   if(ciView==='new'&&$('cnState'))$('cnState').value=ciNew.state||'';
+  if($('ciPayAmt')&&$('ciScholarship8')){const a=$('ciPayAmt'),s=$('ciScholarship8'),sync=()=>{const due=ciAccount8(ciOpen).scholarshipDue||0,amt=Number(a.value)||0,full=amt>0&&amt+0.005>=ciBal(ciOpen)+due;s.max=String(Math.min(due,amt));s.readOnly=full;if(full)s.value=due.toFixed(2);else if(+s.value>+s.max||s.dataset.full==='1')s.value='0';s.dataset.full=full?'1':'0';};a.addEventListener('input',sync);sync();}
   if(ciOpen&&ciOpen.paying&&ciOpen.via==='Card'&&$('ciQR'))ciQR($('ciQR'),payLink(ciOpen.code,ciBal(ciOpen)));
 }
 let qrLib=null;
@@ -3102,10 +3179,11 @@ $('tab-checkin').addEventListener('submit',e=>{e.preventDefault();const id=e.tar
     if(!LIVE){const r=findReg(h.code);if(r){r.people.push({name,group});addFeed('info',`Added ${name} to ${regName(r)}'s household at check-in.`);save()}fin();renderAll();return}
     busy(e.target.querySelector('[type=submit]'),'Adding…',async()=>{await ciApi('ciAdd',{code:h.code,person:{name,group},total:regTotal(reg2)});fin();liveSync()}).catch(()=>{});return}
   if(id==='ciPayForm'){const amt=Math.round((parseFloat($('ciPayAmt').value)||0)*100)/100;if(!(amt>0)){toast('Type the amount they paid.');return}
-    const fin=(paid,emailed,off)=>{h.paid=paid;h.paying=false;renderCheckin();toast(`${money(amt)} ${h.via} recorded.${emailed?' Receipt emailed.':off?' The receipt will be emailed when the internet is back.':''}`)};
-    if(!LIVE){D.pays.push({id:Date.now(),date:TODAY,from:h.household,via:h.via,memo:'At check-in',amount:amt,code:h.code,method:'At check-in'});
-      addFeed('ok',`Took ${money(amt)} (${h.via}) from ${h.household} (${h.code}) at check-in.`);save();fin(paidFor(h.code),okEmail(h.reg.email));renderAll();return}
-    busy($('ciPayGo'),'Saving…',async()=>{const j=await ciApi('ciPay',{code:h.code,amount:amt,via:h.via,total:regTotal(h.reg),lines:ciLines(h.reg)});fin(j.paid,j.emailed,j.offline);liveSync()}).catch(()=>{});return}
+    const sa=Number($('ciScholarship8')?.value||0);if(!Number.isFinite(sa)||sa<0||sa>amt+0.005||sa>ciAccount8(h).scholarshipDue+0.005){toast('Enter a valid scholarship amount.');return;}
+    const fin=(paid,emailed,off,acct)=>{h.paid=paid;h.account=acct||h.account;h.paying=false;renderCheckin();toast(`${money(amt)} ${h.via} recorded.${emailed?' Receipt emailed.':off?' The receipt will be emailed when the internet is back.':''}`)};
+    if(!LIVE){D.pays.push({id:Date.now(),date:TODAY,from:h.household,via:h.via,memo:'At check-in',amount:amt,scholarshipAmount:sa,code:h.code,method:'At check-in'});
+      addFeed('ok',`Took ${money(amt)} (${h.via}) from ${h.household} (${h.code}) at check-in.`);save();fin(paidFor(h.code),okEmail(h.reg.email),false,account8(h.reg));renderAll();return}
+    busy($('ciPayGo'),'Saving…',async()=>{const j=await ciApi('ciPay',{code:h.code,amount:amt,scholarshipAmount:sa,via:h.via,total:regTotal(h.reg),lines:ciLines(h.reg)});fin(j.paid,j.emailed,j.offline,j.account);liveSync()}).catch(()=>{});return}
 });
 /* Host's Check-in tab: who has arrived, who hasn't, the paper list and the helper link. Checking in itself happens through the helper link. */
 let whoFilter='all',whoQ='';
@@ -3122,12 +3200,13 @@ function renderWhosHere(){const el=$('ciAdmin'),st=ciLocalStats(),regN=D.regs.re
       <div class="filters" id="whoFilters">${[['all','Everyone'],['here','Here'],['not','Not here yet']].map(([k,l])=>`<button class="filter" data-wf="${k}" aria-pressed="${whoFilter===k}">${l}</button>`).join('')}</div></div>
     <div class="ci-who">${rows||'<p class="muted" style="padding:14px 0">Nobody matches.</p>'}</div></div>
   ${ro?'':`<div class="panel"><div class="panel-head"><div><h2>Send the check-in link to your helpers</h2><p class="muted small">Helpers tap the link and start checking people in. There’s nothing to type. They can’t see money or the hosting committee pages.</p></div></div>
-    ${link?`<p class="hl-made"><b>✓ Your check-in link is already made.</b> You don’t need to make it. Just pick one way to send it:</p><ul class="hl-ways"><li><b>Text it</b> opens a text with the link in it. (On a computer, it copies the message for you to paste.)</li><li><b>Email it</b> asks for the helper’s email. Type it in and click <b>Send</b>.</li><li><b>Copy the link</b> copies it so you can paste it anywhere.</li></ul><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="hlText">Text it</button><button class="btn" type="button" id="hlEmailOpen">Email it</button><button class="btn" type="button" id="hlCopy">Copy the link</button></div>
+    ${link?`<p class="hl-made"><b>✓ Your check-in link is already made.</b> You don’t need to make it. Just pick one way to send it:</p><ul class="hl-ways"><li><b>Text it</b> opens a text with the link in it. (On a computer, it copies the message for you to paste.)</li><li><b>Email it</b> asks for the helper’s email. Type it in and click <b>Send</b>.</li><li><b>Copy the link</b> copies it so you can paste it anywhere.</li></ul><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="hlText">Text it</button><button class="btn" type="button" id="hlEmailOpen">Email it</button><button class="btn" type="button" id="hlCopy">Copy the link</button><button class="btn" type="button" id="hlRotate8">Revoke &amp; replace link</button></div>
     <form class="ci-sendbox" id="hlForm" hidden novalidate><label class="f">Helper’s email<input id="hlTo" type="email" autocomplete="off" placeholder="helper@gmail.com"></label><button class="btn primary" type="submit" id="hlSend">Send</button><button class="btn" type="button" id="hlCancel">Cancel</button></form>`
     :'<p class="muted">The link is made automatically. Refresh the page if it doesn’t show.</p>'}</div>`}`;
   const wq=$('whoQ');if(wq)wq.oninput=()=>{whoQ=wq.value;const pos=wq.selectionStart;renderWhosHere();const n=$('whoQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
 $('tab-checkin').addEventListener('click',e=>{const f=e.target.closest('[data-wf]');if(f){whoFilter=f.dataset.wf;renderWhosHere();return}
   const link=helperLink(),msg='Thank you for helping with check-in! Tap this link to check families in at the reunion: '+link;
+  if(e.target.closest('#hlRotate8')){if(isReadOnly()||!LIVE||!confirm('Revoke this link for every helper in this environment and generate a new one? Any unsent offline records must be reconciled first.'))return;busy(e.target.closest('#hlRotate8'),'Replacing…',async()=>{await api('rotateHelperCode');await refreshLive();renderSetup();renderAll();toast('New check-in link created. The previous link no longer works.');}).catch(()=>{});return}
   if(e.target.closest('#hlCopy')){copy(link,e.target.closest('#hlCopy'));return}
   if(e.target.closest('#hlText')){if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(msg)}else{try{navigator.clipboard.writeText(msg)}catch(_){}toast('Copied. Paste it into a text message to your helpers.')}return}
   if(e.target.closest('#hlEmailOpen')){$('hlForm').hidden=false;$('hlTo').focus();return}
@@ -3165,17 +3244,17 @@ function contactsList(){const m=new Map(),used=new Set(),rows=[];
   (D.contacts||[]).filter(c=>c.inactive!=='Yes').forEach(c=>m.set(contactKey(c),{...c}));
   D.regs.forEach(r=>{const k=contactKey(r),o=m.get(k)||{source:'Registration'};used.add(k);rows.push({...o,first:r.first,last:r.last,email:r.email,phone:r.phone||o.phone,city:r.city||o.city,state:r.state||o.state,code:r.code})});
   m.forEach((c,k)=>{if(!used.has(k))rows.push(c)});return rows.sort((a,b)=>(String(a.last)+a.first).localeCompare(String(b.last)+b.first))}
-function renderActivityRecords(){const panel=$('activityRecords');panel.hidden=isReadOnly()||!isAdmin();if(panel.hidden)return;const q=$('activitySearch').value.trim().toLowerCase(),status=$('activityStatus').value;const rows=(D.feed||[]).filter(l=>(!status||l.k===status)&&(!q||String(l.x||'').toLowerCase().includes(q)));const more=$('activityMore'),expanded=more.getAttribute('aria-expanded')==='true';more.hidden=rows.length<=3;more.textContent=expanded?'Show less':'See all '+rows.length+' activities';$('activityRows').innerHTML=(expanded?rows:rows.slice(0,3)).map(l=>{const raw=String(l.x||''),m=raw.match(/^(.*?)(?: by ([^;]+))?; reason: (.*?)(?:; before:|; after:|$)/),title=m?m[1]:raw.split('; before:')[0].split('; after:')[0],who=m?.[2]||'',reason=m?.[3]||'';return `<tr><td>${esc(nice(l.d))}<span class="sub">${esc(l.t||'')}</span></td><td>${esc(title)}</td><td>${esc(who)}<span class="sub">${esc(reason)}</span></td><td>${esc(({ok:'Completed',info:'Note / requested',warn:'Check this',bad:'Problem'})[l.k]||l.k)}</td><td><details><summary>Details</summary><pre>${esc(raw)}</pre></details></td></tr>`;}).join('')||'<tr><td colspan="5">No matching activities.</td></tr>';}
-$('activityMore').onclick=()=>{const b=$('activityMore');b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));renderActivityRecords()};$('activitySearch').oninput=renderActivityRecords;$('activityStatus').onchange=renderActivityRecords;
+function renderActivityRecords(){const panel=$('activityRecords');panel.hidden=isReadOnly()||!isAdmin();if(panel.hidden)return;const q=$('activitySearch').value.trim().toLowerCase(),status=$('activityStatus').value;const rows=(D.feed||[]).filter(l=>(!status||l.k===status)&&(!q||String(l.x||'').toLowerCase().includes(q)));$('activityRows').innerHTML=hubPage8('activityRows',rows,3,'activities',[q,status],renderActivityRecords,'activityMore').map(l=>{const raw=String(l.x||''),m=raw.match(/^(.*?)(?: by ([^;]+))?; reason: (.*?)(?:; before:|; after:|$)/),title=m?m[1]:raw.split('; before:')[0].split('; after:')[0],who=m?.[2]||'',reason=m?.[3]||'';return `<tr><td>${esc(nice(l.d))}<span class="sub">${esc(l.t||'')}</span></td><td>${esc(title)}</td><td>${esc(who)}<span class="sub">${esc(reason)}</span></td><td>${esc(({ok:'Completed',info:'Note / requested',warn:'Check this',bad:'Problem'})[l.k]||l.k)}</td><td><details><summary>Details</summary><pre>${esc(raw)}</pre></details></td></tr>`;}).join('')||'<tr><td colspan="5">No matching activities.</td></tr>';}
+$('activitySearch').oninput=renderActivityRecords;$('activityStatus').onchange=renderActivityRecords;
 function renderRecords(){renderActivityRecords();const el=$('recContRows');if(!el)return;const all=contactsList(),q=norm(recQ);
   const list=all.filter(c=>!q||norm([c.first,c.last,c.email,c.city,c.state,c.code].join(' ')).includes(q));
   $('recContSub').textContent=`${all.length} ${all.length===1?'contact':'contacts'}. Families who register are added by themselves, and the list carries over to the next host.`;
   const ro=isReadOnly();
-  el.innerHTML=list.map((c,i)=>`<tr><td>${esc(c.first)} ${esc(c.last)}</td><td>${esc(c.email||'')}</td><td class="mono">${esc(c.phone||'')}</td><td>${esc(c.city||'')}${c.state?', '+esc(c.state):''}</td><td class="mono">${esc(c.code||'')}</td><td style="text-align:center"><input type="checkbox" class="optbox" data-opt="${all.indexOf(c)}" aria-label="Stop emails for ${esc(c.first)} ${esc(c.last)}"${c.optOut==='Yes'?' checked':''}${ro&&(!isCommittee()||c.optOut==='Yes')?' disabled':''}></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No contacts yet.</td></tr>';
+  el.innerHTML=hubPage8('recContRows',list,5,'contacts',q,renderRecords,'recContMore8').map((c,i)=>`<tr><td>${esc(c.first)} ${esc(c.last)}</td><td>${esc(c.email||'')}</td><td class="mono">${esc(c.phone||'')}</td><td>${esc(c.city||'')}${c.state?', '+esc(c.state):''}</td><td class="mono">${esc(c.code||'')}</td><td style="text-align:center"><input type="checkbox" class="optbox" data-opt="${all.indexOf(c)}" aria-label="Stop emails for ${esc(c.first)} ${esc(c.last)}"${c.optOut==='Yes'?' checked':''}${ro&&(!isCommittee()||c.optOut==='Yes')?' disabled':''}></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No contacts yet.</td></tr>';
   REC_LIST=all;
   const em=(D.emails||[]).filter(m=>mailFilter==='all'||m.direction===mailFilter);
   $('recMailSub').textContent=`${(D.emails||[]).length} emails. Every email the system sends, and every reply that comes back.`;
-  $('recMailRows').innerHTML=em.map(m=>`<tr class="recmail"><td>${nice(m.date)}</td><td>${esc(m.time||'')}</td><td><span class="chip ${m.direction==='Received'?'info':m.direction==='Bounced'?'warn':'plain'}">${m.direction==='Bounced'?'Didn’t go through':esc(m.direction||'')}</span></td><td>${esc(m.who||'')}<span class="sub">${esc(m.email||'')}</span></td><td>${esc(m.subject||'')}${m.note?`<span class="sub">${esc(String(m.note).slice(0,140))}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No emails yet.</td></tr>';
+  $('recMailRows').innerHTML=hubPage8('recMailRows',em,5,'emails',mailFilter,renderRecords,'recMailMore8').map(m=>`<tr class="recmail"><td>${nice(m.date)}</td><td>${esc(m.time||'')}</td><td><span class="chip ${m.direction==='Received'?'info':m.direction==='Bounced'?'warn':'plain'}">${m.direction==='Bounced'?'Didn’t go through':esc(m.direction||'')}</span></td><td>${esc(m.who||'')}<span class="sub">${esc(m.email||'')}</span></td><td>${esc(m.subject||'')}${m.note?`<span class="sub">${esc(String(m.note).slice(0,140))}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No emails yet.</td></tr>';
   const imp=$('impBox');if(imp)imp.hidden=isReadOnly()}
 $('recSearch').addEventListener('input',e=>{recQ=e.target.value;renderRecords()});
 $('recContRows').addEventListener('change',e=>{const b=e.target.closest('[data-opt]');if(!b||(isReadOnly()&&!isCommittee()))return;const c=REC_LIST[+b.dataset.opt];if(!c)return;const on=b.checked;const reason=prompt('Reason for changing communication preference:');if(!reason||!reason.trim()||(isCommittee()&&!on)){b.checked=!on;return;}
@@ -3183,18 +3262,42 @@ $('recContRows').addEventListener('change',e=>{const b=e.target.closest('[data-o
   if(!LIVE){fin();save();return}
   b.disabled=true;api('setOptOut',{email:c.email,first:c.first,last:c.last,phone:c.phone,city:c.city,state:c.state,optOut:on,reason:reason.trim()}).then(()=>{fin();b.disabled=false}).catch(err=>{b.checked=!on;b.disabled=false;toast(err.message)})});
 $('mailFilters').addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;mailFilter=b.dataset.f;$('mailFilters').querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRecords()});
-// "Download as Excel": a .csv file, which opens in Excel or Google Sheets.
-function downloadCSV(name,head,rows){const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const csv='\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+name+'.csv')}
+// Candidate 8: native, offline-capable OOXML workbook. Strings are literal, never formulas.
+function workbook8(head,rows){
+  const E=new TextEncoder(), xml=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const prefix='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+  const col=i=>{let x=i+1,s='';while(x){x--;s=String.fromCharCode(65+x%26)+s;x=Math.floor(x/26)}return s};
+  const moneyCols=new Set(['Total','Paid','Balance','Required fees & extras','Registration paid','Registration balance','Scholarship pledged','Scholarship received','Scholarship remaining','Overpayment','Amount','In','Out','Running balance','Gross payment']);
+  const isMoney=i=>moneyCols.has(head[i]);
+  const timeValue=v=>{const m=String(v??'').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);if(!m)return null;let hr=+m[1],mi=+m[2],sec=+(m[3]||0);if(m[4]){if(hr<1||hr>12)return null;hr=hr%12+(m[4].toUpperCase()==='PM'?12:0)}if(hr>23||mi>59||sec>59)return null;return (hr*3600+mi*60+sec)/86400;};
+  const dateValue=v=>{let s=String(v??'').trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](.*))?$/),y,mo,d,t;if(m){[,y,mo,d,t]=m;}else{m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(.*))?$/);if(!m)return null;[,mo,d,y,t]=m;}const utc=Date.UTC(+y,+mo-1,+d),dt=new Date(utc);if(dt.getUTCFullYear()!==+y||dt.getUTCMonth()!==+mo-1||dt.getUTCDate()!==+d)return null;const time=t?timeValue(t):0;if(time===null)return null;return {value:utc/86400000+25569+time,style:t?4:3};};
+  function cell(v,i,row){const addr=col(i)+row,base=`<c r="${addr}"`;if(row>1&&v!==''&&v!=null){if(isMoney(i)&&Number.isFinite(Number(v)))return `${base} s="2"><v>${Number(v)}</v></c>`;if(/^(?:date|registered on|entered on|date received|date paid)$/i.test(head[i])){const d=dateValue(v);if(d)return `${base} s="${d.style}"><v>${d.value}</v></c>`;}if(/^(?:time|time received|time paid)$/i.test(head[i])){const t=timeValue(v);if(t!==null)return `${base} s="5"><v>${t}</v></c>`;}if(typeof v==='number'&&Number.isFinite(v))return `${base} s="0"><v>${v}</v></c>`;}return `${base} s="${row===1?1:0}" t="inlineStr"><is><t xml:space="preserve">${xml(String(v??'').slice(0,32767))}</t></is></c>`;}
+  const data=[head,...rows],widths=head.map((v,i)=>{let width=String(v).length+3;for(const r of rows){const val=String(r[i]??'');width=Math.max(width,Math.min(54,...val.split('\n').map(x=>x.length+2)));}return Math.max(12,Math.min(/message|note|attendee|who is coming|ordered|description/i.test(v)?52:36,width));});
+  const rowXML=data.map((r,i)=>{const height=i===0?30:Math.min(100,Math.max(18,...head.map((_,j)=>Math.ceil(String(r[j]??'').length/Math.max(10,widths[j]-2))*16)));return `<row r="${i+1}" ht="${height}" customHeight="1">${head.map((_,j)=>cell(r[j],j,i+1)).join('')}</row>`;}).join('');
+  const sheet=prefix+`<worksheet xmlns="${ns}"><dimension ref="A1:${col(head.length-1)}${data.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rowXML}</sheetData><autoFilter ref="A1:${col(head.length-1)}${data.length}"/></worksheet>`;
+  const styles=prefix+`<styleSheet xmlns="${ns}"><numFmts count="4"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00;[Red](&quot;$&quot;#,##0.00)"/><numFmt numFmtId="165" formatCode="mm/dd/yyyy"/><numFmt numFmtId="166" formatCode="mm/dd/yyyy h:mm AM/PM"/><numFmt numFmtId="167" formatCode="h:mm AM/PM"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C5A34"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>${[164,165,166,167].map(n=>`<xf numFmtId="${n}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const parts={
+    '[Content_Types].xml':prefix+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels':prefix+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':prefix+`<workbook xmlns="${ns}" xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets><sheet name="Reunion records" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':prefix+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/worksheets/sheet1.xml':sheet,'xl/styles.xml':styles};
+  // ZIP STORE: valid ZIP container with per-part CRC32. No external CDN or script.
+  const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+  const crc=bytes=>{let c=0xffffffff;for(const b of bytes)c=(c>>>8)^table[(c^b)&255];return (c^0xffffffff)>>>0};
+  const local=[],central=[];let offset=0,centralSize=0;const header=(n)=>{const a=new Uint8Array(n),d=new DataView(a.buffer);return {a,u16:(p,v)=>d.setUint16(p,v,true),u32:(p,v)=>d.setUint32(p,v,true)}};
+  for(const [name,content] of Object.entries(parts)){const n=E.encode(name),b=E.encode(content),c=crc(b),l=header(30),z=header(46);l.u32(0,0x04034b50);l.u16(4,20);l.u16(6,0x800);l.u16(12,33);l.u32(14,c);l.u32(18,b.length);l.u32(22,b.length);l.u16(26,n.length);local.push(l.a,n,b);z.u32(0,0x02014b50);z.u16(4,20);z.u16(6,20);z.u16(8,0x800);z.u16(14,33);z.u32(16,c);z.u32(20,b.length);z.u32(24,b.length);z.u16(28,n.length);z.u32(42,offset);central.push(z.a,n);offset+=30+n.length+b.length;centralSize+=46+n.length;}
+  const end=header(22),count=Object.keys(parts).length;end.u32(0,0x06054b50);end.u16(8,count);end.u16(10,count);end.u32(12,centralSize);end.u32(16,offset);const out=new Uint8Array(offset+centralSize+22);let at=0;for(const b of [...local,...central,end.a]){out.set(b,at);at+=b.length}return out;
+}
+function downloadExcel8(name,head,rows){try{const bytes=workbook8(head,rows),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name.replace(/[\\/:*?"<>|]/g,'-')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+a.download);}catch(e){toast('Could not create the Excel file: '+e.message);}}
 const fileTag=()=>(D.S.edition?D.S.edition+' ':'')+(D.S.family||'Reunion');
-$('dlContacts').addEventListener('click',()=>downloadCSV(fileTag()+' contacts',['First name','Last name','Email','Phone','Street address','City','State','Zip code','Confirmation #','Stop emails','Came from'],
+$('dlContacts').addEventListener('click',()=>downloadExcel8(fileTag()+' contacts',['First name','Last name','Email','Phone','Street address','City','State','Zip code','Confirmation #','Stop emails','Came from'],
   contactsList().map(c=>[c.first,c.last,c.email,c.phone,c.address,c.city,c.state,c.zip,c.code,c.optOut||'',c.source||''])));
-$('dlEmails').addEventListener('click',()=>downloadCSV(fileTag()+' emails',['Date','Time','Sent or received','To / From','Email','Confirmation #','Subject','Message (first lines)'],
+$('dlEmails').addEventListener('click',()=>downloadExcel8(fileTag()+' emails',['Date','Time','Sent or received','To / From','Email','Confirmation #','Subject','Message (first lines)'],
   (D.emails||[]).map(m=>[m.date,m.time,m.direction,m.who,m.email,m.code,m.subject,m.note])));
-$('dlRegs').addEventListener('click',()=>downloadCSV(fileTag()+' registrations',['Confirmation #','Registered on','First name','Last name','Email','Phone','City','State','Who is coming','People','Ordered','Total','Paid','Balance','Status'],
+$('dlRegs').addEventListener('click',()=>downloadExcel8(fileTag()+' registrations',['Confirmation #','Registered on','First name','Last name','Email','Phone','City','State','Who is coming','People','Ordered','Total','Paid','Required fees & extras','Registration paid','Registration balance','Scholarship pledged','Scholarship received','Scholarship remaining','Overpayment','Status'],
   D.regs.map(r=>[r.code,r.created||r.date,r.first,r.last,r.email,r.phone,r.city,r.state,r.people.map(p=>p.name+' ('+((grp(p.group)||{}).label||p.group)+(p.food?', '+p.food:'')+')').join('; '),r.people.length,
-    regLines(r).map(l=>l.label+(l.don?'':' x '+l.q)).join('; '),regTotal(r).toFixed(2),paidFor(r.code).toFixed(2),balOf(r).toFixed(2),ST[statusOf(r)][1]])));
+    regLines(r).map(l=>l.label+(l.don?'':' x '+l.q)).join('; '),regTotal(r),paidFor(r.code),account8(r).required,account8(r).operating,balOf(r),account8(r).pledge,account8(r).scholarship,account8(r).scholarshipDue,account8(r).overpayment,ST[statusOf(r)][1]])));
 // Bring in contacts from a Zeffy export (Excel or CSV). Matching is by email, so nobody is added twice.
 const STATE_ABBR=(()=>{const m={};document.querySelectorAll('#rState option').forEach(o=>{if(o.value)m[o.textContent.trim().toLowerCase()]=o.value});return m})();
 function xlsxLib(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Couldn’t open Excel files right now. Save it as CSV and try again.'));document.head.appendChild(sc)})}
@@ -3209,7 +3312,7 @@ $('impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   if(!LIVE){D.contacts=(D.contacts||[]).concat(rows.map(r=>({...r,optOut:r.optOut?'Yes':'',source:'Zeffy'})));renderRecords();toast(`Brought in ${rows.length} contacts.`);return}
   busy(b,'Bringing in '+rows.length+'…',async()=>{const j=await api('importContacts',{rows,source:'Zeffy'});await refreshLive();renderRecords();
     toast(`Done: ${j.added} new ${j.added===1?'contact':'contacts'}${j.updated?`, ${j.updated} updated`:''}${j.skipped?`, ${j.skipped} skipped`:''}.`)}).catch(()=>{})});
-function renderAll(settingsChanged){
+function renderAll(settingsChanged){renderAccounts8=new Map();renderLedger8=null;try{
   {const eb=$('eraseBox');if(eb)eb.hidden=true}
   renderHero();
   if(settingsChanged){
@@ -3218,6 +3321,7 @@ function renderAll(settingsChanged){
   }
   renderHotel();renderCommit();renderSummary();renderOverview();renderPayments();renderExpenses();renderLedger();renderCheckin();renderAlerts();renderRemind();if(!$('tab-records').hidden)renderRecords();if(!$('tab-communications').hidden)renderCommunications();prShow();
   applyMode();gateReg();
+  }finally{renderAccounts8=null;renderLedger8=null;}
 }
 // Host home "Start here" box: set up (or pick up) the steps; once setup is done, a nudge to open registration until it's open.
 function renderRegTry(){const b=$('regTryBox');if(!b)return;b.hidden=!(practicing&&LIVE&&isAdmin()&&prStage==='setup'&&D.S.regOpen&&D.prLink)}
@@ -3241,8 +3345,8 @@ function applyMode(){const adm=isAdmin();
   const t=isTest(),tb=$('testBtn');$('testStrip').hidden=!t;$('testClear').hidden=!(t&&adm);
   tb.hidden=!LIVE||!isTech()||inPractice();tb.innerHTML='Test mode <span class="sw'+(t?' on':'')+'"><i></i></span> <b>'+(t?'On':'Off')+'</b>';tb.setAttribute('aria-pressed',String(t));tb.title=t?'Click to turn test mode off':'Click to turn test mode on';tb.classList.toggle('testing',t);
   // Test PIN: Test mode only, no Setup, no committee contributions.
-  const v=isViewer(),co=isCommittee(),ro=v||co;['activityPanel','mailHistoryPanel','commPanel','commInbox','zeffyPanel'].forEach(id=>{if($(id))$(id).hidden=ro});$('zeffyPanel').hidden=!isTech()||inPractice()||isTest();$('signOut').hidden=inPractice();document.querySelector('[data-tab="register"]').hidden=co;document.querySelector('[data-tab="communications"]').hidden=ro||!adm;if(ro){tb.hidden=true;$('testClear').hidden=true}
-  $('testOff').hidden=ro;$('contribPanel').hidden=false;document.body.classList.toggle('viewer',ro);document.body.classList.toggle('committee',co);
+  const v=isViewer(),co=isCommittee(),ro=v||co;['mailHistoryPanel','commPanel','zeffyPanel'].forEach(id=>{if($(id))$(id).hidden=ro});$('commInbox').hidden=ro||commView==='compose';$('zeffyPanel').hidden=!isTech()||inPractice()||isTest();$('signOut').hidden=inPractice();document.querySelector('[data-tab="register"]').hidden=co;document.querySelector('[data-tab="communications"]').hidden=ro||!adm;if(ro){tb.hidden=true;$('testClear').hidden=true}
+  $('testOff').hidden=ro||!adm||CIHELP;$('contribPanel').hidden=false;document.body.classList.toggle('viewer',ro);document.body.classList.toggle('committee',co);
   document.querySelectorAll('#tab-setup input:not([data-bd]),#tab-setup select,#tab-setup textarea,#tab-setup button:not([data-wnav]):not([data-wgo]):not([data-bd])').forEach(el=>{if(ro&&!el.disabled){el.disabled=true;el.dataset.vd='1'}else if(!ro&&el.dataset.vd){el.disabled=false;delete el.dataset.vd}});
   ['sBegin','sSchol'].forEach(id=>{const l=$(id)&&$(id).closest('label');if(l)l.hidden=v});
   const vn=$('setupViewNote');if(vn){vn.hidden=!ro;vn.innerHTML=co?'<b>View only.</b> You’re signed in with the PSR Reunion Board PIN. You can look at everything and print the full report on the Ledger page, but nothing can be changed.':'<b>View only.</b> This is where the hosting committee sets prices, dates, the hotel, extras and the budget. Changes can\'t be saved with the test PIN.'}
@@ -3256,20 +3360,20 @@ let clearArm=0;$('testClear').addEventListener('click',e=>{const b=e.target;
   if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{if(b.textContent==='Tap again to clear')b.textContent='Clear test data'},4000);return}
   clearArm=0;busy(b,'Clearing…',async()=>{await api('clearTest');await refreshLive();renderAll();toast('Test data cleared.')}).then(()=>b.textContent='Clear test data').catch(()=>{b.textContent='Clear test data'})});
 function signOut(silent){if(!silent&&(sessionSwitch||!canLeaveSettings()))return;if(pendingSettings()){toast('Your unsaved settings are still here. Save or reload explicitly.');return}invalidateSession();PIN='';D.role='';D.S=mergeSettings({});D.loaded=false;try{sessionStorage.removeItem('psr-pin')}catch(e){}
-  D.regs=[];D.pays=[];D.exps=[];D.contribs=[];D.other=[];D.emails=[];D.contacts=[];D.feed=[];D.checkins=[];D.alerts=[];
+  D.regs=[];D.pays=[];D.exps=[];D.expenseCategories=[];D.contribs=[];D.other=[];D.emails=[];D.contacts=[];D.feed=[];D.checkins=[];D.alerts=[];
   if(practicing){practicing=false;prStage='';prShow();document.body.classList.remove('previewing')}
   openTab('register');renderSetup();renderAll();if(!silent){toast('Signed out.');refreshLive().then(ok=>{if(ok){renderSetup();renderAll(true)}}).catch(()=>{})}}
 $('signOut').addEventListener('click',()=>signOut());
 // Host pages update by themselves: right away when you come back to this tab, and every 30 seconds while it's open.
 let autoBusy=false,autoAt=0;
-async function autoRefresh(force){try{if(!LIVE||!PIN||autoBusy||sessionSwitch||document.hidden||previewing||CIHELP)return;
-  if(!$('tab-setup').hidden||pendingSettings())return;                       // never disturb setup
+async function autoRefresh(force){let acquired=false;try{if(!LIVE||!PIN||autoBusy||sessionSwitch||document.hidden||previewing||CIHELP)return;
+  if(!$('tab-setup').hidden||pendingSettings()||!$('tab-communications').hidden||document.querySelector('dialog[open]'))return;                       // never disturb setup
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // someone is typing (a box that's just selected but empty doesn't stop it)
   if([...document.querySelectorAll('form input,form textarea')].some(el=>el.offsetParent&&!el.readOnly&&!['hidden','checkbox','radio','button','submit','date'].includes(el.type)&&String(el.value||'').trim()!==''&&el.value!==el.defaultValue))return;   // a half-filled form: don't wipe it
   if(document.querySelector('.wmodal:not([hidden]),.ovl:not([hidden])'))return;
   {const hb=$('handoffBox');if(hb&&hb.offsetParent)return;}            // someone is in the middle of asking to host: don't redraw that screen
-  if(!force&&Date.now()-autoAt<12000)return;autoBusy=true;autoAt=Date.now();
-  const before=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(await refreshLive(()=>!pageBusy()&&$('tab-setup').hidden)){const after=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(before!==after){const x=window.scrollX,y=window.scrollY;renderAll(false);window.scrollTo(x,y)}}}catch(e){}finally{autoBusy=false}}
+  if(!force&&Date.now()-autoAt<12000)return;autoBusy=true;acquired=true;autoAt=Date.now();
+  const before=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(await refreshLive(()=>!pageBusy()&&$('tab-setup').hidden)){const after=JSON.stringify([D.S,D.regs,D.pays,D.exps,D.contribs,D.feed,D.checkins,D.alerts,D.emails,D.contacts]);if(before!==after){const x=window.scrollX,y=window.scrollY;renderAll(false);window.scrollTo(x,y)}}}catch(e){}finally{if(acquired)autoBusy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 window.addEventListener('focus',()=>autoRefresh(true));
 setInterval(()=>autoRefresh(false),15000);
@@ -3308,45 +3412,49 @@ $('pinForm').addEventListener('submit',e=>{e.preventDefault();const pin=$('pinIn
 function editRegistration(code){
  if(!LIVE||isReadOnly()||!isAdmin())return;const r=findReg(code);if(!r||!r.editSignature){toast('Refresh data before editing this registration.');return;}
  const fields=[['first','First name'],['last','Last name (include suffix if applicable)'],['email','Email'],['phone','Phone'],['address','Street address'],['city','City'],['state','State'],['zip','ZIP code'],['payer','Paid by']];
- const input=(key,label,value,type='text')=>`<label class="f">${esc(label)}<input name="${esc(key)}" type="${type}" value="${esc(value??'')}" ${['first','last','email'].includes(key)?'required':''} ${type==='number'?'min="0" step="0.01"':''}></label>`;
+ const input=(key,label,value,type='text')=>`<label class="f">${esc(label)}<input ${key==='donation'?'data-money':''} name="${esc(key)}" type="${type}" value="${esc(value??'')}" ${['first','last','email'].includes(key)?'required':''} ${type==='number'?(key==='donation'?'min="0" step="0.01"':'min="0" step="1"'):''}></label>`;
  const groupOpts=id=>D.S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===id?'selected':''}>${esc(g.label)}</option>`).join('');
  const person=(p={})=>`<div class="panel" data-person style="margin:8px 0;padding:10px"><label class="f">Attendee name<input data-name required value="${esc(p.name||'')}"></label><label class="f">Age group<select data-group>${groupOpts(p.group)}</select></label><label class="f">Food allergies or needs<input data-food value="${esc(p.food||'')}"></label><button type="button" class="btn sm" data-remove-person>Remove attendee</button></div>`;
  const sizes=[...new Set([...SIZES,...Object.keys(r.shirts||{})])],addons=[...new Set([...D.S.addons.filter(a=>!a.sized).map(a=>a.id),...Object.keys(r.addons||{})])];
  const d=makeDialog('Edit registration '+code,`<form><p class="muted small">Changes to an order are priced by the backend. Review the revised total before saving. Check-ins must be undone before changing attendees.</p><div class="edit-section"><h3>Contact information</h3><div class="edit-grid">${fields.map(([k,l])=>input(k,l,r[k],k==='email'?'email':'text')).join('')}</div></div><div class="edit-section"><h3>Who's coming</h3><div data-people>${r.people.map(person).join('')}</div><button class="btn sm" type="button" data-add-person>Add attendee</button></div><div class="edit-section"><h3>T-shirts and extras</h3><div class="edit-grid">${(D.S.addons.some(a=>a.sized)||Object.values(r.shirts||{}).some(Number))?sizes.map(k=>input('shirt:'+k,'Size '+k,r.shirts?.[k]||0,'number')).join(''):''}${addons.map(k=>input('addon:'+k,D.S.addons.find(a=>a.id===k)?.label||k,r.addons?.[k]||0,'number')).join('')}</div></div><div class="edit-section"><h3>PSR Scholarship</h3>${input('donation','Scholarship donation',r.donation||0,'number')}</div>${correctionReason()}<div class="edit-totals"><div class="line"><span>Original total</span><b>${money(regTotal(r))}</b></div><div class="line"><span>Already paid</span><b>${money(paidFor(code))}</b></div><div class="line"><span>Original balance</span><b>${money(balOf(r))}</b></div><p class="muted small">Review correction calculates the revised total using the backend.</p></div><p data-error role="alert" class="overtxt small"></p><button class="btn primary" type="submit">Review correction</button></form>`);
- d.style.width='min(1100px,94vw)';d.classList.add('c7-registration');const f=d.querySelector('form');const totals=f.querySelector('.edit-totals'),body=document.createElement('div'),footer=document.createElement('div');body.className='c7-reg-body';footer.className='c7-reg-footer';while(f.firstChild!==totals)body.append(f.firstChild);while(f.firstChild)footer.append(f.firstChild);const submit=footer.querySelector('[type=submit]'),actions=document.createElement('div'),cancel=document.createElement('button');actions.className='row';cancel.type='button';cancel.className='btn';cancel.textContent='Cancel';cancel.onclick=()=>d.close();actions.append(submit,cancel);footer.append(actions);f.append(body,footer);wireCorrection(f);guardCorrection(d);f.querySelector('[data-add-person]').onclick=()=>f.querySelector('[data-people]').insertAdjacentHTML('beforeend',person());f.onclick=e=>{if(e.target.closest('[data-remove-person]')&&f.querySelectorAll('[data-person]').length>1)e.target.closest('[data-person]').remove();};
+ d.style.width='min(1100px,94vw)';d.classList.add('c7-registration');const f=d.querySelector('form');const totals=f.querySelector('.edit-totals'),body=document.createElement('div'),footer=document.createElement('div');body.className='c7-reg-body';footer.className='c7-reg-footer';while(f.firstChild!==totals)body.append(f.firstChild);while(f.firstChild)footer.append(f.firstChild);const submit=footer.querySelector('[type=submit]'),actions=document.createElement('div'),cancel=document.createElement('button');actions.className='row';cancel.type='button';cancel.className='btn';cancel.textContent='Cancel';cancel.onclick=()=>d.close();actions.append(submit,cancel);footer.append(actions);f.append(body,footer);dollarize(d);wireCorrection(f);guardCorrection(d);f.querySelector('[data-add-person]').onclick=()=>f.querySelector('[data-people]').insertAdjacentHTML('beforeend',person());f.onclick=e=>{if(e.target.closest('[data-remove-person]')&&f.querySelectorAll('[data-person]').length>1)e.target.closest('[data-person]').remove();};
  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');if(b.disabled)return;const values=correctionValues(f);if(!values.reason){f.querySelector('[data-error]').textContent='Enter a reason.';return;}correctionBusy(d,f,true,'Reviewing correction…');const reg={people:[...f.querySelectorAll('[data-person]')].map(p=>({name:p.querySelector('[data-name]').value,group:p.querySelector('[data-group]').value,food:p.querySelector('[data-food]').value})),shirts:{},addons:{},donation:Number(values.donation)};fields.forEach(([k])=>reg[k]=values[k]);sizes.forEach(k=>{if(Number(values['shirt:'+k]))reg.shirts[k]=Number(values['shirt:'+k]);});addons.forEach(k=>{if(Number(values['addon:'+k]))reg.addons[k]=Number(values['addon:'+k]);});const data={code,expected:r.editSignature,reg,reason:values.reason};try{const q=await api('quoteRegistrationCorrection',data);if(!await reviewCorrection(q))return;correctionBusy(d,f,true,'Saving correction…');await api('correctRegistration',{...data,confirmedTotal:q.total});d.close();toast('Registration corrected.');try{await refreshLive();renderAll();}catch(_){toast('Correction saved. Refresh data to see the latest records.');}}catch(err){if(d.open)f.querySelector('[data-error]').textContent=err.message;else toast(err.message);}finally{if(d.open)correctionBusy(d,f,false,'Review correction');}};
 }
-function resolveOverpayment(code){if(!LIVE||isReadOnly()||!isAdmin())return;const r=findReg(code),max=r&&Math.round((paidFor(code)-regTotal(r))*100)/100;if(!(max>0))return;const d=makeDialog('Resolve overpayment '+code,`<form><p>Unresolved overpayment: <b>${money(max)}</b></p><p class="muted small">This records an actual refund or an authorized internal scholarship transfer. It does not send money or charge a card.</p><label class="f">Resolution<select name="kind"><option value="refund">Record refund already issued</option><option value="scholarship">Allocate to scholarship (authorized)</option></select></label><label class="f">Amount<input name="amount" type="number" min="0.01" max="${max}" step="0.01" value="${max}" required></label><label class="f">Refund method (if refund)<input name="via"></label><label class="f">Reason or authorization<input name="reason" required></label><label><input type="checkbox" name="confirmed" required> I confirm this refund was made or this transfer was authorized.</label><p class="overtxt small" role="alert"></p><button class="btn primary" type="submit">Record resolution</button></form>`);const f=d.querySelector('form'),id=uid();f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const v=Object.fromEntries(new FormData(f));try{await api('resolveOverpayment',{...v,id,code,confirmed:v.confirmed==='on',receivedTime:receiptTimeNow()});d.close();toast('Resolution recorded.');await refreshLive();renderAll();}catch(err){if(d.open)f.querySelector('[role=alert]').textContent=err.message;else toast(err.message);}finally{b.disabled=false;}};}
+function resolveOverpayment(code){if(!LIVE||isReadOnly()||!isAdmin())return;const r=findReg(code),max=r&&account8(r).overpayment;if(!(max>0))return;const d=makeDialog('Resolve overpayment '+code,`<form><p>Unresolved overpayment: <b>${money(max)}</b></p><p class="muted small">This records an actual refund or an authorized internal scholarship transfer. It does not send money or charge a card.</p><label class="f">Resolution<select name="kind"><option value="refund">Record refund already issued</option><option value="scholarship">Allocate to scholarship (authorized)</option></select></label><label class="f">Amount<input data-money name="amount" type="number" min="0.01" max="${max}" step="0.01" value="${max}" required></label><label class="f">Refund method (if refund)<input name="via"></label><label class="f">Reason or authorization<input name="reason" required></label><label><input type="checkbox" name="confirmed" required> I confirm this refund was made or this transfer was authorized.</label><p class="overtxt small" role="alert"></p><button class="btn primary" type="submit">Record resolution</button></form>`);const f=d.querySelector('form'),id=uid();dollarize(d);f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const v=Object.fromEntries(new FormData(f));try{await api('resolveOverpayment',{...v,id,code,confirmed:v.confirmed==='on',receivedTime:receiptTimeNow()});d.close();toast('Resolution recorded.');await refreshLive();renderAll();}catch(err){if(d.open)f.querySelector('[role=alert]').textContent=err.message;else toast(err.message);}finally{b.disabled=false;}};}
 document.addEventListener('click',e=>{const ed=e.target.closest('[data-reg-edit]'),res=e.target.closest('[data-resolve]');if(ed)editRegistration(ed.dataset.regEdit);if(res)resolveOverpayment(res.dataset.resolve);});
+let commPage8=1;const commQueries8={};
 let commReplyId='',commView='compose',commScope='',commKnown=new Set(),commNew=new Set(),commFiles=[],commPolling=false,commSending=false,commGroupSeq=0,commLastRender='',commReadSeq=0;
-function commKey(m){return String(m.messageId||JSON.stringify([m.date,m.time,m.email,m.subject,m.direction]));}
-function commResetScope(){const ctx=contextKey();if(ctx===commScope)return;commScope=ctx;commKnown=new Set((D.emails||[]).filter(m=>m.direction==='Received').map(commKey));commNew.clear();commLastRender='';commReplyId='';commFiles=[];commView='compose';$('commForm').reset();$('commStatus').textContent='';$('commGroup').hidden=true;$('commToWrap').hidden=false;commReplyState();commFilesRender();commSetView('compose',false);}
+function commKey(m){if(m.messageId)return String(m.messageId);const s=JSON.stringify([m.date,m.time,m.email,m.subject,m.direction]);let x=2166136261;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);return 'legacy-'+(x>>>0).toString(16);}
+function commReadKey8(){return 'psr-comm-read8:'+String(settingsScope||'unloaded')+':'+(isTest()?'test':inPractice()?'practice':'live');}
+let commRead8=new Set();function commMark8(k){commRead8.add(k);commNew.delete(k);try{localStorage.setItem(commReadKey8(),JSON.stringify([...commRead8].slice(-5000)))}catch(_){}}
+function commResetScope(){const ctx=contextKey();if(ctx===commScope)return;commScope=ctx;commKnown=new Set();commNew.clear();commRead8=new Set();try{commRead8=new Set(JSON.parse(localStorage.getItem(commReadKey8())||'[]'));}catch(_){}commPage8=1;Object.keys(commQueries8).forEach(k=>delete commQueries8[k]);$('commSearch8').value='';commLastRender='';commReplyId='';commFiles=[];commView='compose';$('commForm').reset();$('commStatus').textContent='';$('commGroup').hidden=true;$('commToWrap').hidden=false;commReplyState();commFilesRender();commSetView('compose',false);}
 function commReplyState(){const on=!!commReplyId;$('commReplyNote').hidden=!on;$('commCancelReply').hidden=!on;$('commComposeTitle').textContent=on?'Reply to message':'New message';$('commMode').disabled=on;$('commTo').readOnly=on;$('commForm').elements.subject.readOnly=on;}
-function commSetView(v,render=true){commView=v;$('commForm').hidden=v!=='compose';$('commInbox').hidden=v==='compose';$('commViews').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));$('commListTitle').textContent=v==='Received'?'Inbox':v==='Sent'?'Sent messages':'Queued messages and delivery issues';$('commListHelp').textContent=v==='Received'?'Open a message to read it. Select Reply to open a prefilled reply.':'Open a message to view its recorded contents.';commLastRender='';if(render)renderCommunications();}
+function commSetView(v,render=true){if(v!==commView)commPage8=1;commView=v;$('commSearch8').value=commQueries8[v]||'';$('commForm').hidden=v!=='compose';$('commInbox').hidden=v==='compose';$('commViews').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));$('commListTitle').textContent=v==='Received'?'Inbox':v==='Sent'?'Sent messages':'Queued messages and delivery issues';$('commListHelp').textContent=v==='Received'?'Open a message to read it. Select Reply to open a prefilled reply.':'Open a message to view its recorded contents.';commLastRender='';if(render)renderCommunications();}
 $('commViews').onclick=e=>{const b=e.target.closest('[data-view]');if(b)commSetView(b.dataset.view);};
 function commContactsRender(){const box=$('commContacts'),q=$('commTo').value.trim().toLowerCase();if(!q||commReplyId||$('commMode').value!=='individual'){box.hidden=true;return;}const rows=contactsList().filter(c=>c.email&&c.optOut!=='Yes'&&c.inactive!=='Yes'&&[c.first,c.last,c.email,[c.first,c.last].join(' ')].join(' ').toLowerCase().includes(q)).slice(0,12);box.innerHTML=rows.map(c=>`<button type="button" class="btn sm" data-address="${esc(c.email)}">${esc([c.first,c.last].filter(Boolean).join(' ')||c.email)}<span class="sub">${esc(c.email)}</span></button>`).join('')||'<p class="muted small">No matching eligible contact. Check the address or spelling.</p>';box.hidden=false;}
 $('commTo').addEventListener('input',commContactsRender);$('commContacts').onclick=e=>{const b=e.target.closest('[data-address]');if(b){$('commTo').value=b.dataset.address;$('commContacts').hidden=true;}};
 function commFilesRender(){$('commFileList').textContent=commFiles.map(f=>f.name+' ('+Math.ceil(f.size/1024)+' KB)').join(' · ');$('commClearFiles').hidden=!commFiles.length;}
-$('commFiles').onchange=async e=>{const input=e.target,files=[...input.files],ctx=contextKey();if(files.length>3||files.reduce((n,f)=>n+f.size,0)>5*1024*1024){input.value='';$('commStatus').textContent='Choose up to three files totaling no more than 5 MB.';return;}try{const read=await Promise.all(files.map(f=>new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,size:f.size,data:String(r.result).split(',')[1]});r.onerror=fail;r.readAsDataURL(f);})));if(ctx!==contextKey())return;commFiles=read;commFilesRender();$('commStatus').textContent='';}catch(e){$('commStatus').textContent='Could not read the attachment. Try selecting it again.';}};
-$('commClearFiles').onclick=()=>{commFiles=[];$('commFiles').value='';commFilesRender();};
+$('commFiles').onchange=async e=>{const input=e.target,files=[...input.files],ctx=contextKey();if(files.length>3||files.reduce((n,f)=>n+f.size,0)>5*1024*1024){input.value='';$('commStatus').textContent='Choose up to three files totaling no more than 5 MB.';return;}const generation=String(Date.now())+Math.random();input.dataset.reading=generation;$('commStatus').textContent='Preparing attachments…';try{const read=await Promise.all(files.map(f=>new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,size:f.size,data:String(r.result).split(',')[1]});r.onerror=fail;r.readAsDataURL(f);})));if(ctx!==contextKey()||input.dataset.reading!==generation)return;commFiles=read;commFilesRender();$('commStatus').textContent='';}catch(e){if(input.dataset.reading===generation){commFiles=[];commFilesRender();$('commStatus').textContent='Could not read the attachment. Try selecting it again.';}}finally{if(input.dataset.reading===generation)delete input.dataset.reading;}};
+$('commClearFiles').onclick=()=>{delete $('commFiles').dataset.reading;commFiles=[];$('commFiles').value='';commFilesRender();};
 function commAddressHTML(addresses){return `<div class="comm-addresses">${addresses.map(esc).join('<br>')||'No eligible recipients'}</div>`;}
 async function commGroupPreview(){const mode=$('commMode').value,seq=++commGroupSeq,box=$('commGroup');box.hidden=mode==='individual'||!!commReplyId;if(box.hidden)return;box.textContent='Checking eligible recipients…';try{const q=await api('communicationRecipients',{mode});if(seq!==commGroupSeq)return;box.innerHTML=`<b>${q.count} eligible recipients</b>${commAddressHTML(q.addresses)}`;}catch(e){if(seq===commGroupSeq)box.textContent=e.message;}}
 $('commMode').onchange=()=>{$('commToWrap').hidden=$('commMode').value!=='individual';$('commContacts').hidden=true;commGroupPreview();};
 function commUpdateCount(){const n=commNew.size;$('commInboxCount').textContent=n?'('+n+' new)':'';const tab=document.querySelector('[data-tab="communications"]');if(tab)tab.textContent='Communications'+(n?' ('+n+')':'');}
-function renderCommunications(){if(isReadOnly()||!isAdmin())return;commResetScope();(D.emails||[]).filter(m=>m.direction==='Received').forEach(m=>{const k=commKey(m);if(!commKnown.has(k)){commKnown.add(k);commNew.add(k);}});commUpdateCount();if(commView==='compose')return;const list=(D.emails||[]).filter(m=>commView==='other'?!['Sent','Received'].includes(m.direction):m.direction===commView),sig=JSON.stringify([commView,list]);if(sig===commLastRender)return;const open=new Set([...$('commMessages').querySelectorAll('details[open]')].map(d=>d.dataset.key));commLastRender=sig;$('commMessages').innerHTML=list.map(m=>`<div class="comm-entry"><details data-key="${esc(commKey(m))}" ${open.has(commKey(m))?'open':''}><summary><b>${esc(m.subject||'(No subject)')}</b> ${commNew.has(commKey(m))?'<span class="chip plain">New</span>':''}</summary><p class="muted small">${esc(m.email||'')} · ${esc(nice(m.date))} ${esc(m.time||'')} · ${esc(m.direction)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'')}</p></details>${m.direction==='Received'&&m.messageId?`<button class="btn sm primary" type="button" data-comm-reply="${esc(m.messageId)}">↩ Reply</button>`:''}</div>`).join('')||'<p class="muted">No messages in this section.</p>';}
-$('commMessages').addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.dataset.key){commNew.delete(d.dataset.key);d.querySelector('.chip')?.remove();commUpdateCount();}},true);
-$('commMessages').onclick=e=>{const b=e.target.closest('[data-comm-reply]');if(!b||isReadOnly()||commSending)return;const m=(D.emails||[]).find(x=>x.direction==='Received'&&String(x.messageId)===b.dataset.commReply);if(!m)return;const f=$('commForm');if((f.elements.body.value.trim()||commFiles.length)&&!confirm('Replace your unsent message with this reply?'))return;commReplyId=String(m.messageId);commNew.delete(commKey(m));commUpdateCount();$('commMode').value='individual';$('commToWrap').hidden=false;$('commGroup').hidden=true;$('commContacts').hidden=true;$('commTo').value=m.email;f.elements.subject.value='Re: '+String(m.subject||'').replace(/^(?:Re:\s*)+/i,'');f.elements.body.value='';$('commClearFiles').click();$('commReplyNote').textContent='Replying to '+m.email+' · '+String(m.subject||'');commReplyState();commSetView('compose');$('commPanel').scrollIntoView({behavior:'smooth',block:'start'});f.elements.body.focus({preventScroll:true});};
+function renderCommunications(){if(isReadOnly()||!isAdmin())return;commResetScope();(D.emails||[]).filter(m=>m.direction==='Received').forEach(m=>{const k=commKey(m);if(!commKnown.has(k)){commKnown.add(k);if(!commRead8.has(k))commNew.add(k);}});commUpdateCount();if(commView==='compose')return;const query=String(commQueries8[commView]||'').trim().toLowerCase(),all=(D.emails||[]).filter(m=>(commView==='other'?!['Sent','Received'].includes(m.direction):m.direction===commView)&&(!query||[m.who,m.email,m.code,m.subject,m.note,m.date].join(' ').toLowerCase().includes(query))),pages=Math.max(1,Math.ceil(all.length/25));commPage8=Math.min(pages,Math.max(1,commPage8));const first=(commPage8-1)*25,list=all.slice(first,first+25),sig=JSON.stringify([commView,query,commPage8,all.length,list]);$('commCount8').textContent=all.length?`${first+1}–${first+list.length} of ${all.length} messages`:'0 messages';const nums=[...new Set([1,...Array.from({length:5},(_,i)=>commPage8+i-2).filter(i=>i>0&&i<=pages),pages])].sort((a,b)=>a-b);$('commPages8').innerHTML=pages<=1?'':`<button class="btn sm" data-page="${commPage8-1}" ${commPage8===1?'disabled':''}>Previous</button>${nums.map((n,i)=>(i&&n-nums[i-1]>1?'<span>…</span>':'')+`<button class="btn sm" data-page="${n}" ${n===commPage8?'aria-current="page"':''}>${n}</button>`).join('')}<button class="btn sm" data-page="${commPage8+1}" ${commPage8===pages?'disabled':''}>Next</button>`;if(sig===commLastRender)return;const open=new Set([...$('commMessages').querySelectorAll('details[open]')].map(d=>d.dataset.key));commLastRender=sig;$('commMessages').innerHTML=list.map(m=>`<div class="comm-entry"><details data-key="${esc(commKey(m))}" ${open.has(commKey(m))?'open':''}><summary><b>${esc(m.subject||'(No subject)')}</b> ${commNew.has(commKey(m))?'<span class="chip plain">New</span>':''}</summary><p class="muted small">${esc(m.email||'')} · ${esc(nice(m.date))} ${esc(m.time||'')} · ${esc(m.direction)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'')}</p></details>${m.direction==='Received'&&m.messageId?`<button class="btn sm primary" type="button" data-comm-reply="${esc(m.messageId)}">↩ Reply</button>`:''}</div>`).join('')||'<p class="muted">No messages in this section.</p>';}
+$('commSearch8').oninput=()=>{commQueries8[commView]=$('commSearch8').value;commPage8=1;renderCommunications()};$('commPages8').onclick=e=>{const b=e.target.closest('[data-page]');if(b&&!b.disabled){commPage8=Number(b.dataset.page);renderCommunications()}};
+$('commMessages').addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.dataset.key){commMark8(d.dataset.key);d.querySelector('.chip')?.remove();commUpdateCount();}},true);
+$('commMessages').onclick=e=>{const b=e.target.closest('[data-comm-reply]');if(!b||isReadOnly()||commSending)return;const m=(D.emails||[]).find(x=>x.direction==='Received'&&String(x.messageId)===b.dataset.commReply);if(!m)return;const f=$('commForm');if((f.elements.body.value.trim()||commFiles.length)&&!confirm('Replace your unsent message with this reply?'))return;commReplyId=String(m.messageId);commMark8(commKey(m));commUpdateCount();$('commMode').value='individual';$('commToWrap').hidden=false;$('commGroup').hidden=true;$('commContacts').hidden=true;$('commTo').value=m.email;f.elements.subject.value='Re: '+String(m.subject||'').replace(/^(?:Re:\s*)+/i,'');f.elements.body.value='';$('commClearFiles').click();$('commReplyNote').textContent='Replying to '+m.email+' · '+String(m.subject||'');commReplyState();commSetView('compose');$('commPanel').scrollIntoView({behavior:'smooth',block:'start'});f.elements.body.focus({preventScroll:true});};
 $('commCancelReply').onclick=()=>{if(commSending)return;const f=$('commForm');if(f.elements.body.value.trim()&&!confirm('Discard this unsent reply?'))return;commReplyId='';f.reset();$('commToWrap').hidden=false;$('commGroup').hidden=true;commReplyState();$('commClearFiles').click();};
-async function commSync(){if(!LIVE||!PIN||isReadOnly()||!isAdmin()||sessionSwitch||commPolling||document.hidden||$('tab-communications').hidden)return;commPolling=true;const ctx=contextKey(),seq=++commReadSeq;try{const j=await api('communicationInbox');if(ctx!==contextKey()||seq!==commReadSeq)return;D.emails=j.emails||[];renderCommunications();$('commSync').textContent='History refreshed '+j.checkedAt+' ET. Gmail replies are checked separately about every 10 minutes.';}catch(e){if(ctx===contextKey())$('commSync').textContent='Could not refresh email history. Use Refresh to try again.';}finally{commPolling=false;}}
+async function commSync(){if(!LIVE||!PIN||isReadOnly()||!isAdmin()||sessionSwitch||commPolling||document.hidden||$('tab-communications').hidden)return;commPolling=true;const ctx=contextKey(),seq=++commReadSeq;$('commRefresh').disabled=true;$('commRefresh').textContent='↻ Refreshing…';try{const j=await api('communicationInbox');if(ctx!==contextKey()||seq!==commReadSeq)return;D.emails=j.emails||[];renderCommunications();$('commSync').textContent='History refreshed '+j.checkedAt+' ET. Gmail replies are checked separately about every 10 minutes.';}catch(e){if(ctx===contextKey())$('commSync').textContent='Could not refresh email history. Use Refresh to try again.';}finally{commPolling=false;$('commRefresh').disabled=false;$('commRefresh').textContent='↻ Refresh';}}
 $('commRefresh').onclick=commSync;setInterval(commSync,30000);
-$('commForm').onsubmit=async e=>{e.preventDefault();if(!LIVE||isReadOnly()||!isAdmin()||commSending)return;const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Preparing review…';const ctx=contextKey(),data=Object.fromEntries(new FormData(f));data.attachments=commFiles.slice();if(commReplyId){data.mode='reply';data.replyId=commReplyId;}try{const q=await api('communicationPreview',data);if(ctx!==contextKey())return;const d=makeDialog('Review message',`<p><b>${q.count} eligible ${q.count===1?'recipient':'recipients'}</b></p><p class="muted small">Recipient addresses</p>${commAddressHTML(q.addresses)}<h3>${esc(q.subject)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.body)}</p>${q.attachments?.length?`<p><b>Attachments:</b> ${q.attachments.map(a=>esc(a.name)).join(', ')}</p>`:''}<p class="muted small">Each recipient receives a separate email. Test and Practice messages may be delivered to the selected recipients.</p><button class="btn primary" data-send type="button">Confirm and send</button><p role="status" class="small"></p>`);const batchId=crypto.randomUUID();guardCorrection(d);d.querySelector('[data-send]').onclick=async ev=>{const sb=ev.currentTarget;if(sb.disabled||commSending||ctx!==contextKey())return;sb.disabled=true;commSending=true;d.dataset.saving='1';d.querySelector('[data-dialog-close]').disabled=true;sb.textContent='Sending message…';d.querySelector('[role=status]').textContent='Processing your message. Please do not send again.';try{commReadSeq++;const j=await api('sendCommunication',{...data,token:q.token,batchId,confirmed:true});if(ctx!==contextKey())return;d.close();$('commStatus').textContent=`${j.sent} sent, ${j.queued} queued, ${j.failed} failed.`;toast(j.failed?'Some messages could not be sent. Review email history.':j.queued?'Message queued for delivery.':'Message sent.');if(!j.failed){commReplyId='';f.reset();$('commToWrap').hidden=false;$('commGroup').hidden=true;commReplyState();$('commClearFiles').click();}await commSync();}catch(err){if(d.open){d.querySelector('[role=status]').textContent=err.message+' Review email history before attempting another send.';sb.textContent='Send not confirmed';}}finally{commSending=false;d.dataset.saving='0';if(d.open)d.querySelector('[data-dialog-close]').disabled=false;}};}catch(err){$('commStatus').textContent=err.message;}finally{b.disabled=false;b.textContent='Preview recipients and message';}};
+$('commForm').onsubmit=async e=>{e.preventDefault();if(!LIVE||isReadOnly()||!isAdmin()||commSending)return;if($('commFiles').dataset.reading){$('commStatus').textContent='The attachments are still loading.';return;}const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Preparing review…';const ctx=contextKey(),data=Object.fromEntries(new FormData(f));data.attachments=commFiles.slice();if(commReplyId){data.mode='reply';data.replyId=commReplyId;}try{const q=await api('communicationPreview',data);if(ctx!==contextKey())return;const d=makeDialog('Review message',`<p><b>${q.count} eligible ${q.count===1?'recipient':'recipients'}</b></p><p class="muted small">Recipient addresses</p>${commAddressHTML(q.addresses)}<h3>${esc(q.subject)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.body)}</p>${q.attachments?.length?`<p><b>Attachments:</b> ${q.attachments.map(a=>esc(a.name)).join(', ')}</p>`:''}<p class="muted small">Each recipient receives a separate email. Test and Practice messages may be delivered to the selected recipients.</p><button class="btn primary" data-send type="button">Confirm and send</button><p role="status" class="small"></p>`);const attemptKey='psr-comm-attempt8:'+String(settingsScope)+':'+q.token;let batchId='';try{batchId=localStorage.getItem(attemptKey)||''}catch(_){}if(!batchId)batchId=crypto.randomUUID();guardCorrection(d);d.querySelector('[data-send]').onclick=async ev=>{const sb=ev.currentTarget;if(sb.disabled||commSending||ctx!==contextKey())return;sb.disabled=true;commSending=true;d.dataset.saving='1';d.querySelector('[data-dialog-close]').disabled=true;sb.textContent='Sending message…';d.querySelector('[role=status]').textContent='Processing your message. Please do not send again.';try{try{localStorage.setItem(attemptKey,batchId)}catch(_){}commReadSeq++;const j=await api('sendCommunication',{...data,token:q.token,batchId,confirmed:true});if(ctx!==contextKey())return;d.close();$('commStatus').textContent=`${j.sent} sent, ${j.queued} queued, ${j.failed} failed.`;toast(j.failed?'Some messages could not be sent. Review email history.':j.queued?'Message queued for delivery.':'Message sent.');if(!j.failed){try{localStorage.removeItem(attemptKey)}catch(_){}commReplyId='';f.reset();$('commToWrap').hidden=false;$('commGroup').hidden=true;commReplyState();$('commClearFiles').click();}await commSync();}catch(err){if(d.open){d.querySelector('[role=status]').textContent=err.message+' Review email history before attempting another send.';sb.textContent='Send not confirmed';}}finally{commSending=false;d.dataset.saving='0';if(d.open)d.querySelector('[data-dialog-close]').disabled=false;}};}catch(err){$('commStatus').textContent=err.message;}finally{b.disabled=false;b.textContent='Preview recipients and message';}};
 $('zeffyCheck').onclick=()=>busy($('zeffyCheck'),'Checking…',async()=>{const j=await api('zeffyPreview');$('zeffyStatus').innerHTML=`<p>${esc(j.message||'')}</p>${j.configured?`<p>Account: ${esc(j.environment)} · ${esc(j.checkedAt)} · ${j.count} transactions found · ${j.known} recognized IDs</p><p>${(j.rows||[]).map(r=>esc(r.id)+' · '+esc(r.status)+' · '+esc(r.currency)+' · '+esc(r.amount)).join('<br>')}</p>`:''}`;}).catch(e=>{$('zeffyStatus').textContent=e.message;});
 
-loadDraft();renderSetup();renderPeople();renderAddonFields();renderAll();
+$('rcDate').value=todayET8();$('rcTime').value=receiptTimeNow();loadDraft();renderSetup();renderPeople();renderAddonFields();renderAll();
 openTab(CIHELP?'checkin':PAYQ||PAIDQ||PRPUB?'register':(location.hash||'').slice(1));if(PRPUB)try{prShow()}catch(e){}showPayPage();showPaidPage();
 if(!LIVE)showLoading(false);
 // Helper check-in link: show the check-in screen right away. Searching talks to Google on its own, so nothing has to wait for the full page load.
-if(LIVE&&CIHELP&&!PIN){try{const sn=JSON.parse(localStorage.getItem('psr-cisnap')||'null');if(sn&&sn.ci===CI&&sn.j)loadPublic(sn.j).then(()=>{if(!ciBusy()){renderHero();renderCheckin()}}).catch(()=>{})}catch(e){}showLoading(false)}
+if(LIVE&&CIHELP&&!PIN){try{const sn=JSON.parse(localStorage.getItem('psr-cisnap')||'null');if(sn&&sn.ci===CI&&sn.scope===ciMode()&&sn.j)loadPublic(sn.j).then(()=>{if(!ciBusy()){renderHero();renderCheckin()}}).catch(()=>{})}catch(e){}showLoading(false)}
 if(LIVE){
   if(location.hash==='#committee'&&!isAdmin())$('adminLink').click();
   // Practice links always load the current server data after a reset.
@@ -3358,7 +3466,7 @@ if(LIVE){
   // First visit with nothing saved: if Google is slow to wake up, say so.
   setTimeout(()=>{const l=$('loadingScreen');if(l&&!l.hidden)$('loadingMsg').innerHTML='Still loading…<br><span style="font-weight:400;font-size:16px">The first visit can take up to 30 seconds. Thanks for waiting.</span>'},5000);
   refreshLive().then(ok=>{if(!ok)return;const typing=(quick||handed)&&(()=>{const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||F.people.some(x=>x.name)||($('rFirst')&&$('rFirst').value)})();
-      renderSetup();if(!typing){renderPeople();renderAddonFields()}if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
+      renderSetup();if(!typing){renderPeople();renderAddonFields()}if(CIHELP&&!PIN){ciSkip=ciBusy();try{localStorage.setItem('psr-cisnap',JSON.stringify({ci:CI,scope:ciMode(),j:{settings:D.S}}))}catch(e){}}renderAll();ciSkip=false;if(PAYQ||PAIDQ){openTab('register');showPayPage();showPaidPage()}
       else if(CIHELP){if(!ciBusy())openTab('checkin')}else if(PRPUB){openTab('register')}
       else if(practicing&&prStage==='handoff'){prEnter(true)}
       else{openTab((location.hash||'').slice(1)||'home');showWelcome()}})
